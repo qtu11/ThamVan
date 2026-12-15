@@ -1,0 +1,514 @@
+[
+  {
+    "id": "HCM-LOCAL-0001",
+    "slug": "hcm-local-0001",
+    "name": "Bảo tàng Phở",
+    "aliases": [
+      "Bảo tàng Phở"
+    ],
+    "kind": "monument",
+    "category": "Văn hóa - bảo tàng ẩm thực",
+    "categoryGroup": "Di sản & Bảo tàng",
+    "address": "211 Nguyễn Thái Học, phường Bến Thành, TP.HCM",
+    "region": "Quận 1",
+    "latitude": 10.7690426,
+    "longitude": 106.694543,
+    "hasGps": true,
+    "hasImage": true,
+    "image": "/images/hcm-local-0001-local-discovery.jpg",
+    "image_author": "hello.hochiminhcity.gov.vn",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-pho",
+    "description": "Khám phá câu chuyện món phở qua hiện vật, tư liệu và không gian trải nghiệm ẩm thực.",
+    "history": "Điểm trưng bày dành riêng cho văn hóa phở tại trung tâm Sài Gòn. Nguồn giới thiệu du lịch và hồ sơ quản lý có thông tin chưa thống nhất về tình trạng hoạt động; hãy liên hệ trực tiếp trước khi đến hoặc đặt vé.",
+    "referenceUrl": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-pho",
+    "sources": [
+      {
+        "title": "Bảo tàng Phở",
+        "publisher": "hello.hochiminhcity.gov.vn",
+        "url": "https://hello.hochiminhcity.gov.vn/vi/discover/bao-tang-pho",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Bảo tàng Phở",
+        "publisher": "www.phomuseum.com",
+        "url": "https://www.phomuseum.com/",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Bảo tàng Phở",
+        "publisher": "svhtt.hochiminhcity.gov.vn",
+        "url": "https://svhtt.hochiminhcity.gov.vn/documents/10184/435520/52.Q%C4%90%2Bthu%2Bh%E1%BB%93i%2BBt%2Bph%E1%BB%9F%2Bs%E1%BB%ADa.signed.signed.signed.pdf/5f7686a4-c17b-400f-a6ba-1e8d866ea489",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Khám phá câu chuyện món phở qua hiện vật, tư liệu và không gian trải nghiệm ẩm thực.",
+        "story": "Điểm trưng bày dành riêng cho văn hóa phở tại trung tâm Sài Gòn. Nguồn giới thiệu du lịch và hồ sơ quản lý có thông tin chưa thống nhất về tình trạng hoạt động; hãy liên hệ trực tiếp trước khi đến hoặc đặt vé.",
+        "detail": "Địa chỉ: 211 Nguyễn Thái Học, phường Bến Thành, TP.HCM. Vui lòng xác nhận tình trạng mở cửa trực tiếp với đơn vị vận hành."
+      },
+      "en": {
+        "summary": "Explore pho culture through objects, stories and culinary displays. Contact the venue to confirm current admission before visiting.",
+        "story": "Explore pho culture through objects, stories and culinary displays. Contact the venue to confirm current admission before visiting.",
+        "detail": "Address: 211 Nguyễn Thái Học, phường Bến Thành, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "通过实物、故事和饮食展示了解越南河粉文化。参观或购票前请直接确认当前开放情况。",
+        "story": "通过实物、故事和饮食展示了解越南河粉文化。参观或购票前请直接确认当前开放情况。",
+        "detail": "地址：211 Nguyễn Thái Học, phường Bến Thành, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-LOCAL-0002",
+    "slug": "hcm-local-0002",
+    "name": "Cơm tấm Ba Ghiền",
+    "aliases": [
+      "Cơm tấm Ba Ghiền"
+    ],
+    "kind": "food",
+    "category": "Ẩm thực - cơm tấm địa phương",
+    "categoryGroup": "Ẩm thực & Nhà hàng",
+    "address": "84 Đặng Văn Ngữ, phường Phú Nhuận, TP.HCM",
+    "region": "Phú Nhuận",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": true,
+    "image": "/images/hcm-local-0002-local-discovery.jpg",
+    "image_author": "vnexpress.net",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://vnexpress.net/tiem-com-tam-michelin-duy-nhat-o-tp-hcm-4803887.html",
+    "description": "Một điểm dừng để thưởng thức cơm tấm với sườn nướng than, đồ chua và nước mắm.",
+    "history": "Quán ăn bình dân trên đường Đặng Văn Ngữ, được Michelin Guide giới thiệu về món cơm tấm sườn. Ghé để cảm nhận nhịp ăn uống thường ngày của khu Phú Nhuận; kiểm tra thực đơn và giá tại quán.",
+    "referenceUrl": "https://vnexpress.net/tiem-com-tam-michelin-duy-nhat-o-tp-hcm-4803887.html",
+    "sources": [
+      {
+        "title": "Cơm tấm Ba Ghiền",
+        "publisher": "vnexpress.net",
+        "url": "https://vnexpress.net/tiem-com-tam-michelin-duy-nhat-o-tp-hcm-4803887.html",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Cơm tấm Ba Ghiền",
+        "publisher": "guide.michelin.com",
+        "url": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/com-tam-ba-ghien",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Một điểm dừng để thưởng thức cơm tấm với sườn nướng than, đồ chua và nước mắm.",
+        "story": "Quán ăn bình dân trên đường Đặng Văn Ngữ, được Michelin Guide giới thiệu về món cơm tấm sườn. Ghé để cảm nhận nhịp ăn uống thường ngày của khu Phú Nhuận; kiểm tra thực đơn và giá tại quán.",
+        "detail": "Địa chỉ: 84 Đặng Văn Ngữ, phường Phú Nhuận, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "A local broken-rice shop serving charcoal-grilled pork chops on Dang Van Ngu Street. Check the menu and prices at the shop.",
+        "story": "A local broken-rice shop serving charcoal-grilled pork chops on Dang Van Ngu Street. Check the menu and prices at the shop.",
+        "detail": "Address: 84 Đặng Văn Ngữ, phường Phú Nhuận, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "位于邓文语街的本地碎米饭店，可品尝炭烤猪排饭。菜单和价格请以店内为准。",
+        "story": "位于邓文语街的本地碎米饭店，可品尝炭烤猪排饭。菜单和价格请以店内为准。",
+        "detail": "地址：84 Đặng Văn Ngữ, phường Phú Nhuận, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-LOCAL-0003",
+    "slug": "hcm-local-0003",
+    "name": "Bánh mì Huỳnh Hoa – Lê Thị Riêng",
+    "aliases": [
+      "Bánh mì Huỳnh Hoa – Lê Thị Riêng"
+    ],
+    "kind": "food",
+    "category": "Ẩm thực - bánh mì địa phương",
+    "categoryGroup": "Ẩm thực & Nhà hàng",
+    "address": "26 Lê Thị Riêng, phường Bến Thành, TP.HCM",
+    "region": "Quận 1",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": true,
+    "image": "/images/hcm-local-0003-local-discovery.jpg",
+    "image_author": "banhmihuynhhoa.vn",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://banhmihuynhhoa.vn/",
+    "description": "Tiệm bánh mì nhiều lớp nhân tại số 26 Lê Thị Riêng, gần vòng xoay Phù Đổng.",
+    "history": "Ổ bánh mì kết hợp pâté, thịt nguội, rau và đồ chua. Hồ sơ này chỉ địa chỉ Lê Thị Riêng; ảnh mặt tiền lấy từ website thương hiệu có bảng hiệu ghi đúng số 26.",
+    "referenceUrl": "https://banhmihuynhhoa.vn/",
+    "sources": [
+      {
+        "title": "Bánh mì Huỳnh Hoa – Lê Thị Riêng",
+        "publisher": "banhmihuynhhoa.vn",
+        "url": "https://banhmihuynhhoa.vn/",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Tiệm bánh mì nhiều lớp nhân tại số 26 Lê Thị Riêng, gần vòng xoay Phù Đổng.",
+        "story": "Ổ bánh mì kết hợp pâté, thịt nguội, rau và đồ chua. Hồ sơ này chỉ địa chỉ Lê Thị Riêng; ảnh mặt tiền lấy từ website thương hiệu có bảng hiệu ghi đúng số 26.",
+        "detail": "Địa chỉ: 26 Lê Thị Riêng, phường Bến Thành, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "The Le Thi Rieng branch serves filled baguettes with pate, cold cuts and vegetables. The storefront photo identifies number 26.",
+        "story": "The Le Thi Rieng branch serves filled baguettes with pate, cold cuts and vegetables. The storefront photo identifies number 26.",
+        "detail": "Address: 26 Lê Thị Riêng, phường Bến Thành, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "黎氏蓮街26号门店供应夹有肉酱、冷切肉和蔬菜的法棍。照片展示该地址的店面。",
+        "story": "黎氏蓮街26号门店供应夹有肉酱、冷切肉和蔬菜的法棍。照片展示该地址的店面。",
+        "detail": "地址：26 Lê Thị Riêng, phường Bến Thành, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-LOCAL-0004",
+    "slug": "hcm-local-0004",
+    "name": "Cà phê vợt Cheo Leo",
+    "aliases": [
+      "Cà phê vợt Cheo Leo"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê vợt",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "109/36 Nguyễn Thiện Thuật, phường Bàn Cờ, TP.HCM",
+    "region": "Quận 3",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": true,
+    "image": "/images/hcm-local-0004-local-discovery.jpg",
+    "image_author": "Trương Minh Khải",
+    "image_license": "CC BY-SA 4.0",
+    "image_source": "https://commons.wikimedia.org/wiki/File:Net-filter_coffee_in_Cheo_Leo_Caf%C3%A9,_Ho_Chi_Minh_City.jpg",
+    "description": "Quán cà phê trong hẻm Bàn Cờ, nơi vẫn giữ cách pha bằng túi vải và siêu đun.",
+    "history": "Ghé một quán hẻm để tìm hiểu cách pha cà phê vợt và sinh hoạt cà phê của người Sài Gòn. Ảnh chụp dụng cụ pha ngay tại Cheo Leo, được chú thích địa điểm trên Wikimedia Commons.",
+    "referenceUrl": "https://diachiviet.com/dia-diem-an-uong/ca-phe-vot-cheo-leo/",
+    "sources": [
+      {
+        "title": "Cà phê vợt Cheo Leo",
+        "publisher": "diachiviet.com",
+        "url": "https://diachiviet.com/dia-diem-an-uong/ca-phe-vot-cheo-leo/",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Cà phê vợt Cheo Leo",
+        "publisher": "commons.wikimedia.org",
+        "url": "https://commons.wikimedia.org/wiki/File:Net-filter_coffee_in_Cheo_Leo_Caf%C3%A9,_Ho_Chi_Minh_City.jpg",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Quán cà phê trong hẻm Bàn Cờ, nơi vẫn giữ cách pha bằng túi vải và siêu đun.",
+        "story": "Ghé một quán hẻm để tìm hiểu cách pha cà phê vợt và sinh hoạt cà phê của người Sài Gòn. Ảnh chụp dụng cụ pha ngay tại Cheo Leo, được chú thích địa điểm trên Wikimedia Commons.",
+        "detail": "Địa chỉ: 109/36 Nguyễn Thiện Thuật, phường Bàn Cờ, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "An alley cafe in Ban Co serving cloth-filter coffee. The photo documents coffee preparation at Cheo Leo itself.",
+        "story": "An alley cafe in Ban Co serving cloth-filter coffee. The photo documents coffee preparation at Cheo Leo itself.",
+        "detail": "Address: 109/36 Nguyễn Thiện Thuật, phường Bàn Cờ, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "位于盘棋坊小巷内的布袋过滤咖啡馆。照片记录了Cheo Leo店内的冲煮过程。",
+        "story": "位于盘棋坊小巷内的布袋过滤咖啡馆。照片记录了Cheo Leo店内的冲煮过程。",
+        "detail": "地址：109/36 Nguyễn Thiện Thuật, phường Bàn Cờ, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-LOCAL-0005",
+    "slug": "hcm-local-0005",
+    "name": "Cà phê vợt 330 Phan Đình Phùng",
+    "aliases": [
+      "Cà phê vợt 330 Phan Đình Phùng"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê vỉa hè và quán hẻm",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "330/2 Phan Đình Phùng, phường Cầu Kiệu, TP.HCM",
+    "region": "Phú Nhuận",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": true,
+    "image": "/images/hcm-local-0005-local-discovery.jpg",
+    "image_author": "vnexpress.net",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://vnexpress.net/quan-ca-phe-vot-60-nam-o-sai-gon-3312353.html",
+    "description": "Một quán cà phê vợt nhỏ trong hẻm, với bàn ghế thấp và không khí sinh hoạt phố phường.",
+    "history": "Điểm dừng gắn với nếp uống cà phê vợt ở Phú Nhuận. Ảnh tư liệu trong bài VnExpress cho thấy không gian quán nhìn ra hẻm; hình thức bố trí hiện tại có thể thay đổi.",
+    "referenceUrl": "https://vnexpress.net/quan-ca-phe-vot-60-nam-o-sai-gon-3312353.html",
+    "sources": [
+      {
+        "title": "Cà phê vợt 330 Phan Đình Phùng",
+        "publisher": "vnexpress.net",
+        "url": "https://vnexpress.net/quan-ca-phe-vot-60-nam-o-sai-gon-3312353.html",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Cà phê vợt 330 Phan Đình Phùng",
+        "publisher": "tuoitre.vn",
+        "url": "https://tuoitre.vn/thuong-hieu-toi-yeu-sai-gon-tho-khe-cung-ngon-lua-liu-riu-cua-ca-phe-vot-100260914123105665.htm",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Một quán cà phê vợt nhỏ trong hẻm, với bàn ghế thấp và không khí sinh hoạt phố phường.",
+        "story": "Điểm dừng gắn với nếp uống cà phê vợt ở Phú Nhuận. Ảnh tư liệu trong bài VnExpress cho thấy không gian quán nhìn ra hẻm; hình thức bố trí hiện tại có thể thay đổi.",
+        "detail": "Địa chỉ: 330/2 Phan Đình Phùng, phường Cầu Kiệu, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "A small cloth-filter coffee shop in alley 330, Phan Dinh Phung Street. The archival photo shows its alley-facing seating.",
+        "story": "A small cloth-filter coffee shop in alley 330, Phan Dinh Phung Street. The archival photo shows its alley-facing seating.",
+        "detail": "Address: 330/2 Phan Đình Phùng, phường Cầu Kiệu, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "潘廷逢街330巷内的布袋过滤咖啡馆。资料照片展示面向小巷的座位区。",
+        "story": "潘廷逢街330巷内的布袋过滤咖啡馆。资料照片展示面向小巷的座位区。",
+        "detail": "地址：330/2 Phan Đình Phùng, phường Cầu Kiệu, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-LOCAL-0006",
+    "slug": "hcm-local-0006",
+    "name": "Phố sủi cảo Hà Tôn Quyền",
+    "aliases": [
+      "Phố sủi cảo Hà Tôn Quyền"
+    ],
+    "kind": "food",
+    "category": "Ẩm thực - phố ăn địa phương",
+    "categoryGroup": "Ẩm thực & Nhà hàng",
+    "address": "Đường Hà Tôn Quyền, phường Minh Phụng, TP.HCM",
+    "region": "Quận 11",
+    "latitude": 10.7577701,
+    "longitude": 106.6526559,
+    "hasGps": true,
+    "hasImage": true,
+    "image": "/images/hcm-local-0006-local-discovery.jpg",
+    "image_author": "enter.vn",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://enter.vn/vi/discover/pho-am-thuc-ha-ton-quyen",
+    "description": "Dạo phố ẩm thực Chợ Lớn, tìm hiểu sủi cảo, hoành thánh và nếp ăn uống của cộng đồng người Hoa.",
+    "history": "Đây là một tuyến phố với nhiều hàng quán, không phải một nhà hàng duy nhất. Ảnh biển hiệu Phố ẩm thực Hà Tôn Quyền giúp nhận diện khu vực; chọn quán, xem giá và thực đơn trước khi gọi món.",
+    "referenceUrl": "https://enter.vn/vi/discover/pho-am-thuc-ha-ton-quyen",
+    "sources": [
+      {
+        "title": "Phố sủi cảo Hà Tôn Quyền",
+        "publisher": "enter.vn",
+        "url": "https://enter.vn/vi/discover/pho-am-thuc-ha-ton-quyen",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Phố sủi cảo Hà Tôn Quyền",
+        "publisher": "htv.vn",
+        "url": "https://htv.vn/thien-duong-sui-cao-ha-ton-quyen-htv-thanh-pho-khong-ngu-222260109104948409.htm",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Dạo phố ẩm thực Chợ Lớn, tìm hiểu sủi cảo, hoành thánh và nếp ăn uống của cộng đồng người Hoa.",
+        "story": "Đây là một tuyến phố với nhiều hàng quán, không phải một nhà hàng duy nhất. Ảnh biển hiệu Phố ẩm thực Hà Tôn Quyền giúp nhận diện khu vực; chọn quán, xem giá và thực đơn trước khi gọi món.",
+        "detail": "Địa chỉ: Đường Hà Tôn Quyền, phường Minh Phụng, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "A Cho Lon food street known for dumplings and wonton noodles. This entry represents the street rather than one restaurant.",
+        "story": "A Cho Lon food street known for dumplings and wonton noodles. This entry represents the street rather than one restaurant.",
+        "detail": "Address: Đường Hà Tôn Quyền, phường Minh Phụng, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "堤岸地区以水饺和云吞面闻名的美食街。本条目代表街区，并非单一餐厅。",
+        "story": "堤岸地区以水饺和云吞面闻名的美食街。本条目代表街区，并非单一餐厅。",
+        "detail": "地址：Đường Hà Tôn Quyền, phường Minh Phụng, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-LOCAL-0007",
+    "slug": "hcm-local-0007",
+    "name": "Cà phê Đỗ Phủ – Nguyễn Đình Chiểu",
+    "aliases": [
+      "Cà phê Đỗ Phủ – Nguyễn Đình Chiểu"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và ký ức đô thị",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "287/72 Nguyễn Đình Chiểu, phường Bàn Cờ, TP.HCM",
+    "region": "Quận 3",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": true,
+    "image": "/images/hcm-local-0007-local-discovery.jpg",
+    "image_author": "www.vinaspot.com",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://www.vinaspot.com/vi/coffee/do-phu",
+    "description": "Dừng chân trong không gian nhà cũ, uống cà phê và tìm hiểu những câu chuyện Biệt động Sài Gòn.",
+    "history": "Quán tại hẻm 287 Nguyễn Đình Chiểu gắn với các điểm tham quan lịch sử quanh khu Bàn Cờ. Hỏi nhân viên về phần không gian được tham quan; hồ sơ này không thay thế vé hay lịch của bảo tàng.",
+    "referenceUrl": "https://www.vinaspot.com/vi/coffee/do-phu",
+    "sources": [
+      {
+        "title": "Cà phê Đỗ Phủ – Nguyễn Đình Chiểu",
+        "publisher": "www.vinaspot.com",
+        "url": "https://www.vinaspot.com/vi/coffee/do-phu",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Dừng chân trong không gian nhà cũ, uống cà phê và tìm hiểu những câu chuyện Biệt động Sài Gòn.",
+        "story": "Quán tại hẻm 287 Nguyễn Đình Chiểu gắn với các điểm tham quan lịch sử quanh khu Bàn Cờ. Hỏi nhân viên về phần không gian được tham quan; hồ sơ này không thay thế vé hay lịch của bảo tàng.",
+        "detail": "Địa chỉ: 287/72 Nguyễn Đình Chiểu, phường Bàn Cờ, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "Coffee in an old-house setting on Nguyen Dinh Chieu Street. Ask staff about access to nearby historical displays.",
+        "story": "Coffee in an old-house setting on Nguyen Dinh Chieu Street. Ask staff about access to nearby historical displays.",
+        "detail": "Address: 287/72 Nguyễn Đình Chiểu, phường Bàn Cờ, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "位于阮廷炤街老屋空间的咖啡馆。历史展示区的参观安排请向工作人员询问。",
+        "story": "位于阮廷炤街老屋空间的咖啡馆。历史展示区的参观安排请向工作人员询问。",
+        "detail": "地址：287/72 Nguyễn Đình Chiểu, phường Bàn Cờ, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-0055",
+    "slug": "hcm-0055",
+    "name": "Công viên 30 Tháng 4 – Cà phê bệt",
+    "aliases": [
+      "Công viên 30 Tháng 4 – Cà phê bệt",
+      "Công viên 30 Tháng 4"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê bệt và không gian công cộng",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "Khu vực đường Hàn Thuyên – Alexandre de Rhodes, phường Sài Gòn, TP.HCM",
+    "region": "Quận 1",
+    "latitude": 10.779254,
+    "longitude": 106.697346,
+    "hasGps": true,
+    "hasImage": true,
+    "image": "/images/hcm-0055-local-discovery.jpg",
+    "image_author": "Thái Hoà / Thanh Niên",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://thanhnien.vn/nghi-le-304-nhieu-nguoi-chon-ca-phe-bet-o-cong-vien-30-thang-4-de-chill-185260430105750493.htm",
+    "description": "Ngồi dưới tán cây ở công viên trung tâm, thưởng thức ly cà phê mang theo và quan sát nhịp sống Sài Gòn.",
+    "history": "Cà phê bệt là cách trải nghiệm không gian công cộng quanh Công viên 30 Tháng 4, không phải tên một quán có chỗ ngồi cố định. Giữ vệ sinh, không chắn lối đi và tuân thủ hướng dẫn tại công viên.",
+    "referenceUrl": "https://thanhnien.vn/nghi-le-304-nhieu-nguoi-chon-ca-phe-bet-o-cong-vien-30-thang-4-de-chill-185260430105750493.htm",
+    "sources": [
+      {
+        "title": "Công viên 30 Tháng 4 – Cà phê bệt",
+        "publisher": "thanhnien.vn",
+        "url": "https://thanhnien.vn/nghi-le-304-nhieu-nguoi-chon-ca-phe-bet-o-cong-vien-30-thang-4-de-chill-185260430105750493.htm",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Ngồi dưới tán cây ở công viên trung tâm, thưởng thức ly cà phê mang theo và quan sát nhịp sống Sài Gòn.",
+        "story": "Cà phê bệt là cách trải nghiệm không gian công cộng quanh Công viên 30 Tháng 4, không phải tên một quán có chỗ ngồi cố định. Giữ vệ sinh, không chắn lối đi và tuân thủ hướng dẫn tại công viên.",
+        "detail": "Địa chỉ: Khu vực đường Hàn Thuyên – Alexandre de Rhodes, phường Sài Gòn, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "Enjoy takeaway coffee under the trees around 30 April Park. This is a public-space experience, not a single cafe. Keep paths clear and take litter away.",
+        "story": "Enjoy takeaway coffee under the trees around 30 April Park. This is a public-space experience, not a single cafe. Keep paths clear and take litter away.",
+        "detail": "Address: Khu vực đường Hàn Thuyên – Alexandre de Rhodes, phường Sài Gòn, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "在四月三十日公园树荫下享用外带咖啡。这是公共空间体验，并非固定咖啡店。请保持通道畅通并带走垃圾。",
+        "story": "在四月三十日公园树荫下享用外带咖啡。这是公共空间体验，并非固定咖啡店。请保持通道畅通并带走垃圾。",
+        "detail": "地址：Khu vực đường Hàn Thuyên – Alexandre de Rhodes, phường Sài Gòn, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  },
+  {
+    "id": "HCM-NEW-0172",
+    "slug": "hcm-new-0172",
+    "name": "Bánh Xèo 46A",
+    "aliases": [
+      "Bánh Xèo 46A",
+      "Bánh Xèo 46A"
+    ],
+    "kind": "food",
+    "category": "Ẩm thực - bánh xèo địa phương",
+    "categoryGroup": "Ẩm thực & Nhà hàng",
+    "address": "46A Đinh Công Tráng, phường Tân Định, TP.HCM",
+    "region": "Quận 1",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": true,
+    "image": "/images/hcm-new-0172-local-discovery.jpg",
+    "image_author": "mia.vn",
+    "image_license": "Chưa xác minh quyền tái sử dụng",
+    "image_source": "https://mia.vn/cam-nang-du-lich/banh-xeo-46a-dinh-cong-trang-18183",
+    "description": "Quán bánh xèo tại Tân Định, với khu bếp mở và những chiếc bánh lớn ăn cùng rau sống.",
+    "history": "Một điểm dừng ăn uống được Michelin Guide giới thiệu trên đường Đinh Công Tráng. Ảnh mặt tiền cho thấy bảng hiệu Bánh Xèo 46A, tránh nhầm với quán khác cùng món ăn.",
+    "referenceUrl": "https://mia.vn/cam-nang-du-lich/banh-xeo-46a-dinh-cong-trang-18183",
+    "sources": [
+      {
+        "title": "Bánh Xèo 46A",
+        "publisher": "mia.vn",
+        "url": "https://mia.vn/cam-nang-du-lich/banh-xeo-46a-dinh-cong-trang-18183",
+        "accessed": "2026-12-12"
+      },
+      {
+        "title": "Bánh Xèo 46A",
+        "publisher": "guide.michelin.com",
+        "url": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/banh-xeo-46a",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Quán bánh xèo tại Tân Định, với khu bếp mở và những chiếc bánh lớn ăn cùng rau sống.",
+        "story": "Một điểm dừng ăn uống được Michelin Guide giới thiệu trên đường Đinh Công Tráng. Ảnh mặt tiền cho thấy bảng hiệu Bánh Xèo 46A, tránh nhầm với quán khác cùng món ăn.",
+        "detail": "Địa chỉ: 46A Đinh Công Tráng, phường Tân Định, TP.HCM. Kiểm tra giờ mở cửa và thực đơn tại địa điểm trước khi đến."
+      },
+      "en": {
+        "summary": "A local banh xeo restaurant on Dinh Cong Trang Street. The photo shows its named storefront and open cooking area.",
+        "story": "A local banh xeo restaurant on Dinh Cong Trang Street. The photo shows its named storefront and open cooking area.",
+        "detail": "Address: 46A Đinh Công Tráng, phường Tân Định, TP.HCM. Confirm current access and opening hours before visiting."
+      },
+      "zh": {
+        "summary": "位于丁公壮街的越南煎饼店。照片展示Bánh Xèo 46A的招牌和开放式厨房。",
+        "story": "位于丁公壮街的越南煎饼店。照片展示Bánh Xèo 46A的招牌和开放式厨房。",
+        "detail": "地址：46A Đinh Công Tráng, phường Tân Định, TP.HCM。出发前请确认开放时间。"
+      }
+    }
+  }
+]

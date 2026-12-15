@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+asset/source-utils/
+asset/character-originals/
+video/render/
+*.tsbuildinfo
+*.log
+next-env.d.ts
+test-results/

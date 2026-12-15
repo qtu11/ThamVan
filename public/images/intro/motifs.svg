@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="336" viewBox="0 0 336 336">
+<defs>
+<g id="ring"><circle r="48"/><path d="M-56 -75Q-52 -60 -37 -56Q-52 -52 -56 -37Q-60 -52 -75 -56Q-60 -60 -56 -75Z"/></g>
+<path id="lotus" d="M0 -23Q18 -3 0 14Q-18 -3 0 -23ZM-3 14 Q-22 0 -12 -15Q-3 -8 -3 14ZM3 14Q22 0 12 -15Q3 -8 3 14Z"/>
+<path id="tower" d="M-10 27Q-12 -7 -2 -27Q7 -8 10 27ZM2 -7H14"/>
+<g id="market"><path d="M-21 19V-3H-8V-16L0 -22L8 -16V-3H21V19M-8 19V11a8 8 0 0 1 16 0V19"/><circle cy="-9" r="4"/></g>
+</defs><g stroke="#2c3a57" fill="none" stroke-linejoin="round" stroke-width="1.2">
+<g transform="translate(56 56)"><use href="#ring"/><use href="#lotus"/></g>
+<g transform="translate(168 56)"><use href="#ring"/><use href="#tower"/></g>
+<g transform="translate(280 56)"><use href="#ring"/><use href="#market"/></g>
+<g transform="translate(392 56)"><use href="#ring"/><use href="#lotus"/></g>
+<g transform="translate(56 168)"><use href="#ring"/><use href="#tower"/></g>
+<g transform="translate(168 168)"><use href="#ring"/><use href="#market"/></g>
+<g transform="translate(280 168)"><use href="#ring"/><use href="#lotus"/></g>
+<g transform="translate(392 168)"><use href="#ring"/><use href="#tower"/></g>
+<g transform="translate(56 280)"><use href="#ring"/><use href="#market"/></g>
+<g transform="translate(168 280)"><use href="#ring"/><use href="#lotus"/></g>
+<g transform="translate(280 280)"><use href="#ring"/><use href="#tower"/></g>
+<g transform="translate(392 280)"><use href="#ring"/><use href="#market"/></g>
+<g transform="translate(56 392)"><use href="#ring"/><use href="#lotus"/></g>
+<g transform="translate(168 392)"><use href="#ring"/><use href="#tower"/></g>
+<g transform="translate(280 392)"><use href="#ring"/><use href="#market"/></g>
+<g transform="translate(392 392)"><use href="#ring"/><use href="#lotus"/></g>
+</g></svg>

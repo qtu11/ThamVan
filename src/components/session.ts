@@ -1,0 +1,51 @@
+import { createContext, useContext } from 'react';
+import type { Translate } from '@/lib/locale-copy';
+import type { Fix, LocationProblem } from './useDeviceLocation';
+import type { Profile, Place } from '@/lib/journey';
+export type Account = { id: string; email: string; profile?: Profile };
+type Session = {
+  user: Profile;
+  update: (change: Partial<Profile>) => void;
+  catalog: Place[];
+  account: Account | null;
+  t: Translate;
+  go: (page: string, search?: string) => void;
+  page: string;
+  spot: Fix | undefined;
+  tracking: boolean;
+  locationRequest: number;
+  problem: LocationProblem | undefined;
+  clearLocation: () => void;
+  locate: () => void;
+  show: (id: string) => void;
+  notice: (msg: string) => void;
+  login: () => void;
+  replay: () => void;
+  start: (step: number) => void;
+  dress: () => void;
+  askGuide: () => void;
+  save: (id: string) => void;
+  add: (id: string) => void;
+  back: () => void;
+  logout: () => Promise<void>;
+  sync: string;
+};
+export const Context = createContext<Session | null>(null);
+export function useTrip() {
+  const ctx = useContext(Context);
+  if (!ctx) throw Error('Missing travel context');
+  return ctx;
+}
+export async function post(path: string, data: unknown, signal?: AbortSignal) {
+  const res = await fetch('/api/' + path, {
+    method: 'POST',
+    signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw Object.assign(new Error(String(res.status)), { code: body?.error });
+  }
+  return res.json();
+}

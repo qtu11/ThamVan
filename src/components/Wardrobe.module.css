@@ -1,0 +1,441 @@
+.dialog {
+  padding: 0;
+  width: min(954px, 96vw);
+  max-width: none;
+  max-height: 94dvh;
+  border: 0;
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 90px #001b1f35;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: #09292491;
+  backdrop-filter: blur(4px);
+}
+.dialog section {
+  padding: 24px 28px;
+}
+.dialog header,
+.dialog footer,
+.tools,
+.caption,
+.poses,
+.motions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dialog header {
+  margin-bottom: 17px;
+}
+.dialog h2 {
+  font-size: clamp(22px, 2.3vw, 31px);
+}
+.dialog footer {
+  justify-content: flex-end;
+  gap: 26px;
+  margin-top: 18px;
+}
+.dialog footer .primary {
+  min-height: 44px;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.88fr) minmax(420px, 1.12fr);
+  gap: 26px;
+  isolation: isolate;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background:
+    linear-gradient(#fff2ca42, #fff4d68a 64%, #ffefd88c),
+    url('/images/journey/winter.webp') 24% bottom / cover;
+  box-shadow: inset 0 0 0 1px #6d66352b;
+}
+.stage:before {
+  position: absolute;
+  content: '';
+  width: 58%;
+  bottom: 15%;
+  height: 5%;
+  background: radial-gradient(ellipse, #54331670, transparent 66%);
+  filter: blur(3px);
+}
+.preview {
+  position: absolute;
+  top: 10%;
+  height: 74%;
+  width: 90%;
+  filter: drop-shadow(1px 8px 5px #34180142);
+}
+.preview[data-size] {
+  scale: 0.76;
+  transition: scale 0.3s;
+}
+.preview[data-size='small'] {
+  scale: 0.55;
+}
+.preview[data-size='large'] {
+  scale: 0.95;
+}
+.preview[data-motion='lively'] svg {
+  animation: fly 3.6s ease-in-out infinite;
+}
+.preview[data-motion='soft'] svg {
+  animation: glide 5s ease-in-out infinite;
+}
+@keyframes fly {
+  0%,
+  100% {
+    transform: translateX(-12%);
+  }
+  50% {
+    transform: translate(18%, -13%) rotate(8deg) scale(0.63);
+  }
+}
+@keyframes glide {
+  50% {
+    transform: translate(6%, -6%) scale(0.91);
+  }
+}
+.stamp {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  color: var(--dark);
+  font:
+    700 18px Lora,
+    serif;
+}
+.poses {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 3px;
+  padding: 2px;
+  background: var(--paper);
+  border-radius: 24px;
+  color: var(--dark);
+  font-weight: 600;
+  font-size: 12px;
+  box-shadow: 0 3px 10px #123e321e;
+}
+.poses button {
+  width: 36px;
+  height: 34px;
+}
+.picker,
+.options {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.options {
+  min-height: 317px;
+  gap: 12px;
+  padding: 14px 0 10px;
+}
+.tabs,
+.grid,
+.faces,
+.motions {
+  display: grid;
+  gap: 7px;
+}
+.tabs {
+  grid-template-columns: repeat(5, 1fr);
+  border-bottom: 1px solid var(--rule);
+  gap: 4px;
+}
+.tabs button {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 7px 1px 9px;
+  color: var(--text);
+  border-bottom: 3px solid transparent;
+}
+.tabs [aria-pressed='true'] {
+  color: var(--jade);
+  border-color: var(--jade);
+}
+.caption {
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.caption span,
+.options small {
+  font-size: 12px;
+  color: var(--text);
+}
+.dots {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.studio .dots button {
+  width: min(10%, 39px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  outline: none;
+}
+.studio .dots button[aria-pressed='true'] {
+  border-color: var(--jade);
+}
+.studio .dots button:focus-visible {
+  outline: 2px solid orange;
+}
+.dots span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #5d3c2621;
+  place-items: center;
+  color: var(--ink);
+}
+.grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.grid[data-kind='hair'] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.grid[data-kind='hat'],
+.faces {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid[data-kind='prop'],
+.grid[data-kind='accessory'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid button,
+.faces button,
+.motions button {
+  position: relative;
+  background: linear-gradient(150deg, #fcf8ed, #f4eedf);
+  border: 1px solid #e4ddcb;
+  border-radius: 13px;
+  padding: 6px 3px;
+}
+.grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+.grid button > span {
+  height: 69px;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+.grid[data-kind='hair'] button > span {
+  height: 54px;
+}
+.grid:is([data-kind='prop'], [data-kind='accessory']) button > span {
+  height: 94px;
+}
+.grid[data-kind='prop'] button > span svg {
+  transform: translate(-8%, 0) scale(0.9);
+}
+.grid[data-kind='hat'] button > span {
+  height: 110px;
+}
+.grid small {
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--ink);
+}
+.grid button i {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: var(--jade);
+  color: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.options button[aria-pressed='true']:not(.dots button) {
+  background: #e7f3eb;
+  box-shadow: inset 0 0 0 1px var(--jade);
+  border-color: var(--jade);
+}
+.pills,
+.tools button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pills button {
+  flex: 1;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.tools {
+  border-top: 1px solid var(--rule);
+  margin-top: auto;
+  padding-top: 6px;
+}
+.tools button {
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--jade);
+}
+.tools button:hover {
+  text-decoration: underline;
+}
+.faces button {
+  height: 100px;
+  overflow: hidden;
+}
+.motions button {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 13px;
+}
+.motions small {
+  display: block;
+  font-weight: 400;
+}
+.motions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reduce {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reduce {
+    display: block;
+  }
+}
+@media (hover: hover) {
+  .grid button:hover,
+  .faces button:hover,
+  .pills button:hover,
+  .motions button:hover {
+    border-color: var(--jade);
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 810px) {
+  .dialog {
+    max-height: 96dvh;
+    border-radius: 22px;
+  }
+  .dialog section {
+    padding: 14px;
+  }
+  .dialog header {
+    margin-bottom: 10px;
+  }
+  .dialog footer {
+    background: var(--paper);
+    padding: 10px 0 8px;
+    margin-top: 0;
+  }
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .stage {
+    height: clamp(146px, 23dvh, 228px);
+    background-position: 45% 67%;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .preview {
+    height: 95%;
+    top: 2%;
+    width: 55%;
+  }
+  .stamp {
+    font-size: 13px;
+    top: 10px;
+    left: 10px;
+  }
+  .poses {
+    bottom: 8px;
+    left: auto;
+    right: 8px;
+    transform: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 3px;
+  }
+  .poses span {
+    white-space: normal;
+    text-align: center;
+    font-size: 10px;
+    max-width: 40px;
+  }
+  .tabs button {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .options {
+    min-height: 0;
+    gap: 9px;
+    padding: 9px 0;
+  }
+  .grid {
+    gap: 5px;
+  }
+  .grid button > span {
+    height: 53px;
+  }
+  .grid small {
+    font-size: 10px;
+  }
+  .grid[data-kind='hat'] button > span {
+    height: 72px;
+  }
+  .grid:is([data-kind='prop'], [data-kind='accessory']) button > span {
+    height: 71px;
+  }
+  .grid[data-kind='hair'] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .grid[data-kind='hair'] button > span {
+    height: 40px;
+  }
+  .tools button {
+    font-size: 12px;
+  }
+  .motions button {
+    padding: 8px;
+  }
+  .motions small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 365px) {
+  .grid[data-kind='hair'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-height: 460px) {
+  .stage {
+    position: relative;
+  }
+}

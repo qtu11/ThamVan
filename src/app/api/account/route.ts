@@ -1,0 +1,94 @@
+import { database, failure, safeRequest, signedIn } from '@/lib/supabase';
+import { profileSchema } from '@/lib/journey';
+import { authDestination, authLocale, authReturnCookie } from '@/lib/auth-return';
+import { cookies } from 'next/headers';
+import { z } from 'zod';
+
+async function rememberReturn(lang: unknown, next: unknown, maxAge: number) {
+  const jar = await cookies();
+  jar.set(authReturnCookie, authDestination(authLocale(lang), next), {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge,
+  });
+}
+
+async function googleDisabled() {
+  try {
+    const settings = await fetch(
+      new URL('/auth/v1/settings', process.env.NEXT_PUBLIC_SUPABASE_URL!),
+      {
+        headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3500),
+      },
+    );
+    return settings.ok && (await settings.json()).external?.google === false;
+  } catch {
+    return false;
+  }
+}
+export async function GET(req: Request) {
+  if (!req.headers.get('cookie')?.includes('sb-')) return Response.json({ email: null });
+  const session = await signedIn();
+  if (!session) return Response.json({ email: null });
+  const { user } = session;
+  const profile = profileSchema.safeParse(user.user_metadata.thamvan);
+  return Response.json({
+    id: user.id,
+    email: user.email,
+    profile: profile.success ? profile.data : null,
+  });
+}
+export async function POST(req: Request) {
+  if (!safeRequest(req)) return failure(403);
+  const db = await database();
+  if (!db) return failure(503, 'config');
+  const x = await req.json().catch(() => null);
+  if (!x) return failure(400);
+  if (x.action === 'logout') {
+    const { error } = await db.auth.signOut({ scope: 'local' });
+    return error ? failure(502) : Response.json({ ok: true });
+  }
+  if (x.action === 'save') {
+    const parsed = profileSchema.safeParse(x.profile);
+    if (!parsed.success) return failure(400);
+    const { error } = await db.auth.updateUser({ data: { thamvan: parsed.data } });
+    return error ? failure(401) : Response.json({ ok: true });
+  }
+  const callback = new URL('/api/auth/callback', req.headers.get('origin')!).href;
+  if (x.action === 'google') {
+    if (await googleDisabled()) return failure(503, 'googleDisabled');
+    const { data, error } = await db.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: callback, skipBrowserRedirect: true },
+    });
+    if (error || !data.url) return failure(502, 'googleStart');
+    await rememberReturn(x.lang, x.next, 15 * 60);
+    return Response.json({ url: data.url });
+  }
+  const auth = z
+    .object({
+      email: z.string().email().max(254),
+      password: z.string().min(6).max(128),
+      action: z.enum(['login', 'register']),
+    })
+    .safeParse(x);
+  if (!auth.success) return failure(400);
+  const { email, password, action } = auth.data;
+  const { data, error } =
+    action === 'login'
+      ? await db.auth.signInWithPassword({ email, password })
+      : await db.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: callback },
+        });
+  if (error) return failure(error.status === 429 ? 429 : 400);
+  if (action === 'register' && !data.session) {
+    await rememberReturn(x.lang, x.next, 24 * 60 * 60);
+  }
+  return Response.json({ confirm: !data.session });
+}

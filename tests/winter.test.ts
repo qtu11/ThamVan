@@ -1,0 +1,73 @@
+import { describe, it, expect, vi } from 'vitest';
+import { plan, defaults, timetable, profileSchema, themeTopics, centre } from '@/lib/journey';
+import { visitWindow } from '@/lib/hours';
+import { derive } from '@/data/discovery';
+import { catalog } from '@/lib/catalog';
+vi.mock('server-only', () => ({}));
+const user = defaults('vi');
+const stop = (id: string) => catalog.find((p) => p.id === id)!;
+
+describe('Winter planner', () => {
+  it('accepts old profiles and rejects reversed visit times', () => {
+    const old = { ...user, slots: undefined, theme: undefined, startMinute: undefined };
+    expect(profileSchema.parse(old)).toEqual(user);
+    expect(profileSchema.safeParse({ ...user, slots: { 'HCM-0041': [720, 660] } }).success).toBe(
+      false,
+    );
+  });
+  it('waits at lunch and respects last admission', () => {
+    expect(visitWindow('HCM-0036', 680, 55)).toEqual({ begin: 780, conflict: false });
+    expect(visitWindow('HCM-0035', 1025, 10).conflict).toBe(true);
+  });
+  it('keeps pinned times and explains a late arrival', () => {
+    const rows = [stop('HCM-0041'), stop('HCM-0049')];
+    const days = timetable(
+      rows,
+      { ...user, slots: { 'HCM-0041': [660, 720], 'HCM-0049': [1020, 1080] } },
+      centre,
+    );
+    expect(days.map((x) => [x.begin, x.finish])).toEqual([
+      [660, 720],
+      [1020, 1080],
+    ]);
+    expect(timetable(rows, { ...user, slots: { 'HCM-0049': [540, 600] } }, centre)[1].delayed).toBe(
+      true,
+    );
+  });
+  it('keeps a short museum visit separate from the full trip duration', () => {
+    const answers = { f06: ['f06-a'] };
+    expect(derive(answers).hours).toBeUndefined();
+    expect(timetable([stop('HCM-0041')], { ...user, answers })[0].length).toBe(10);
+  });
+  it('uses selected landmarks and the time of day', () => {
+    expect(derive({ m06: ['m06-e'] })).toMatchObject({ startMinute: 1020 });
+    expect(plan(catalog, { ...user, answers: { f02: ['f02-b'] } })[0]).toBe('HCM-0051');
+  });
+  it('respects a requested dish and allergy exceptions even with AI priorities', () => {
+    const r = {
+      ...user,
+      theme: 'taste' as const,
+      topics: themeTopics.taste,
+      answers: { t01: ['t01-f'], t07: ['t07-a'] },
+    };
+    const ids = plan(catalog, r);
+    expect(ids.some((id) => /bánh xèo/i.test(stop(id).name))).toBe(true);
+    const guarded = plan(catalog, { ...r, answers: { ...r.answers, t07: ['t07-b'] } }, centre, ids);
+    expect(guarded.every((id) => !['food', 'cafe'].includes(stop(id).topic))).toBe(true);
+  });
+  it('avoids closed museums and duplicate coordinates on the evening route', () => {
+    const r = {
+      ...user,
+      theme: 'night' as const,
+      topics: themeTopics.night,
+      transport: 1,
+      startMinute: 1020,
+      hours: 5,
+    };
+    const stops = plan(catalog, r).map(stop);
+    expect(stops[0].topic).toBe('food');
+    const gps = stops.filter((p) => p.point).map((p) => JSON.stringify(p.point));
+    expect(new Set(gps).size).toBe(gps.length);
+    expect(timetable(stops, r, centre).every((x) => !x.conflict && x.finish <= 1320)).toBe(true);
+  });
+});

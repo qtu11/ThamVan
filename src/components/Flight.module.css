@@ -1,0 +1,135 @@
+.host {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+:global(body:has(dialog[open])) .host {
+  visibility: hidden;
+}
+@media (max-width: 970px) {
+  :global(body:has(input:focus, textarea:focus, select:focus, .viewfinder video))
+    .host[data-home='false'] {
+    visibility: hidden;
+  }
+}
+.traveller {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 360px;
+  height: 465px;
+  pointer-events: auto;
+  touch-action: none;
+  transition: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 45%;
+  will-change: transform;
+}
+.traveller:active {
+  cursor: grabbing;
+}
+.traveller:focus-visible {
+  outline-width: 8px;
+}
+.breeze {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 5px #45200940);
+}
+.host[data-motion='lively'] .breeze {
+  animation: drift 7.2s ease-in-out infinite;
+}
+.host[data-motion='soft'] .breeze {
+  animation: bob 6s ease-in-out infinite;
+}
+.host[data-home='false'] .breeze {
+  filter: drop-shadow(0 3px 4px #fff8d9) drop-shadow(0 8px 8px #37231155);
+}
+.host .traveller:is(:hover, :focus-visible) .breeze {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, -1%);
+  }
+  23% {
+    transform: translate(-6%, -5%) rotate(-4deg) scale(0.94);
+  }
+  50% {
+    transform: translate(4%, -8%) rotate(3deg) scale(0.81);
+  }
+  78% {
+    transform: translate(3%, -2%) rotate(-2deg) scale(1.02);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3%);
+  }
+}
+.menu {
+  position: absolute;
+  pointer-events: auto;
+  width: min(254px, 100% - 24px);
+  max-height: calc(100dvh - 188px);
+  overflow: auto;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 12px 45px #092e2b36;
+  border-radius: 20px;
+}
+.menu header,
+.menu button,
+.menu > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.menu header {
+  padding-left: 10px;
+  justify-content: space-between;
+  font:
+    700 19px Lora,
+    serif;
+}
+.menu button {
+  font-size: 13px;
+  padding: 8px 10px;
+  min-height: 41px;
+  text-align: left;
+  border-radius: 11px;
+}
+.menu > button {
+  width: 100%;
+}
+.menu > div {
+  border-top: 1px solid var(--rule);
+  margin-top: 6px;
+  padding-top: 6px;
+  justify-content: space-between;
+  gap: 3px;
+}
+.menu svg {
+  width: 18px;
+  color: var(--jade);
+}
+.menu button:hover {
+  background: #e9f2e9;
+}
+.menu > div button {
+  background: #f4efdf;
+  justify-content: center;
+  min-width: 42px;
+}
+.menu > div button:last-child {
+  flex: 1;
+}

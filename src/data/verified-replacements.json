@@ -1,0 +1,626 @@
+[
+  {
+    "id": "HCM-VERIFIED-0001",
+    "slug": "hcm-verified-0001",
+    "name": "Café Carré Thảo Điền",
+    "aliases": [
+      "Café Carré Thảo Điền"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City",
+    "region": "Thủ Đức",
+    "latitude": 10.8039494,
+    "longitude": 106.7394949,
+    "hasGps": true,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "Café Carré Thảo Điền — chi nhánh có địa chỉ công khai tại 18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City.",
+    "history": "",
+    "referenceUrl": "https://cafecarre.vn/#locations",
+    "sources": [
+      {
+        "url": "https://cafecarre.vn/#locations",
+        "title": "Café Carré Thảo Điền",
+        "publisher": "cafecarre.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Café Carré Thảo Điền — chi nhánh có địa chỉ công khai tại 18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City"
+      },
+      "en": {
+        "summary": "Café Carré Thảo Điền: a branch listed at 18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City"
+      },
+      "zh": {
+        "summary": "Café Carré Thảo Điền：品牌官网列出的门店，地址为18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "18 Trần Ngọc Diện, An Khánh, Thảo Điền, Ho Chi Minh City"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0002",
+    "slug": "hcm-verified-0002",
+    "name": "Carré Express Phùng Khắc Khoan",
+    "aliases": [
+      "Carré Express Phùng Khắc Khoan"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City",
+    "region": "Quận 1",
+    "latitude": 10.7842555,
+    "longitude": 106.698043,
+    "hasGps": true,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "Carré Express Phùng Khắc Khoan — chi nhánh có địa chỉ công khai tại 9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City.",
+    "history": "",
+    "referenceUrl": "https://cafecarre.vn/#locations",
+    "sources": [
+      {
+        "url": "https://cafecarre.vn/#locations",
+        "title": "Carré Express Phùng Khắc Khoan",
+        "publisher": "cafecarre.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Carré Express Phùng Khắc Khoan — chi nhánh có địa chỉ công khai tại 9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City"
+      },
+      "en": {
+        "summary": "Carré Express Phùng Khắc Khoan: a branch listed at 9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City"
+      },
+      "zh": {
+        "summary": "Carré Express Phùng Khắc Khoan：品牌官网列出的门店，地址为9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "9B Phùng Khắc Khoan, Đa Kao, District 1, Ho Chi Minh City"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0003",
+    "slug": "hcm-verified-0003",
+    "name": "Carré Express An Phú",
+    "aliases": [
+      "Carré Express An Phú"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City",
+    "region": "Thủ Đức",
+    "latitude": 10.7951344,
+    "longitude": 106.7437016,
+    "hasGps": true,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "Carré Express An Phú — chi nhánh có địa chỉ công khai tại 39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City.",
+    "history": "",
+    "referenceUrl": "https://cafecarre.vn/#locations",
+    "sources": [
+      {
+        "url": "https://cafecarre.vn/#locations",
+        "title": "Carré Express An Phú",
+        "publisher": "cafecarre.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Carré Express An Phú — chi nhánh có địa chỉ công khai tại 39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City"
+      },
+      "en": {
+        "summary": "Carré Express An Phú: a branch listed at 39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City"
+      },
+      "zh": {
+        "summary": "Carré Express An Phú：品牌官网列出的门店，地址为39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "39 Cao Đức Lân, An Phú An Khánh, Thủ Đức, Ho Chi Minh City"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0004",
+    "slug": "hcm-verified-0004",
+    "name": "Chapa Tea Premium – Võ Văn Tần",
+    "aliases": [
+      "Chapa Tea Premium – Võ Văn Tần"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "183 Võ Văn Tần, phường Bàn Cờ, TP.HCM",
+    "region": "Quận 3",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "Chapa Tea Premium – Võ Văn Tần — chi nhánh có địa chỉ công khai tại 183 Võ Văn Tần, phường Bàn Cờ, TP.HCM.",
+    "history": "",
+    "referenceUrl": "https://chapatea.vn/he-thong/",
+    "sources": [
+      {
+        "url": "https://chapatea.vn/he-thong/",
+        "title": "Chapa Tea Premium – Võ Văn Tần",
+        "publisher": "chapatea.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Chapa Tea Premium – Võ Văn Tần — chi nhánh có địa chỉ công khai tại 183 Võ Văn Tần, phường Bàn Cờ, TP.HCM.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "183 Võ Văn Tần, phường Bàn Cờ, TP.HCM"
+      },
+      "en": {
+        "summary": "Chapa Tea Premium – Võ Văn Tần: a branch listed at 183 Võ Văn Tần, phường Bàn Cờ, TP.HCM.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "183 Võ Văn Tần, phường Bàn Cờ, TP.HCM"
+      },
+      "zh": {
+        "summary": "Chapa Tea Premium – Võ Văn Tần：品牌官网列出的门店，地址为183 Võ Văn Tần, phường Bàn Cờ, TP.HCM。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "183 Võ Văn Tần, phường Bàn Cờ, TP.HCM"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0005",
+    "slug": "hcm-verified-0005",
+    "name": "Cơm Gà Đông Nguyên Phú Mỹ Hưng",
+    "aliases": [
+      "Cơm Gà Đông Nguyên Phú Mỹ Hưng"
+    ],
+    "kind": "food",
+    "category": "Ẩm thực - nhà hàng",
+    "categoryGroup": "Ẩm thực & Nhà hàng",
+    "address": "53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh",
+    "region": "Quận 7",
+    "latitude": 10.726142,
+    "longitude": 106.7103147,
+    "hasGps": true,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "Cơm Gà Đông Nguyên Phú Mỹ Hưng — chi nhánh có địa chỉ công khai tại 53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh.",
+    "history": "",
+    "referenceUrl": "https://comgadongnguyen.vn/pages/he-thong-cua-hang",
+    "sources": [
+      {
+        "url": "https://comgadongnguyen.vn/pages/he-thong-cua-hang",
+        "title": "Cơm Gà Đông Nguyên Phú Mỹ Hưng",
+        "publisher": "comgadongnguyen.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "Cơm Gà Đông Nguyên Phú Mỹ Hưng — chi nhánh có địa chỉ công khai tại 53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh"
+      },
+      "en": {
+        "summary": "Cơm Gà Đông Nguyên Phú Mỹ Hưng: a branch listed at 53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh"
+      },
+      "zh": {
+        "summary": "Cơm Gà Đông Nguyên Phú Mỹ Hưng：品牌官网列出的门店，地址为53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "53 Hà Huy Tập, Phường Tân Hưng, Hồ Chí Minh"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0006",
+    "slug": "hcm-verified-0006",
+    "name": "AZ TEA – Phú Nhuận · Đặng Văn Ngữ",
+    "aliases": [
+      "AZ TEA – Phú Nhuận · Đặng Văn Ngữ"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận",
+    "region": "Phú Nhuận",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Phú Nhuận · Đặng Văn Ngữ — chi nhánh có địa chỉ công khai tại 33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Phú Nhuận · Đặng Văn Ngữ",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Phú Nhuận · Đặng Văn Ngữ — chi nhánh có địa chỉ công khai tại 33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận"
+      },
+      "en": {
+        "summary": "AZ TEA – Phú Nhuận · Đặng Văn Ngữ: a branch listed at 33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận"
+      },
+      "zh": {
+        "summary": "AZ TEA – Phú Nhuận · Đặng Văn Ngữ：品牌官网列出的门店，地址为33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "33A Đặng Văn Ngữ, P.10, Q. Phú Nhuận"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0007",
+    "slug": "hcm-verified-0007",
+    "name": "AZ TEA – Bình Thạnh · Bình Lợi",
+    "aliases": [
+      "AZ TEA – Bình Thạnh · Bình Lợi"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "26B Bình Lợi, P.13, Q. Bình Thạnh",
+    "region": "Bình Thạnh",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Bình Thạnh · Bình Lợi — chi nhánh có địa chỉ công khai tại 26B Bình Lợi, P.13, Q. Bình Thạnh.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Bình Thạnh · Bình Lợi",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Bình Thạnh · Bình Lợi — chi nhánh có địa chỉ công khai tại 26B Bình Lợi, P.13, Q. Bình Thạnh.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "26B Bình Lợi, P.13, Q. Bình Thạnh"
+      },
+      "en": {
+        "summary": "AZ TEA – Bình Thạnh · Bình Lợi: a branch listed at 26B Bình Lợi, P.13, Q. Bình Thạnh.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "26B Bình Lợi, P.13, Q. Bình Thạnh"
+      },
+      "zh": {
+        "summary": "AZ TEA – Bình Thạnh · Bình Lợi：品牌官网列出的门店，地址为26B Bình Lợi, P.13, Q. Bình Thạnh。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "26B Bình Lợi, P.13, Q. Bình Thạnh"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0008",
+    "slug": "hcm-verified-0008",
+    "name": "AZ TEA – Quận 3 · Nguyễn Thị Diệu",
+    "aliases": [
+      "AZ TEA – Quận 3 · Nguyễn Thị Diệu"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "22A Nguyễn Thị Diệu, P.6, Q.3",
+    "region": "Quận 3",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Quận 3 · Nguyễn Thị Diệu — chi nhánh có địa chỉ công khai tại 22A Nguyễn Thị Diệu, P.6, Q.3.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Quận 3 · Nguyễn Thị Diệu",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Quận 3 · Nguyễn Thị Diệu — chi nhánh có địa chỉ công khai tại 22A Nguyễn Thị Diệu, P.6, Q.3.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "22A Nguyễn Thị Diệu, P.6, Q.3"
+      },
+      "en": {
+        "summary": "AZ TEA – Quận 3 · Nguyễn Thị Diệu: a branch listed at 22A Nguyễn Thị Diệu, P.6, Q.3.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "22A Nguyễn Thị Diệu, P.6, Q.3"
+      },
+      "zh": {
+        "summary": "AZ TEA – Quận 3 · Nguyễn Thị Diệu：品牌官网列出的门店，地址为22A Nguyễn Thị Diệu, P.6, Q.3。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "22A Nguyễn Thị Diệu, P.6, Q.3"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0009",
+    "slug": "hcm-verified-0009",
+    "name": "AZ TEA – Tân Bình · Lý Thường Kiệt",
+    "aliases": [
+      "AZ TEA – Tân Bình · Lý Thường Kiệt"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "373/4 Lý Thường Kiệt, P.8, Q. Tân Bình",
+    "region": "Tân Bình",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Tân Bình · Lý Thường Kiệt — chi nhánh có địa chỉ công khai tại 373/4 Lý Thường Kiệt, P.8, Q. Tân Bình.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Tân Bình · Lý Thường Kiệt",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Tân Bình · Lý Thường Kiệt — chi nhánh có địa chỉ công khai tại 373/4 Lý Thường Kiệt, P.8, Q. Tân Bình.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "373/4 Lý Thường Kiệt, P.8, Q. Tân Bình"
+      },
+      "en": {
+        "summary": "AZ TEA – Tân Bình · Lý Thường Kiệt: a branch listed at 373/4 Lý Thường Kiệt, P.8, Q. Tân Bình.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "373/4 Lý Thường Kiệt, P.8, Q. Tân Bình"
+      },
+      "zh": {
+        "summary": "AZ TEA – Tân Bình · Lý Thường Kiệt：品牌官网列出的门店，地址为373/4 Lý Thường Kiệt, P.8, Q. Tân Bình。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "373/4 Lý Thường Kiệt, P.8, Q. Tân Bình"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0010",
+    "slug": "hcm-verified-0010",
+    "name": "AZ TEA – Bình Tân · Tên Lửa",
+    "aliases": [
+      "AZ TEA – Bình Tân · Tên Lửa"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân",
+    "region": "Bình Tân",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Bình Tân · Tên Lửa — chi nhánh có địa chỉ công khai tại 710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Bình Tân · Tên Lửa",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Bình Tân · Tên Lửa — chi nhánh có địa chỉ công khai tại 710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân"
+      },
+      "en": {
+        "summary": "AZ TEA – Bình Tân · Tên Lửa: a branch listed at 710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân"
+      },
+      "zh": {
+        "summary": "AZ TEA – Bình Tân · Tên Lửa：品牌官网列出的门店，地址为710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "710 Tên Lửa, P. Bình Trị Đông, Q. Bình Tân"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0011",
+    "slug": "hcm-verified-0011",
+    "name": "AZ TEA – Bình Chánh · Lê Minh Xuân",
+    "aliases": [
+      "AZ TEA – Bình Chánh · Lê Minh Xuân"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh",
+    "region": "Bình Chánh",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Bình Chánh · Lê Minh Xuân — chi nhánh có địa chỉ công khai tại G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Bình Chánh · Lê Minh Xuân",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Bình Chánh · Lê Minh Xuân — chi nhánh có địa chỉ công khai tại G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh"
+      },
+      "en": {
+        "summary": "AZ TEA – Bình Chánh · Lê Minh Xuân: a branch listed at G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh"
+      },
+      "zh": {
+        "summary": "AZ TEA – Bình Chánh · Lê Minh Xuân：品牌官网列出的门店，地址为G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "G11/2 Ấp 27, xã Lê Minh Xuân, H. Bình Chánh"
+      }
+    }
+  },
+  {
+    "id": "HCM-VERIFIED-0012",
+    "slug": "hcm-verified-0012",
+    "name": "AZ TEA – Củ Chi · Tân Phú Trung",
+    "aliases": [
+      "AZ TEA – Củ Chi · Tân Phú Trung"
+    ],
+    "kind": "cafe",
+    "category": "Ẩm thực - cà phê và thức uống",
+    "categoryGroup": "Cà phê & Check-in",
+    "address": "130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi",
+    "region": "Củ Chi",
+    "latitude": null,
+    "longitude": null,
+    "hasGps": false,
+    "hasImage": false,
+    "image": null,
+    "image_author": "",
+    "image_license": "",
+    "image_source": null,
+    "description": "AZ TEA – Củ Chi · Tân Phú Trung — chi nhánh có địa chỉ công khai tại 130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi.",
+    "history": "",
+    "referenceUrl": "https://aztea.com.vn/",
+    "sources": [
+      {
+        "url": "https://aztea.com.vn/",
+        "title": "AZ TEA – Củ Chi · Tân Phú Trung",
+        "publisher": "aztea.com.vn",
+        "accessed": "2026-12-12"
+      }
+    ],
+    "status": "published",
+    "verification": "reference",
+    "updated_at": "2026-12-12T00:00:00Z",
+    "translations": {
+      "vi": {
+        "summary": "AZ TEA – Củ Chi · Tân Phú Trung — chi nhánh có địa chỉ công khai tại 130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi.",
+        "story": "Chi nhánh có tên và địa chỉ trong danh sách cửa hàng công khai của thương hiệu. Chưa khảo sát thực địa hoặc bảo đảm lịch mở cửa.",
+        "detail": "130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi"
+      },
+      "en": {
+        "summary": "AZ TEA – Củ Chi · Tân Phú Trung: a branch listed at 130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi.",
+        "story": "Branch name and address checked against the brand website. Not a field visit or a guarantee of opening hours.",
+        "detail": "130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi"
+      },
+      "zh": {
+        "summary": "AZ TEA – Củ Chi · Tân Phú Trung：品牌官网列出的门店，地址为130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi。",
+        "story": "已核对官网的门店名称及地址。未进行实地考察，也不保证营业时间。",
+        "detail": "130 Tỉnh Lộ 2, Xóm Đồng 2, xã Tân Phú Trung, H. Củ Chi"
+      }
+    }
+  }
+]

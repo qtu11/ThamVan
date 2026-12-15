@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@ffmpeg-installer/win32-x64": "^4.1.0",
+    "@napi-rs/canvas": "^0.1.80",
+    "country-flag-icons": "^1.5.19",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "world-countries": "^5.1.0"
+  }
+}

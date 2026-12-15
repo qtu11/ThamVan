@@ -1,0 +1,59 @@
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --radius: clamp(140px, 23vw, 300px);
+  --mx: -500px;
+  --my: -500px;
+  --pattern:
+    url('/images/intro/city-etching.svg') center 52% / max(100%, 115vh) auto
+      no-repeat,
+    url('/images/intro/motifs.svg') center center / 336px 336px repeat;
+}
+.paper::before,
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pattern);
+  opacity: 0.048;
+}
+.paper::after {
+  opacity: 0;
+  mask-image: radial-gradient(
+    circle var(--radius) at var(--mx) var(--my),
+    black 0%,
+    rgba(0, 0, 0, 0.58) 55%,
+    transparent 100%
+  );
+  transition: opacity 0.55s ease-out;
+}
+.paper[data-active]::after {
+  opacity: 0.32;
+  transition-duration: 0.22s;
+}
+:global(.travel) > .paper {
+  position: fixed;
+  z-index: -1;
+  opacity: 0.69;
+}
+:global(.scroll-scene) > canvas:not([data-frame='0']) + .paper {
+  mask-image: radial-gradient(
+    ellipse 43% 48% at center,
+    transparent 43%,
+    black 100%
+  );
+}
+@media (max-width: 760px) {
+  .paper {
+    --pattern:
+      url('/images/intro/city-etching.svg') center 54% / 160% auto no-repeat,
+      url('/images/intro/motifs.svg') center/240px 240px repeat;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper::after {
+    display: none;
+  }
+}
