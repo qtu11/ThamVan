@@ -61,9 +61,9 @@ export function Preferences({ user: r, update }: Setup) {
           <button
             type="button"
             className="circle"
-            disabled={r.hours === 12}
+            disabled={r.hours === 16}
             aria-label="+"
-            onClick={() => update({ hours: Math.min(12, r.hours + 1) })}
+            onClick={() => update({ hours: Math.min(16, r.hours + 1) })}
           >
             <Plus size={16} />
           </button>

@@ -42,27 +42,27 @@ export const passItems = (t: Translate) => [
     t('Người Lữ Hành', 'The First Explorer', '初探者'),
     '0',
     t(
-      '1 hành trình trong ngày · 3 lần điều chỉnh · 3 lượt Lens · thử thách cơ bản',
-      'One day journey · 3 changes · 3 Lens scans · basic quests',
+      '1 hành trình trong ngày · 3 lần điều chỉnh · 3 lượt Ống kính AI · thử thách cơ bản',
+      'One day journey · 3 changes · 3 Lens AI scans · basic quests',
       '一日行程 · 3 次调整 · 3 次识别 · 基础挑战',
     ),
   ],
   [
     t('Kẻ Du Mục', 'The Wanderer', '漫游者'),
-    '4.99',
+    '7.99',
     t(
-      '7 ngày · nhiều hành trình cá nhân · khám phá chuyên sâu · thêm lượt Lens',
-      '7 days · multiple journeys · in-depth discovery · more scans',
-      '7 天 · 多条行程 · 深度探索 · 更多识别次数',
+      '1 tháng (~199.000đ) · nhiều hành trình cá nhân · khám phá chuyên sâu · thêm lượt Ống kính AI',
+      '1 month · multiple journeys · in-depth discovery · more scans',
+      '1 个月 · 多条行程 · 深度探索 · 更多识别次数',
     ),
   ],
   [
     t('Đội Khai Phá', 'The Discovery Crew', '探索小队'),
-    '19.99',
+    '24.99',
     t(
-      '7 ngày · tối đa 5 thành viên · Điểm Giao Thoa · cùng bỏ phiếu',
-      '7 days · up to 5 members · Common Ground · voting',
-      '7 天 · 最多 5 人 · 共同兴趣 · 投票',
+      '1 tháng · tối đa 5 thành viên (~$5/người) · Điểm Giao Thoa · cùng bỏ phiếu',
+      '1 month · up to 5 members (~$5/person) · Common Ground · voting',
+      '1 个月 · 最多 5 人（约$5/人）· 共同兴趣 · 投票',
     ),
   ],
 ];

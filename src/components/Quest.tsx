@@ -18,8 +18,10 @@ export default function Quest() {
     const index = Number(text('quiz', id + '.correct', String([a, b, c].indexOf(correct) + 1))) - 1;
     return [id, text('quiz', id + '.question', question), ...answers, answers[index]];
   });
+  const filtered = query ? catalog.filter((p) => matches(p, query)) : catalog;
+  const activeSelection = filtered.some((p) => p.id === sel) ? sel : (filtered[0]?.id ?? '');
   const quiz = items.find((x) => !r.quiz.includes(x[0]));
-  const subject = catalog.find((p) => p.id === (mode ? sel : quiz?.[0]));
+  const subject = catalog.find((p) => p.id === (mode ? activeSelection : quiz?.[0]));
   const modes = [
     t('Kiến thức', 'Quiz', '知识'),
     t('Nhiếp ảnh', 'Photo', '摄影'),
@@ -127,6 +129,11 @@ export default function Quest() {
                     onClick={() => {
                       if (n === quiz[5]) {
                         update({ quiz: [...r.quiz, quiz[0]] });
+                        if (account) {
+                          void post('activity', { action: 'quest', quest_id: quiz[0] }).catch(
+                            () => null,
+                          );
+                        }
                         say(t('Chính xác! +15 Dấu Ấn', 'Correct! +15 Marks', '答对了！+15 印记'));
                       } else say(t('Thử lại nhé!', 'Try again!', '再试一次！'));
                     }}
@@ -160,24 +167,34 @@ export default function Quest() {
                 value={query}
                 placeholder={t('Tìm địa điểm', 'Find place', '搜索地点')}
                 onChange={(e) => {
-                  search(e.target.value);
-                  select(catalog.find((p) => matches(p, e.target.value))?.id || '');
+                  const nextQuery = e.target.value;
+                  search(nextQuery);
+                  select(
+                    (nextQuery
+                      ? catalog.find((p) => matches(p, nextQuery))
+                      : catalog.find((p) => p.id === sel) ?? catalog[0]
+                    )?.id || '',
+                  );
                 }}
                 className="field"
               />
               <select
                 required
-                value={sel}
+                value={filtered.length ? activeSelection : ''}
                 aria-label={t('Địa điểm', 'Place', '地点')}
                 onChange={(e) => select(e.target.value)}
               >
-                {catalog
-                  .filter((p) => !query || matches(p, query))
-                  .map((p) => (
+                {filtered.length ? (
+                  filtered.map((p) => (
                     <option value={p.id} key={p.id}>
                       {p.name}
                     </option>
-                  ))}
+                  ))
+                ) : (
+                  <option value="" disabled>
+                    {t('Không tìm thấy địa điểm', 'No matching place', '未找到地点')}
+                  </option>
+                )}
               </select>
               <textarea
                 name="text"

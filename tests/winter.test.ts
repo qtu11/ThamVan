@@ -70,4 +70,14 @@ describe('Winter planner', () => {
     expect(new Set(gps).size).toBe(gps.length);
     expect(timetable(stops, r, centre).every((x) => !x.conflict && x.finish <= 1320)).toBe(true);
   });
+  it('defaults to ending at 21:00 and schedules both lunch and dinner food stops across a full day', () => {
+    expect(user.startMinute).toBe(540);
+    expect(user.startMinute + user.hours * 60).toBe(1260);
+    const r = { ...user, theme: 'footprints' as const, topics: themeTopics.footprints };
+    const stops = plan(catalog, r).map(stop);
+    expect(stops.length).toBeGreaterThanOrEqual(9);
+    const rows = timetable(stops, r, centre);
+    expect(rows.some((x) => x.p.topic === 'food' && x.begin >= 655 && x.begin < 780)).toBe(true);
+    expect(rows.some((x) => x.p.topic === 'food' && x.begin >= 1015 && x.begin < 1140)).toBe(true);
+  });
 });

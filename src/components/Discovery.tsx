@@ -7,7 +7,6 @@ import {
   Map,
   Shirt,
   SkipForward,
-  Moon,
   Landmark,
   Check,
 } from 'lucide-react';
@@ -269,14 +268,12 @@ export default function Discovery({
               })}
             </div>
             <div className="quick-trip">
-              <span>{t('Đi ngay', 'Quick trips', '快速行程')}</span>
-              <button onClick={() => complete('history', {})}>
-                <Landmark size={16} />
-                History GO
+              <button type="button" className="primary" onClick={() => complete('thousand', {})}>
+                <ArrowRight size={16} />
+                {t('Bắt đầu hành trình', 'Start journey', '开始行程')}
               </button>
-              <button onClick={() => complete('night', {})}>
-                <Moon size={16} />
-                City Night Pass
+              <button type="button" className="secondary" onClick={cancel}>
+                {t('Bỏ qua', 'Skip', '跳过')}
               </button>
             </div>
           </>

@@ -79,8 +79,54 @@ async function check() {
       db.query("insert into public.tv_profiles(id,profile) values($1,'{}')", [users[1]]),
       /permission denied/,
     );
+
+    // Checkins, saved places, itineraries, quests and pass orders isolation.
+    await actor(0);
+    await db.query(
+      "insert into public.tv_checkins(user_id,place_id,source) values($1,'HCM-0049','map')",
+      [users[0]],
+    );
+    await db.query(
+      "insert into public.tv_saved_places(user_id,place_id) values($1,'HCM-0051')",
+      [users[0]],
+    );
+    const {
+      rows: [it],
+    } = await db.query(
+      "insert into public.tv_itineraries(user_id,theme,start_minute,hours,transport) values($1,'footprints',540,12,0) returning id",
+      [users[0]],
+    );
+    await db.query(
+      "insert into public.tv_itinerary_stops(itinerary_id,position,place_id,begin_minute,end_minute) values($1,0,'HCM-0049',540,595)",
+      [it.id],
+    );
+    await db.query(
+      "insert into public.tv_quest_progress(user_id,quest_id,marks) values($1,'HCM-0049',15)",
+      [users[0]],
+    );
+    await db.query(
+      "insert into public.tv_pass_orders(user_id,pass_code,amount_usd) values($1,'wanderer',7.99)",
+      [users[0]],
+    );
+    await assert.rejects(
+      db.query(
+        "insert into public.tv_pass_orders(user_id,pass_code,amount_usd) values($1,'wanderer',0.01)",
+        [users[0]],
+      ),
+      /row-level security/,
+    );
+    await actor(1);
+    assert.equal((await db.query('select place_id from public.tv_checkins')).rows.length, 0);
+    assert.equal((await db.query('select place_id from public.tv_saved_places')).rows.length, 0);
+    assert.equal((await db.query('select id from public.tv_itineraries')).rows.length, 0);
+    assert.equal((await db.query('select place_id from public.tv_itinerary_stops')).rows.length, 0);
+    assert.equal((await db.query('select quest_id from public.tv_quest_progress')).rows.length, 0);
+    assert.equal((await db.query('select id from public.tv_pass_orders')).rows.length, 0);
+    await actor(0);
+    assert.equal((await db.query('select place_id from public.tv_checkins')).rows.length, 1);
+    assert.equal((await db.query('select id from public.tv_pass_orders')).rows.length, 1);
     console.log(
-      'Local PostgreSQL OK: group creation, member isolation, vote, capacity, leave, private submissions, duplicate prevention, moderation access, private survey profiles.',
+      'Local PostgreSQL OK: group creation, member isolation, vote, capacity, leave, private submissions, duplicate prevention, moderation access, private survey profiles, checkins, saved places, itineraries, quests and pass orders.',
     );
   } finally {
     await db.close();

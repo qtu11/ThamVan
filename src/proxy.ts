@@ -57,12 +57,13 @@ export async function proxy(request: NextRequest) {
     /^\/api\/(account|auth\/callback|lens|companion|community|group)(\/|$)|^\/auth\/google\/callback\/?$/.test(
       pathname,
     );
+  const publicPageGet = request.method === 'GET' && !isApiPath(pathname) && isPublicPath(pathname);
   if (hasAuthCookie && supabaseReady && !publicMapRead && !handlesSession) {
     const session = createSessionClient(request, headers);
     const db = session.supabase;
     try {
-      if (skipAuthRefresh) {
-        // Hot map endpoints: verify the JWT signature/expiry without an Auth round-trip.
+      if (skipAuthRefresh || publicPageGet) {
+        // Hot map endpoints and public pages: verify JWT claims locally without blocking on Auth round-trip.
         const { data, error } = await db.auth.getClaims();
         authenticated = !error && !!data?.claims?.sub;
       } else {

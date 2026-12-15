@@ -31,7 +31,7 @@ export default function SiteFooter({
           >
             <Link href={`/${lang}/journey`}>{t('Hành trình', 'Journey', '行程')}</Link>
             <Link href={`/${lang}/explore`}>{t('Địa điểm', 'Places', '地点')}</Link>
-            <Link href={`/${lang}/lens`}>Lens</Link>
+            <Link href={`/${lang}/lens`}>{t('Ống kính AI', 'Lens AI', 'Lens AI')}</Link>
             <Link href={`/${lang}/quest`}>{t('Thử thách', 'Quests', '挑战')}</Link>
           </nav>
         </div>

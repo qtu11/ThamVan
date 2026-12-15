@@ -17,7 +17,7 @@ import {
   type Profile,
 } from '@/lib/journey';
 import { Compass, Route, ScanLine, Trophy, UserRound, Globe2, LoaderCircle } from 'lucide-react';
-import { Context, post, type Account } from './session';
+import { Context, post, type Account, type PassOrderSummary } from './session';
 import { pageText } from '@/lib/site-copy';
 import Film from './Film';
 import Brand from './Brand';
@@ -82,6 +82,7 @@ export default function TravelApp({
     t = translator(user.lang);
   const update = (change: Partial<Profile>) => setUser((u) => ({ ...u, ...change }));
   const onboarding = page === 'welcome' || page === 'film';
+  const latestState = useRef({ user, account, ready, onboarding });
   const authPage = page === 'auth/login' || page === 'auth/register';
   const protectedPage = page === 'dashboard' || page === 'admin';
   const adminPage = page === 'admin';
@@ -266,6 +267,37 @@ export default function TravelApp({
     };
   }, [user, account, ready, onboarding]);
   useEffect(() => {
+    latestState.current = { user, account, ready, onboarding };
+  }, [user, account, ready, onboarding]);
+  useEffect(() => {
+    const flushOnLeave = () => {
+      const { user: currentUser, account: currentAccount, ready: isReady, onboarding: inIntro } =
+        latestState.current;
+      if (!isReady || !currentAccount || inIntro) return;
+      if (!currentUser.name.trim() || !currentUser.address.trim()) return;
+      const snapshot = JSON.stringify(currentUser);
+      if (savedProfile.current === snapshot) return;
+      savedProfile.current = snapshot;
+      void fetch('/api/account', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save', profile: currentUser }),
+      }).catch(() => {
+        /* best effort flush when leaving */
+      });
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flushOnLeave();
+    };
+    window.addEventListener('pagehide', flushOnLeave);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('pagehide', flushOnLeave);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+  useEffect(() => {
     if (!message) return;
     const id = setTimeout(() => notice(''), 3400);
     return () => clearTimeout(id);
@@ -283,8 +315,8 @@ export default function TravelApp({
       go('journey');
       return;
     }
-    if (user.route.length >= 14) {
-      notice(t('Tối đa 14 điểm mỗi hành trình.', 'Up to 14 stops per trip.', '最多14个地点。'));
+    if (user.route.length >= 20) {
+      notice(t('Tối đa 20 điểm mỗi hành trình.', 'Up to 20 stops per trip.', '最多20个地点。'));
       return;
     }
     update({
@@ -300,7 +332,70 @@ export default function TravelApp({
     }
     if (user.saved.length >= 160 && !user.saved.includes(id))
       return notice(t('Danh sách đã đầy', 'List is full', '清单已满'));
-    update({ saved: toggle(user.saved, id) });
+    const nextSaved = toggle(user.saved, id);
+    const saved = nextSaved.includes(id);
+    update({ saved: nextSaved });
+    void fetch('/api/activity', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save_place', place_id: id, saved }),
+    }).catch(() => null);
+  }
+  function toggleDone(id: string, source: 'map' | 'journey' | 'detail' | 'quest' = 'map') {
+    const wasVisited = user.done.includes(id);
+    const nextVisited = !wasVisited;
+    const nextDone = nextVisited
+      ? [...user.done, id].slice(0, 160)
+      : user.done.filter((x) => x !== id);
+    const nextUser = { ...user, done: nextDone };
+    setUser(nextUser);
+    if (!account) {
+      try {
+        localStorage.setItem(key, JSON.stringify(nextUser));
+      } catch {
+        setSync('device');
+      }
+      notice(
+        nextVisited
+          ? t('Đã lưu dấu đã ghé trên thiết bị.', 'Saved check-in on this device.', '已保存打卡记录。')
+          : t('Đã bỏ đánh dấu đã ghé.', 'Removed check-in.', '已取消打卡。'),
+      );
+      return;
+    }
+    setSync('saving');
+    void fetch('/api/activity', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'checkin', place_id: id, visited: nextVisited, source }),
+    })
+      .then((res) => {
+        if (!res.ok) throw Error(String(res.status));
+        savedProfile.current = JSON.stringify(nextUser);
+        setSync('ok');
+        notice(
+          nextVisited
+            ? t('Đã lưu đánh dấu đã ghé.', 'Check-in saved.', '打卡已保存。')
+            : t('Đã bỏ đánh dấu đã ghé.', 'Removed check-in.', '已取消打卡。'),
+        );
+      })
+      .catch(() => {
+        setSync('failed');
+        setUser((u) => ({ ...u, done: wasVisited ? [...u.done, id] : u.done.filter((x) => x !== id) }));
+        notice(
+          t(
+            'Chưa lưu được đánh dấu lên máy chủ.',
+            'Could not save check-in.',
+            '未能保存打卡记录。',
+          ),
+        );
+      });
+  }
+  function recordOrder(order: PassOrderSummary) {
+    setAccount((a) =>
+      a ? { ...a, orders: [order, ...(a.orders ?? []).filter((o) => o.id !== order.id)] } : a,
+    );
   }
   async function logout() {
     try {
@@ -321,7 +416,7 @@ export default function TravelApp({
   const nav = [
     ['journey', t('Hành trình', 'Journey', '行程'), Route],
     ['explore', t('Khám phá', 'Explore', '探索'), Compass],
-    ['lens', 'Lens', ScanLine],
+    ['lens', titles.lens, ScanLine],
     ['quest', t('Thử thách', 'Quests', '挑战'), Trophy],
     ['profile', t('Cá nhân', 'Profile', '我的'), UserRound],
   ] as const;
@@ -385,6 +480,8 @@ export default function TravelApp({
         dress: () => setOverlay('wardrobe'),
         askGuide: () => setOverlay('guide'),
         save,
+        toggleDone,
+        recordOrder,
         add,
         back: () => go(previous.current.startsWith('auth') ? 'explore' : previous.current),
         logout,

@@ -2,11 +2,19 @@ import { createContext, useContext } from 'react';
 import type { Translate } from '@/lib/locale-copy';
 import type { Fix, LocationProblem } from './useDeviceLocation';
 import type { Profile, Place } from '@/lib/journey';
+export type PassOrderSummary = {
+  id: string;
+  pass_code: 'wanderer' | 'crew';
+  amount_usd: number;
+  status: 'pending' | 'active' | 'cancelled';
+  created_at: string;
+};
 export type Account = {
   id: string;
   email: string;
   admin?: boolean;
   stored?: boolean;
+  orders?: PassOrderSummary[];
   profile?: Profile;
 };
 type Session = {
@@ -34,6 +42,8 @@ type Session = {
   dress: () => void;
   askGuide: () => void;
   save: (id: string) => void;
+  toggleDone: (id: string, source?: 'map' | 'journey' | 'detail' | 'quest') => void;
+  recordOrder: (order: PassOrderSummary) => void;
   add: (id: string) => void;
   back: () => void;
   logout: () => Promise<void>;

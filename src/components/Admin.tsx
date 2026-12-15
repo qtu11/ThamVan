@@ -70,7 +70,7 @@ const fields: Record<string, string> = {
   journey: 'Giới thiệu hành trình',
   explore: 'Khám phá',
   city: 'Thành phố',
-  lens: 'Máy ảnh',
+  lens: 'Ống kính AI',
   quest: 'Thử thách',
   passport: 'Hộ chiếu',
   passes: 'Thẻ khám phá',
@@ -601,7 +601,21 @@ export default function Admin() {
       )}
       {!result && !error && <p role="status">Đang tải…</p>}
       {entry ? (
-        <form className="editor" onSubmit={submit} key={describe(entry)[0]}>
+        <form
+          className="editor"
+          onSubmit={submit}
+          key={
+            section +
+            ':' +
+            ('value' in entry
+              ? entry.value.id
+              : 'code' in entry
+                ? entry.code
+                : 'lang' in entry
+                  ? entry.lang + ':' + entry.id
+                  : entry.id)
+          }
+        >
           <button
             type="button"
             className="plain"

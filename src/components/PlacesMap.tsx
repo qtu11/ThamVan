@@ -9,19 +9,7 @@ import {
   useState,
 } from 'react';
 import type { Map as VectorMap } from 'maplibre-gl';
-import {
-  LocateFixed,
-  Maximize2,
-  Minimize2,
-  Plus,
-  Minus,
-  Scan,
-  RefreshCw,
-  X,
-  LoaderCircle,
-  MapPin,
-  MapPinned,
-} from 'lucide-react';
+import { Check, LocateFixed, Maximize2, Minimize2, Plus, Minus, Scan, RefreshCw, X, LoaderCircle, MapPin, MapPinned } from 'lucide-react';
 import { type Place, type Point, centre, distance } from '@/lib/journey';
 import {
   type View,
@@ -45,13 +33,23 @@ import s from './PlacesMap.module.css';
 type Props = {
   rows: Place[];
   route?: boolean;
+  allowNoImage?: boolean;
   append?: (id: string) => void;
   paths?: Point[][];
   target?: { id: string };
   replace?: (id: string) => void;
 };
-export default function PlacesMap({ rows, route = false, target, replace, append, paths }: Props) {
-  const { catalog, spot, t, tracking, locate, clearLocation, problem, locationRequest } = useTrip();
+export default function PlacesMap({
+  rows,
+  route = false,
+  allowNoImage = false,
+  target,
+  replace,
+  append,
+  paths,
+}: Props) {
+  const { catalog, user, spot, t, tracking, locate, clearLocation, problem, locationRequest } =
+    useTrip();
   const shell = useRef<HTMLElement>(null),
     engine = useRef<VectorMap | null>(null),
     expand = useRef<HTMLButtonElement>(null);
@@ -75,8 +73,11 @@ export default function PlacesMap({ rows, route = false, target, replace, append
     setFollow(value);
   };
   const points = useMemo(
-    () => rows.flatMap((p, index) => (p.point ? [{ p, index, point: p.point }] : [])),
-    [rows],
+    () =>
+      rows.flatMap((p, index) =>
+        p.point && (p.image || allowNoImage) ? [{ p, index, point: p.point }] : [],
+      ),
+    [rows, allowNoImage],
   );
   const signature = route
     ? rows.map((p) => p.id).join(',')
@@ -88,7 +89,8 @@ export default function PlacesMap({ rows, route = false, target, replace, append
     if (!append) return [];
     const scheduled = new Set(route ? rows.map((p) => p.id) : []);
     return catalog.filter(
-      (p) => p.point && !scheduled.has(p.id) && (filter === 'all' || p.topic === filter),
+      (p) =>
+        p.point && !!p.image && !scheduled.has(p.id) && (filter === 'all' || p.topic === filter),
     );
   }, [catalog, append, route, rows, filter]);
   const picks = useMemo(
@@ -475,13 +477,14 @@ export default function PlacesMap({ rows, route = false, target, replace, append
             className={s.poi}
             data-poi={p.id}
             data-topic={p.topic}
+            data-visited={user.done.includes(p.id)}
             aria-label={p.name}
             title={p.name}
             aria-pressed={selected === p.id}
             style={{ left: x, top: y }}
             onClick={() => choose(p)}
           >
-            <TopicIcon name={p.topic} />
+            {p.image ? <PlaceImage place={p} compact /> : <TopicIcon name={p.topic} />}
           </button>
         ))}
         {gps && spot && (
@@ -498,12 +501,14 @@ export default function PlacesMap({ rows, route = false, target, replace, append
         {markers.map((bin) => {
           const { p, index: i, x, y } = bin[0];
           const active = p.id === selected;
+          const visited = bin.some((m) => user.done.includes(m.p.id));
           return (
             <button
               key={p.id}
               className={s.marker}
               data-marker={p.id}
               data-selected={active}
+              data-visited={visited}
               data-topic={p.topic}
               style={{ left: x, top: y }}
               aria-label={
@@ -528,6 +533,11 @@ export default function PlacesMap({ rows, route = false, target, replace, append
                 <PlaceImage place={p} compact />
               </span>
               {route && <span className={s.number}>{i + 1}</span>}
+              {visited && bin.length === 1 && (
+                <span className={s.visitedMark} aria-hidden="true">
+                  <Check size={11} strokeWidth={3} />
+                </span>
+              )}
               {bin.length > 1 && <span className={s.count}>+{bin.length - 1}</span>}
               {active && x > 62 && x < size.width - 62 && y > 110 && (
                 <span className={s.label}>{p.name}</span>

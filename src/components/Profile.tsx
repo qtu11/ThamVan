@@ -203,48 +203,125 @@ function SignIn() {
   );
 }
 function Passes() {
-  const { t, go, user, titles, text: field } = useTrip();
+  const { t, go, user, titles, text: field, notice, account, login, recordOrder } = useTrip();
+  const [busyPass, setBusyPass] = useState<'wanderer' | 'crew' | null>(null);
+  const orders = account?.orders ?? [];
+  async function orderPass(code: 'wanderer' | 'crew', name: string, cost: string, period: string) {
+    if (!account) {
+      login();
+      return;
+    }
+    setBusyPass(code);
+    try {
+      const res = (await post('activity', { action: 'order_pass', pass_code: code })) as {
+        order?: import('./session').PassOrderSummary;
+      };
+      if (res.order) recordOrder(res.order);
+      notice(
+        t(
+          `Đã tạo đăng ký gói ${name} ($${cost}${period}) trên hệ thống.`,
+          `Recorded ${name} pass request ($${cost}${period}).`,
+          `已记录 ${name}（$${cost}${period}）套餐订单。`,
+        ),
+      );
+    } catch {
+      notice(
+        t(
+          'Chưa lưu được đơn gói. Vui lòng thử lại.',
+          'Could not save pass request. Please retry.',
+          '未能保存套餐订单，请重试。',
+        ),
+      );
+    } finally {
+      setBusyPass(null);
+    }
+  }
   return (
     <div className="stack">
       <h1>{titles.passes}</h1>
       <p>
         {t(
-          'Giá thử nghiệm. Chưa mở thanh toán.',
-          'Pilot prices. Checkout is not open yet.',
-          '试行价格，暂未开放支付。',
+          'Đăng ký gói được lưu trực tiếp vào hồ sơ tài khoản của bạn.',
+          'Pass requests are recorded directly in your account profile.',
+          '套餐预订会直接保存到您的账户记录中。',
         )}
       </p>
       <div className="tickets">
-        {passItems(t).map(([title, price, text], i) => (
-          <div className="card panel pass" key={title}>
-            <div className="ticket-stub">
-              <div className="ticket-number" aria-hidden="true">
-                SGN / 0{i + 1}
+        {passItems(t).map(([title, price, text], i) => {
+          const name = field('passes', i + '.title', title);
+          const cost = field('passes', i + '.price', price);
+          const copy = field('passes', i + '.description', text);
+          const bullets = copy
+            .split('·')
+            .map((part) => part.trim())
+            .filter(Boolean);
+          const period = i > 0 ? t('/tháng', '/mo', '/月') : '';
+          const passCode = i === 1 ? 'wanderer' : i === 2 ? 'crew' : null;
+          const existing = passCode
+            ? orders.find((o) => o.pass_code === passCode && o.status !== 'cancelled')
+            : undefined;
+          return (
+            <div
+              className="card panel pass"
+              data-featured={i === 1 ? 'true' : undefined}
+              key={title}
+            >
+              <div className="ticket-stub">
+                <div className="ticket-number" aria-hidden="true">
+                  SGN / 0{i + 1}
+                </div>
+                <Companion
+                  profile={user}
+                  home={i === 0}
+                  pose={i === 0 ? 'walk' : i === 1 ? 'fly' : 'flag'}
+                />
               </div>
-              <Companion
-                profile={user}
-                home={i === 0}
-                pose={i === 0 ? 'walk' : i === 1 ? 'fly' : 'flag'}
-              />
+              <div className="ticket-copy">
+                <h2>{name}</h2>
+                {bullets.length > 1 ? (
+                  <ul className="ticket-features">
+                    {bullets.map((item) => (
+                      <li key={item}>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{copy}</p>
+                )}
+              </div>
+              <div className="ticket-fare">
+                <b>
+                  ${cost}
+                  {period}
+                </b>
+                {i === 0 ? (
+                  <button type="button" className="secondary" onClick={() => go('journey')}>
+                    {t('Gói hiện tại', 'Current pass', '当前套餐')}
+                  </button>
+                ) : passCode && existing ? (
+                  <button type="button" className="secondary" disabled>
+                    {existing.status === 'active'
+                      ? t('Đang kích hoạt', 'Active pass', '已激活')
+                      : t('Đã đăng ký · Chờ duyệt', 'Requested · Pending', '已预订 · 待处理')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={busyPass === passCode}
+                    onClick={() => passCode && void orderPass(passCode, name, cost, period)}
+                  >
+                    {busyPass === passCode
+                      ? t('Đang lưu…', 'Saving…', '保存中…')
+                      : t('Mua ngay', 'Buy now', '立即购买')}
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="ticket-copy">
-              <h2>{field('passes', i + '.title', title)}</h2>
-              <p>{field('passes', i + '.description', text)}</p>
-            </div>
-            <div className="ticket-fare">
-              <b>${field('passes', i + '.price', price)}</b>
-              {i === 1 ? (
-                <small>{t('Sắp ra mắt', 'Coming soon', '即将推出')}</small>
-              ) : (
-                <button className="secondary" onClick={() => go(i === 2 ? 'group' : 'journey')}>
-                  {i === 2
-                    ? t('Thử lập nhóm', 'Try group planning', '试用小组规划')
-                    : t('Gói hiện tại', 'Current pass', '当前套餐')}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -96,7 +96,7 @@ export function pageText(t: Translate) {
     ),
     explore: t('Khám phá', 'Explore', '探索'),
     city: t('Sài Gòn', 'Saigon', '西贡'),
-    lens: t('Thám Văn Lens', 'SaiGonPass Lens', 'SaiGonPass Lens'),
+    lens: t('Ống kính AI', 'Lens AI', 'Lens AI'),
     quest: t('Thử thách Sài Gòn', 'Saigon Quest', '西贡挑战'),
     passport: t('Hộ chiếu của tôi', 'My passport', '我的护照'),
     passes: t('Chọn thẻ khám phá', 'Choose a pass', '选择探索卡'),

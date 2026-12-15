@@ -18,6 +18,7 @@ import {
   MessageCircle,
   SlidersHorizontal,
   CalendarClock,
+  Lock,
   Map as MapIcon,
 } from 'lucide-react';
 import {
@@ -26,7 +27,6 @@ import {
   centre,
   matches,
   timetable,
-  toggle,
   distance,
   labels,
   type Place,
@@ -137,6 +137,7 @@ export default function Journey() {
     login,
     show,
     notice,
+    toggleDone,
   } = useTrip();
   const [survey, setSurvey] = useState<'initial' | 'edit' | null>(
     !r.route.length && !r.theme && !Object.keys(r.answers).length ? 'initial' : null,
@@ -338,14 +339,14 @@ export default function Journey() {
   function hours(value: string) {
     if (!value) return;
     const duration = ((value === '00:00' ? 1440 : fromClock(value)) - r.startMinute) / 60;
-    if (duration >= 1 && duration <= 12 && Number.isInteger(duration * 4))
+    if (duration >= 1 && duration <= 16 && Number.isInteger(duration * 4))
       update({ hours: duration });
     else
       notice(
         t(
-          'Chọn khoảng 1–12 giờ, theo bước 15 phút.',
-          'Choose 1–12 hours in 15-minute steps.',
-          '请选择1至12小时，以15分钟为单位。',
+          'Chọn khoảng 1–16 giờ, theo bước 15 phút.',
+          'Choose 1–16 hours in 15-minute steps.',
+          '请选择1至16小时，以15分钟为单位。',
         ),
       );
   }
@@ -398,12 +399,28 @@ export default function Journey() {
           <SlidersHorizontal size={17} />
           {t('Sở thích', 'Preferences', '偏好')}
         </button>
-        <button className="secondary" disabled={busy || !r.topics.length} onClick={() => build()}>
+        <button
+          className="secondary"
+          disabled={busy || (!!account && !r.topics.length)}
+          title={!account ? t('Đăng nhập để xếp lịch', 'Sign in to plan', '登录后规划') : undefined}
+          onClick={() => (!account ? login() : build())}
+        >
           {t('Xếp lịch', 'Plan', '规划')}
+          {!account && <Lock size={15} aria-hidden="true" />}
         </button>
-        <button className="primary" disabled={busy} onClick={() => build({}, true)}>
+        <button
+          className="primary"
+          disabled={busy}
+          title={
+            !account
+              ? t('Đăng nhập để dùng Gợi ý AI', 'Sign in for AI picks', '登录后使用 AI 推荐')
+              : undefined
+          }
+          onClick={() => (!account ? login() : build({}, true))}
+        >
           <Sparkles size={17} />
           {busy ? '…' : t('Gợi ý AI', 'AI picks', 'AI 推荐')}
+          {!account && <Lock size={15} aria-hidden="true" />}
         </button>
       </div>
       {edit && (
@@ -695,7 +712,7 @@ export default function Journey() {
                     <button
                       className="plain"
                       aria-pressed={r.done.includes(p.id)}
-                      onClick={() => update({ done: toggle(r.done, p.id) })}
+                      onClick={() => toggleDone(p.id, 'journey')}
                     >
                       <Check size={15} />
                       {r.done.includes(p.id)

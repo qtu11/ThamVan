@@ -2,6 +2,7 @@ import { isAdmin, service } from '@/lib/staff';
 import { database, failure, safeRequest, signedIn } from '@/lib/supabase';
 import { profileSchema } from '@/lib/journey';
 import { ensureProfile, storeProfile } from '@/lib/profiles';
+import { readActivityState, type PassOrder } from '@/lib/activity';
 import { authDestination, authLocale, authReturnCookie } from '@/lib/auth-return';
 import {
   createGoogleAuthTransaction,
@@ -29,16 +30,29 @@ export async function GET(req: Request) {
   const { user } = session;
   const profile = profileSchema.safeParse(user.user_metadata.thamvan);
   let stored = false;
-  if (profile.success) {
-    const admin = service();
-    if (admin) stored = await ensureProfile(admin, user, profile.data);
+  let hydrated = profile.success ? profile.data : null;
+  let orders: PassOrder[] = [];
+  const admin = service();
+  if (profile.success && admin) {
+    stored = await ensureProfile(admin, user, profile.data);
+  }
+  const activity = await readActivityState(admin ?? session.db, user.id);
+  orders = activity.orders;
+  if (hydrated) {
+    hydrated = {
+      ...hydrated,
+      ...(activity.checkins?.length ? { done: activity.checkins } : {}),
+      ...(activity.saved?.length ? { saved: activity.saved } : {}),
+      ...(activity.quests?.length ? { quiz: activity.quests } : {}),
+    };
   }
   return Response.json({
     id: user.id,
     email: user.email,
     admin: isAdmin(user),
     stored,
-    profile: profile.success ? profile.data : null,
+    orders,
+    profile: hydrated,
   });
 }
 export async function POST(req: Request) {

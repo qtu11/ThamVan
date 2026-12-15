@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server';
 import { isAdmin, service } from '@/lib/staff';
 import { profileSchema } from '@/lib/journey';
 import { ensureProfile } from '@/lib/profiles';
+import { readActivityState } from '@/lib/activity';
 import { redirect } from 'next/navigation';
 import { currentEdition } from '@/lib/editions';
 import TravelApp from '@/components/TravelApp';
@@ -44,6 +45,15 @@ export default async function Page(props: Props) {
     const adminDb = service();
     const stored =
       parsed.success && adminDb ? await ensureProfile(adminDb, user, parsed.data) : false;
+    const activity = await readActivityState(adminDb ?? supabase, user.id);
+    const hydrated = parsed.success
+      ? {
+          ...parsed.data,
+          ...(activity.checkins?.length ? { done: activity.checkins } : {}),
+          ...(activity.saved?.length ? { saved: activity.saved } : {}),
+          ...(activity.quests?.length ? { quiz: activity.quests } : {}),
+        }
+      : undefined;
     return (
       <TravelApp
         initial={page}
@@ -52,7 +62,8 @@ export default async function Page(props: Props) {
           email: user.email,
           admin,
           stored,
-          profile: parsed.success ? parsed.data : undefined,
+          orders: activity.orders,
+          profile: hydrated,
         }}
       />
     );

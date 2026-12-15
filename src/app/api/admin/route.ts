@@ -85,7 +85,10 @@ export async function GET(req: Request) {
       );
     }
     if (kind === 'profiles') {
-      const q = (params.get('q') || '').replace(/[%,()]/g, '').slice(0, 80);
+      const q = (params.get('q') || '')
+        .trim()
+        .replace(/[%,()\\"*]/g, '')
+        .slice(0, 80);
       let query = db
         .from('tv_profiles')
         .select('id,email,lang,name,country,answers,profile,updated_at', { count: 'exact' });
@@ -94,10 +97,14 @@ export async function GET(req: Request) {
         .order('updated_at', { ascending: false })
         .range(start, end);
       if (error) return deny();
-      // Join auth state so an edit from the survey tab cannot silently demote
-      // an administrator or unban a suspended account.
-      const people = await db.auth.admin.listUsers({ page: 1, perPage: 1000 }).catch(() => null);
-      const auth = new Map((people?.data?.users ?? []).map((u) => [u.id, u]));
+      // Join auth state per row so edits from the survey tab stay bounded to the
+      // page size and never silently demote an admin or unban a suspended account.
+      const people = await Promise.all(
+        data.map((row) => db.auth.admin.getUserById(row.id).catch(() => null)),
+      );
+      const auth = new Map(
+        people.flatMap((res) => (res?.data?.user ? [[res.data.user.id, res.data.user] as const] : [])),
+      );
       return send(
         data.map((row) => {
           const parsed = profileSchema.safeParse(row.profile);
@@ -109,7 +116,9 @@ export async function GET(req: Request) {
             admin: user ? isAdmin(user) : false,
             suspended: !!user?.banned_until && Date.parse(user.banned_until) > Date.now(),
             confirmed: !!user?.email_confirmed_at,
-            locked: user ? owner(user) : false,
+            locked: user
+              ? owner(user) || actor.id === user.id || (!owner(actor) && !!user.app_metadata?.tv_admin)
+              : false,
             answers: Object.keys(row.answers ?? {}).length,
             updated_at: row.updated_at,
           };

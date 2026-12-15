@@ -62,9 +62,11 @@ type CachedJwks = {
 };
 
 let jwksCache: CachedJwks | null = null;
+let jwksInflight: Promise<Map<string, GoogleJwk> | null> | null = null;
 
 export function clearGoogleJwksCache() {
   jwksCache = null;
+  jwksInflight = null;
 }
 
 function googleCredentials() {
@@ -161,33 +163,57 @@ function parseMaxAgeSeconds(cacheControl: string | null) {
   return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 86400) : 3600;
 }
 
+async function loadGoogleJwks(): Promise<Map<string, GoogleJwk> | null> {
+  if (jwksInflight) return jwksInflight;
+  jwksInflight = (async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(GOOGLE_CERTS_ENDPOINT, {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) {
+          if (res.status >= 500 && attempt === 0) continue;
+          console.error('[google-oauth] JWKS HTTP error:', res.status);
+          return null;
+        }
+        const body = (await res.json().catch(() => null)) as { keys?: GoogleJwk[] } | null;
+        if (!body?.keys || !Array.isArray(body.keys)) return null;
+
+        const keys = new Map<string, GoogleJwk>();
+        for (const key of body.keys) {
+          if (key.kid && key.kty === 'RSA') {
+            keys.set(key.kid, key);
+          }
+        }
+        jwksCache = {
+          keys,
+          expiresAt: Date.now() + parseMaxAgeSeconds(res.headers.get('cache-control')) * 1000,
+        };
+        return keys;
+      } catch (err) {
+        if (attempt === 0) continue;
+        console.error('[google-oauth] JWKS fetch failed:', err instanceof Error ? err.message : err);
+        return null;
+      }
+    }
+    return null;
+  })();
+  try {
+    return await jwksInflight;
+  } finally {
+    jwksInflight = null;
+  }
+}
+
 async function fetchGoogleJwk(kid: string, forceRefresh = false): Promise<GoogleJwk | null> {
   const now = Date.now();
   if (!forceRefresh && jwksCache && now < jwksCache.expiresAt) {
     const cached = jwksCache.keys.get(kid);
     if (cached) return cached;
   }
-
-  const res = await fetch(GOOGLE_CERTS_ENDPOINT, {
-    cache: 'no-store',
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!res.ok) return null;
-
-  const body = (await res.json().catch(() => null)) as { keys?: GoogleJwk[] } | null;
-  if (!body?.keys || !Array.isArray(body.keys)) return null;
-
-  const keys = new Map<string, GoogleJwk>();
-  for (const key of body.keys) {
-    if (key.kid && key.kty === 'RSA') {
-      keys.set(key.kid, key);
-    }
-  }
-  jwksCache = {
-    keys,
-    expiresAt: now + parseMaxAgeSeconds(res.headers.get('cache-control')) * 1000,
-  };
-  return keys.get(kid) ?? null;
+  const keys = await loadGoogleJwks();
+  return keys?.get(kid) ?? null;
 }
 
 export async function verifyGoogleIdToken(
@@ -235,9 +261,19 @@ export async function verifyGoogleIdToken(
   if (!audValid) return null;
 
   const nowSec = Math.floor(Date.now() / 1000);
-  if (claims.exp <= nowSec - 30) return null;
-  if (claims.iat !== undefined && claims.iat > nowSec + 60) return null;
-  if (!safeEqual(claims.nonce, expectedNonce)) return null;
+  // Allow +/- 5 minutes of clock skew (common on desktop Windows clocks).
+  if (claims.exp <= nowSec - 300) {
+    console.error('[google-oauth] id_token expired:', claims.exp, 'now:', nowSec);
+    return null;
+  }
+  if (claims.iat !== undefined && claims.iat > nowSec + 300) {
+    console.error('[google-oauth] id_token iat in future:', claims.iat, 'now:', nowSec);
+    return null;
+  }
+  if (!safeEqual(claims.nonce, expectedNonce)) {
+    console.error('[google-oauth] id_token nonce mismatch');
+    return null;
+  }
 
   return {
     sub: claims.sub,
@@ -263,17 +299,37 @@ export async function exchangeGoogleCode(
     code_verifier: tx.codeVerifier,
   });
 
-  const res = await fetch(GOOGLE_TOKEN_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-    cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) return null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(GOOGLE_TOKEN_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (res.status >= 500 && attempt === 0) continue;
+        console.error('[google-oauth] token exchange HTTP error:', res.status, errBody?.error);
+        return null;
+      }
 
-  const json = (await res.json().catch(() => null)) as { id_token?: unknown } | null;
-  if (!json || typeof json.id_token !== 'string') return null;
+      const json = (await res.json().catch(() => null)) as { id_token?: unknown } | null;
+      if (!json || typeof json.id_token !== 'string') {
+        console.error('[google-oauth] token response missing id_token');
+        return null;
+      }
 
-  return verifyGoogleIdToken(json.id_token, tx.nonce);
+      return verifyGoogleIdToken(json.id_token, tx.nonce);
+    } catch (err) {
+      if (attempt === 0) continue;
+      console.error(
+        '[google-oauth] token exchange failed:',
+        err instanceof Error ? err.message : err,
+      );
+      return null;
+    }
+  }
+  return null;
 }

@@ -140,15 +140,19 @@
 .quick-trip button {
   font-size: 13px;
   box-shadow: none;
-  background: #efeadd;
-  padding: 10px 14px;
+  padding: 10px 16px;
   gap: 6px;
 }
-.quick-trip button:last-child {
+.quick-trip .secondary {
+  background: #efeadd;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.quick-trip .primary {
   background: var(--dark);
   color: white;
 }
-.quick-trip button:last-child:hover {
+.quick-trip .primary:hover {
   background: #225677;
 }
 .dialogue progress {

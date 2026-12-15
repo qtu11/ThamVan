@@ -14,8 +14,16 @@ import {
   SlidersHorizontal,
   Images,
   Compass,
+  Bike,
+  Navigation,
 } from 'lucide-react';
 import { distance, labels, matches, topics, type Topic, type Place } from '@/lib/journey';
+import {
+  matchesTngoStation,
+  tngoAsPlace,
+  tngoCityCounts,
+  tngoStations,
+} from '@/lib/tngo';
 import { useTrip } from './session';
 import { TopicIcon } from './Welcome';
 import Companion from './Companion';
@@ -63,14 +71,16 @@ export function PlaceCard({ p }: { p: Place }) {
   );
 }
 export default function Explore() {
-  const { user: r, catalog, t, spot, locate, go, titles, askGuide } = useTrip();
+  const { user: r, catalog, t, spot, locate, go, show, titles, askGuide } = useTrip();
   const [query, setQuery] = useState(''),
-    [filter, select] = useState<Topic | 'all'>('all'),
+    [filter, select] = useState<Topic | 'all' | 'tngo'>('all'),
     [map, setMap] = useState(false),
     [limit, setLimit] = useState(12),
     [picture, setPicture] = useState(false),
     [extra, setExtra] = useState(false),
-    [area, setArea] = useState('');
+    [area, setArea] = useState(''),
+    [tngoCity, setTngoCity] = useState('');
+  const isTngo = filter === 'tngo';
   const areas = useMemo(
     () =>
       [...new Set(catalog.map((p) => p.area))].sort((a, b) =>
@@ -78,7 +88,25 @@ export default function Explore() {
       ),
     [catalog],
   );
+  const filteredStations = useMemo(() => {
+    if (!isTngo) return [];
+    return tngoStations
+      .filter(
+        (s) =>
+          (!tngoCity || s.city === tngoCity) && (!query || matchesTngoStation(s, query)),
+      )
+      .sort((a, b) =>
+        spot
+          ? distance(spot, { lat: a.lat, lng: a.lng }) - distance(spot, { lat: b.lat, lng: b.lng })
+          : 0,
+      );
+  }, [isTngo, tngoCity, query, spot]);
+  const tngoMapRows = useMemo(
+    () => (isTngo ? filteredStations.map(tngoAsPlace) : []),
+    [isTngo, filteredStations],
+  );
   const filtered = useMemo(() => {
+    if (isTngo) return [];
     const featured = [
       'HCM-0051',
       'HCM-NEW-0172',
@@ -109,7 +137,7 @@ export default function Explore() {
             (b.point ? distance(spot, b.point) : Infinity)
           : score(b) - score(a),
       );
-  }, [r.topics, query, filter, picture, catalog, spot, area]);
+  }, [isTngo, r.topics, query, filter, picture, catalog, spot, area]);
   const curated = !query && !area && filter === 'all' && !spot && !picture && !!filtered[0]?.image;
   return (
     <>
@@ -177,7 +205,7 @@ export default function Explore() {
           {map ? t('Danh sách', 'List', '列表') : t('Bản đồ', 'Map', '地图')}
         </button>
       </div>
-      {extra && (
+      {extra && !isTngo && (
         <div className="chips options">
           <select
             aria-label={t('Khu vực', 'District', '区域')}
@@ -203,6 +231,16 @@ export default function Explore() {
         <button aria-pressed={filter === 'all'} onClick={() => select('all')}>
           {t('Tất cả', 'All', '全部')}
         </button>
+        <button
+          aria-pressed={isTngo}
+          onClick={() => {
+            select('tngo');
+            setLimit(24);
+          }}
+        >
+          <Bike size={16} />
+          {t('Trạm TNGo', 'TNGo Bikes', 'TNGo 单车')} ({tngoStations.length})
+        </button>
         {topics.map((k) => (
           <button
             aria-pressed={filter === k}
@@ -217,21 +255,85 @@ export default function Explore() {
           </button>
         ))}
       </div>
+      {isTngo && (
+        <div className="chips options">
+          <button
+            aria-pressed={tngoCity === ''}
+            onClick={() => {
+              setTngoCity('');
+              setLimit(24);
+            }}
+          >
+            {t('Tất cả tỉnh/TP', 'All cities', '全部城市')} ({tngoStations.length})
+          </button>
+          {tngoCityCounts.map(({ city, count }) => (
+            <button
+              key={city}
+              aria-pressed={tngoCity === city}
+              onClick={() => {
+                setTngoCity(city);
+                setLimit(24);
+              }}
+            >
+              {city} ({count})
+            </button>
+          ))}
+          <button onClick={locate}>
+            <Navigation2 size={16} />
+            {t('Gần tôi', 'Near me', '附近')}
+          </button>
+        </div>
+      )}
       <div className="section-title">
         <h2>
-          {query || area || filter !== 'all'
-            ? t('Kết quả tìm kiếm', 'Search results', '搜索结果')
-            : spot
-              ? t('Gần bạn', 'Nearby', '附近')
-              : t('Điểm dừng gợi ý', 'Picked for you', '为你推荐')}
+          {isTngo
+            ? t('Danh sách trạm xe đạp TNGo', 'TNGo bike-share stations', 'TNGo 公共单车站点')
+            : query || area || filter !== 'all'
+              ? t('Kết quả tìm kiếm', 'Search results', '搜索结果')
+              : spot
+                ? t('Gần bạn', 'Nearby', '附近')
+                : t('Điểm dừng gợi ý', 'Picked for you', '为你推荐')}
         </h2>
         <small>
-          {map ? filtered.filter((p) => p.point).length : filtered.length}{' '}
-          {map ? t('ghim', 'pins', '标记') : t('địa điểm', 'places', '个地点')}
+          {isTngo
+            ? `${filteredStations.length} ${t('trạm xe', 'stations', '个站点')}`
+            : `${map ? filtered.filter((p) => p.point && p.image).length : filtered.length} ${
+                map ? t('ghim', 'pins', '标记') : t('địa điểm', 'places', '个地点')
+              }`}
         </small>
       </div>
       {map ? (
-        <PlacesMap rows={filtered} />
+        <PlacesMap rows={isTngo ? tngoMapRows : filtered} allowNoImage={isTngo} />
+      ) : isTngo ? (
+        <div className="tngo-grid">
+          {filteredStations.slice(0, limit).map((st) => {
+            const km = spot ? distance(spot, { lat: st.lat, lng: st.lng }) : null;
+            return (
+              <article key={st.id} className="card tngo-card">
+                <button type="button" className="tngo-card-main" onClick={() => show(st.id)}>
+                  <span className="tngo-code">{st.code || 'TNGo'}</span>
+                  <div className="tngo-card-copy">
+                    <small>
+                      <MapPin size={13} /> {st.city}
+                      {km !== null ? ` · ${km.toFixed(1)} km` : ''}
+                    </small>
+                    <h3>{st.name}</h3>
+                    <p>{st.address}</p>
+                  </div>
+                </button>
+                <a
+                  className="circle tngo-card-dir"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t('Chỉ đường tới ', 'Directions to ', '前往 ') + st.name}
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}`}
+                >
+                  <Navigation size={16} />
+                </a>
+              </article>
+            );
+          })}
+        </div>
       ) : (
         <div className="grid directory" data-curated={curated}>
           {filtered.slice(0, limit).map((p) => (
@@ -239,14 +341,19 @@ export default function Explore() {
           ))}
         </div>
       )}
-      {!filtered.length && (
+      {((!isTngo && !filtered.length) || (isTngo && !filteredStations.length)) && (
         <div className="no-results" role="status">
-          <h3>{t('Chưa tìm thấy địa điểm phù hợp.', 'No matching places.', '没有匹配的地点。')}</h3>
+          <h3>
+            {isTngo
+              ? t('Không tìm thấy trạm xe phù hợp.', 'No matching stations.', '没有匹配的站点。')
+              : t('Chưa tìm thấy địa điểm phù hợp.', 'No matching places.', '没有匹配的地点。')}
+          </h3>
           <button
             className="plain"
             onClick={() => {
               setQuery('');
-              select('all');
+              setTngoCity('');
+              if (!isTngo) select('all');
               setArea('');
               setPicture(false);
             }}
@@ -256,8 +363,8 @@ export default function Explore() {
           </button>
         </div>
       )}
-      {!map && filtered.length > limit && (
-        <button className="secondary more" onClick={() => setLimit(limit + 12)}>
+      {!map && (isTngo ? filteredStations.length : filtered.length) > limit && (
+        <button className="secondary more" onClick={() => setLimit(limit + (isTngo ? 24 : 12))}>
           {t('Xem thêm', 'Load more', '加载更多')}
         </button>
       )}

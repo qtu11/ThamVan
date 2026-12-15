@@ -94,14 +94,14 @@
         "detail": "Địa chỉ: 710 Nguyễn Trãi, Chợ Lớn, TP.HCM. Phân loại: Tín ngưỡng - hội quán."
       },
       "en": {
-        "summary": "Chùa Bà Thiên Hậu (Hội quán Tuệ Thành) located in Quận 5, Ho Chi Minh City.",
-        "story": "Công trình gắn với cộng đồng người Hoa Quảng Đông ở Chợ Lớn, hình thành trong quá trình phát triển giao thương và tín ngưỡng của khu vực.",
-        "detail": "Address: 710 Nguyễn Trãi, Chợ Lớn, TP.HCM. Category: Tín ngưỡng - hội quán."
+        "summary": "Historic Cholon assembly hall and temple dedicated to Mazu (Thien Hau), renowned for rooftop Shiwan ceramic figures and hanging incense spirals.",
+        "story": "Founded by Cantonese merchants in the 18th century, the Tuệ Thành Assembly Hall remains a spiritual hub of Cholon.",
+        "detail": "Address: 710 Nguyen Trai, Cho Lon, District 5, Ho Chi Minh City. Category: Historic assembly hall & temple."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 5的Chùa Bà Thiên Hậu (Hội quán Tuệ Thành)。",
-        "story": "Công trình gắn với cộng đồng người Hoa Quảng Đông ở Chợ Lớn, hình thành trong quá trình phát triển giao thương và tín ngưỡng của khu vực.",
-        "detail": "地址：710 Nguyễn Trãi, Chợ Lớn, TP.HCM。类别：Tín ngưỡng - hội quán。"
+        "summary": "堤岸历史悠久的穗城会馆（天后庙），以屋檐石湾陶塑与殿内盘香闻名。",
+        "story": "由18世纪堤岸广府商帮创立，至今仍是堤岸华人社区重要的信仰与文化中心。",
+        "detail": "地址：胡志明市第五郡堤岸阮廌街710号。分类：历史会馆与寺庙。"
       }
     }
   },
@@ -219,8 +219,8 @@
     "kind": "monument",
     "category": "Tín ngưỡng - chùa",
     "categoryGroup": "Tín ngưỡng & Tâm linh",
-    "address": "Khu vực Bình Thới, TP.HCM",
-    "region": "Quận 5",
+    "address": "161/85/20 Lạc Long Quân, Phường 3, Quận 11, TP.HCM",
+    "region": "Quận 11",
     "latitude": 10.762987,
     "longitude": 106.639157,
     "hasGps": true,
@@ -460,14 +460,14 @@
         "detail": "Địa chỉ: 73 Mai Thị Lựu, TP.HCM. Phân loại: Tín ngưỡng - điện thờ."
       },
       "en": {
-        "summary": "Chùa Ngọc Hoàng located in Quận 3, Ho Chi Minh City.",
-        "story": "Điện thờ được cộng đồng người Hoa, đặc biệt nhóm Quảng Đông, kiến tạo đầu thế kỷ XX; phản ánh giao lưu tín ngưỡng và nghệ thuật đô thị Sài Gòn.",
-        "detail": "Address: 73 Mai Thị Lựu, TP.HCM. Category: Tín ngưỡng - điện thờ."
+        "summary": "Atmospheric 1909 Taoist-Buddhist temple filled with intricate wood carvings, ceramic rooftop reliefs, and curling incense coils.",
+        "story": "Built in the early 20th century by the Cantonese community in Saigon, dedicated to the Jade Emperor and protective deities.",
+        "detail": "Address: 73 Mai Thi Luu, District 1, Ho Chi Minh City. Category: Taoist & Buddhist temple."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 3的Chùa Ngọc Hoàng。",
-        "story": "Điện thờ được cộng đồng người Hoa, đặc biệt nhóm Quảng Đông, kiến tạo đầu thế kỷ XX; phản ánh giao lưu tín ngưỡng và nghệ thuật đô thị Sài Gòn.",
-        "detail": "地址：73 Mai Thị Lựu, TP.HCM。类别：Tín ngưỡng - điện thờ。"
+        "summary": "1909年建成的玉皇殿（福海寺），以精美木雕、屋顶陶塑与缭绕香烟闻名。",
+        "story": "由西贡广府华人社群于20世纪初兴建，融合道教与佛教信仰文化。",
+        "detail": "地址：胡志明市第一郡梅氏榴街73号。分类：历史寺庙。"
       }
     }
   },
@@ -533,7 +533,7 @@
     "kind": "monument",
     "category": "Tín ngưỡng - chùa",
     "categoryGroup": "Tín ngưỡng & Tâm linh",
-    "address": "Khu vực trung tâm TP.HCM",
+    "address": "89 Bà Huyện Thanh Quan, Quận 3, TP.HCM",
     "region": "Quận 3",
     "latitude": 10.778056,
     "longitude": 106.686667,
@@ -1218,8 +1218,8 @@
     "kind": "monument",
     "category": "Tín ngưỡng - nhà thờ",
     "categoryGroup": "Tín ngưỡng & Tâm linh",
-    "address": "Khu vực Chợ Quán, TP.HCM",
-    "region": "Quận 10",
+    "address": "120 Trần Bình Trọng, Phường 2, Quận 5, TP.HCM",
+    "region": "Quận 5",
     "latitude": 10.757331,
     "longitude": 106.681733,
     "hasGps": true,
@@ -1301,14 +1301,14 @@
         "detail": "Địa chỉ: 1 Công xã Paris, TP.HCM. Phân loại: Tín ngưỡng - nhà thờ."
       },
       "en": {
-        "summary": "Nhà thờ Đức Bà Sài Gòn located in Quận 1, Ho Chi Minh City.",
-        "story": "Nhà thờ được xây trong giai đoạn 1877–1880 dưới thời Pháp thuộc, trở thành một biểu tượng kiến trúc trung tâm Sài Gòn.",
-        "detail": "Address: 1 Công xã Paris, TP.HCM. Category: Tín ngưỡng - nhà thờ."
+        "summary": "Red-brick twin-spired cathedral completed in 1880 at Paris Commune Square; exterior views remain open while interior undergoes major restoration.",
+        "story": "Built between 1877 and 1880 with brick and stained glass imported from France, serving as a defining architectural icon of central Saigon.",
+        "detail": "Address: 1 Cong Xa Paris, District 1, Ho Chi Minh City. Category: Historic cathedral."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Nhà thờ Đức Bà Sài Gòn。",
-        "story": "Nhà thờ được xây trong giai đoạn 1877–1880 dưới thời Pháp thuộc, trở thành một biểu tượng kiến trúc trung tâm Sài Gòn.",
-        "detail": "地址：1 Công xã Paris, TP.HCM。类别：Tín ngưỡng - nhà thờ。"
+        "summary": "1880年建成的红砖双塔大教堂，位于巴黎公社广场；目前内部进行大规模修缮，可在广场欣赏外观。",
+        "story": "建于1877至1880年，采用法国进口红砖与彩绘玻璃，是西贡市中心标志性建筑。",
+        "detail": "地址：胡志明市第一郡巴黎公社广场1号。分类：历史教堂。"
       }
     }
   },
@@ -1457,14 +1457,14 @@
         "detail": "Địa chỉ: Đường Hai Bà Trưng, khu Tân Định, TP.HCM. Phân loại: Tín ngưỡng - nhà thờ."
       },
       "en": {
-        "summary": "Nhà thờ Tân Định located in Quận 3, Ho Chi Minh City.",
-        "story": "Nhà thờ khánh thành năm 1876 và thuộc nhóm công trình Công giáo lâu đời của khu vực Sài Gòn.",
-        "detail": "Address: Đường Hai Bà Trưng, khu Tân Định, TP.HCM. Category: Tín ngưỡng - nhà thờ."
+        "summary": "Distinctive rose-pink Gothic-Romanesque church built in 1876 along Hai Ba Trung Street, famed for its tall spire and ornate facade.",
+        "story": "Constructed in 1870–1876, Tan Dinh Church gained its signature pastel-pink exterior in the mid-20th century.",
+        "detail": "Address: 289 Hai Ba Trung, District 3, Ho Chi Minh City. Category: Historic church."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 3的Nhà thờ Tân Định。",
-        "story": "Nhà thờ khánh thành năm 1876 và thuộc nhóm công trình Công giáo lâu đời của khu vực Sài Gòn.",
-        "detail": "地址：Đường Hai Bà Trưng, khu Tân Định, TP.HCM。类别：Tín ngưỡng - nhà thờ。"
+        "summary": "1876年建成的粉红色教堂，融合哥特与罗马式装饰，高耸钟楼是二征夫人街的醒目标志。",
+        "story": "建于1870至1876年间，于20世纪中叶粉刷为标志性的柔和粉红色外墙。",
+        "detail": "地址：胡志明市第三郡二征夫人街289号。分类：历史教堂。"
       }
     }
   },
@@ -1824,14 +1824,14 @@
         "detail": "Địa chỉ: 28 Võ Văn Tần, TP.HCM. Phân loại: Di tích - bảo tàng lịch sử."
       },
       "en": {
-        "summary": "Bảo tàng Chứng tích Chiến tranh located in Quận 1, Ho Chi Minh City.",
-        "story": "Bảo tàng mở cửa từ năm 1975, tập trung trưng bày những tư liệu về chiến tranh và hậu quả của chiến tranh tại Việt Nam.",
-        "detail": "Address: 28 Võ Văn Tần, TP.HCM. Category: Di tích - bảo tàng lịch sử."
+        "summary": "Major museum presenting archival photographs, artifacts, outdoor military aircraft and vehicles, and thematic exhibitions on war history.",
+        "story": "Opened in 1975, the museum preserves documentary evidence of the Vietnam War and its lasting human and environmental impact.",
+        "detail": "Address: 28 Vo Van Tan, District 3, Ho Chi Minh City. Category: History museum."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Bảo tàng Chứng tích Chiến tranh。",
-        "story": "Bảo tàng mở cửa từ năm 1975, tập trung trưng bày những tư liệu về chiến tranh và hậu quả của chiến tranh tại Việt Nam.",
-        "detail": "地址：28 Võ Văn Tần, TP.HCM。类别：Di tích - bảo tàng lịch sử。"
+        "summary": "大型历史博物馆，展陈档案照片、实物展品、户外军机车辆及战争历史专题展。",
+        "story": "开馆于1975年，集中展示越南战争及其深远影响的历史文献与实证。",
+        "detail": "地址：胡志明市第三郡武文秦街28号。分类：历史博物馆。"
       }
     }
   },
@@ -1876,14 +1876,14 @@
         "detail": "Địa chỉ: 2 Nguyễn Bỉnh Khiêm, khu Thảo Cầm Viên, TP.HCM. Phân loại: Di tích - bảo tàng lịch sử."
       },
       "en": {
-        "summary": "Bảo tàng Lịch sử Thành phố Hồ Chí Minh located in Quận 1, Ho Chi Minh City.",
-        "story": "Bảo tàng hoạt động trong tòa nhà kiến trúc Đông Dương được xây dựng năm 1929, thuộc hệ thống bảo tàng lịch sử lâu đời của đô thị.",
-        "detail": "Address: 2 Nguyễn Bỉnh Khiêm, khu Thảo Cầm Viên, TP.HCM. Category: Di tích - bảo tàng lịch sử."
+        "summary": "Museum showcasing Vietnamese history from prehistoric cultures through the Nguyen dynasty, set in a 1929 Indochine-style building.",
+        "story": "Inaugurated in 1929 as the Blanchard de la Brosse Museum, it houses thousands of archaeological and cultural artifacts.",
+        "detail": "Address: 2 Nguyen Binh Khiem, District 1, Ho Chi Minh City. Category: History & archaeology museum."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Bảo tàng Lịch sử Thành phố Hồ Chí Minh。",
-        "story": "Bảo tàng hoạt động trong tòa nhà kiến trúc Đông Dương được xây dựng năm 1929, thuộc hệ thống bảo tàng lịch sử lâu đời của đô thị.",
-        "detail": "地址：2 Nguyễn Bỉnh Khiêm, khu Thảo Cầm Viên, TP.HCM。类别：Di tích - bảo tàng lịch sử。"
+        "summary": "坐落于1929年印支风格建筑内，系统展示从史前文化至阮朝时期的越南历史文物。",
+        "story": "1929年落成开馆，馆藏数千件考古出土与历史文化珍品。",
+        "detail": "地址：胡志明市第一郡阮秉谦街2号。分类：历史与考古博物馆。"
       }
     }
   },
@@ -1928,14 +1928,14 @@
         "detail": "Địa chỉ: 65 Lý Tự Trọng, TP.HCM. Phân loại: Di tích - bảo tàng lịch sử."
       },
       "en": {
-        "summary": "Bảo tàng Thành phố Hồ Chí Minh located in Quận 1, Ho Chi Minh City.",
-        "story": "Tòa nhà được xây trong giai đoạn 1885–1890, từng được gọi là Dinh Gia Long; sau này trở thành cơ sở trưng bày lịch sử thành phố.",
-        "detail": "Address: 65 Lý Tự Trọng, TP.HCM. Category: Di tích - bảo tàng lịch sử."
+        "summary": "Neoclassical 1890 mansion presenting exhibitions on Saigon’s urban formation, trade, and revolutionary history.",
+        "story": "Originally built in 1885–1890 as the Gia Long Palace, the building combines neoclassical symmetry with tropical verandas.",
+        "detail": "Address: 65 Ly Tu Trong, District 1, Ho Chi Minh City. Category: City museum & heritage building."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Bảo tàng Thành phố Hồ Chí Minh。",
-        "story": "Tòa nhà được xây trong giai đoạn 1885–1890, từng được gọi là Dinh Gia Long; sau này trở thành cơ sở trưng bày lịch sử thành phố.",
-        "detail": "地址：65 Lý Tự Trọng, TP.HCM。类别：Di tích - bảo tàng lịch sử。"
+        "summary": "1890年落成的新古典主义府邸，讲述西贡—胡志明市的城市形成、贸易与历史变迁。",
+        "story": "建于1885至1890年，原称嘉隆宫，融合新古典主义对称立面与热带走廊设计。",
+        "detail": "地址：胡志明市第一郡李自重街65号。分类：城市博物馆与历史建筑。"
       }
     }
   },
@@ -1981,14 +1981,14 @@
         "detail": "Địa chỉ: 1 Nguyễn Tất Thành, TP.HCM. Phân loại: Di tích - lịch sử cách mạng."
       },
       "en": {
-        "summary": "Bến Nhà Rồng (Bảo tàng Hồ Chí Minh – chi nhánh TP.HCM) located in Quận 4, Ho Chi Minh City.",
-        "story": "Công trình ven sông Sài Gòn được xây từ thế kỷ XIX. Ngày 5/6/1911, Nguyễn Tất Thành rời bến cảng trên hành trình ra nước ngoài.",
-        "detail": "Address: 1 Nguyễn Tất Thành, TP.HCM. Category: Di tích - lịch sử cách mạng."
+        "summary": "1863 riverside port building where President Ho Chi Minh departed Vietnam in 1911, now a museum along the Saigon River.",
+        "story": "Built in 1863 as the Messageries Maritimes headquarters, known locally as Nha Rong (Dragon House) for the dragon motifs on its roof.",
+        "detail": "Address: 1 Nguyen Tat Thanh, District 4, Ho Chi Minh City. Category: Historic port & museum."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 4的Bến Nhà Rồng (Bảo tàng Hồ Chí Minh – chi nhánh TP.HCM)。",
-        "story": "Công trình ven sông Sài Gòn được xây từ thế kỷ XIX. Ngày 5/6/1911, Nguyễn Tất Thành rời bến cảng trên hành trình ra nước ngoài.",
-        "detail": "地址：1 Nguyễn Tất Thành, TP.HCM。类别：Di tích - lịch sử cách mạng。"
+        "summary": "1863年建成的西贡河畔港口建筑，现为胡志明博物馆分馆，记录1911年启程历史。",
+        "story": "1863年作为法国远洋航运公司总部建成，因屋顶双龙装饰而被称为“龙屋港”。",
+        "detail": "地址：胡志明市第四郡阮必成街1号。分类：历史港口与博物馆。"
       }
     }
   },
@@ -2137,14 +2137,14 @@
         "detail": "Địa chỉ: 135 Nam Kỳ Khởi Nghĩa, TP.HCM. Phân loại: Di tích - công trình lịch sử."
       },
       "en": {
-        "summary": "Dinh Độc Lập located in Quận 1, Ho Chi Minh City.",
-        "story": "Công trình hiện tại do kiến trúc sư Ngô Viết Thụ thiết kế, khánh thành năm 1966. Đây là địa điểm gắn với các sự kiện ngày 30/4/1975.",
-        "detail": "Address: 135 Nam Kỳ Khởi Nghĩa, TP.HCM. Category: Di tích - công trình lịch sử."
+        "summary": "Special national historic site featuring cabinet rooms, reception halls, rooftop helipad, and underground command bunkers.",
+        "story": "Designed by architect Ngo Viet Thu and inaugurated in 1966, the palace is closely tied to the historic events of April 30, 1975.",
+        "detail": "Address: 135 Nam Ky Khoi Nghia, District 1, Ho Chi Minh City. Category: Historic monument & palace."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Dinh Độc Lập。",
-        "story": "Công trình hiện tại do kiến trúc sư Ngô Viết Thụ thiết kế, khánh thành năm 1966. Đây là địa điểm gắn với các sự kiện ngày 30/4/1975.",
-        "detail": "地址：135 Nam Kỳ Khởi Nghĩa, TP.HCM。类别：Di tích - công trình lịch sử。"
+        "summary": "国家级特别历史遗址，开放内阁会议室、会客厅及地下指挥掩体供历史参观。",
+        "story": "现今建筑由建筑师吴曰树设计并于1966年落成，与1975年4月30日的历史事件紧密相连。",
+        "detail": "地址：胡志明市第一郡南圻起义街135号。分类：历史建筑遗址。"
       }
     }
   },
@@ -2503,14 +2503,14 @@
         "detail": "Địa chỉ: 97 Phó Đức Chính, TP.HCM. Phân loại: Văn hóa - bảo tàng mỹ thuật."
       },
       "en": {
-        "summary": "Bảo tàng Mỹ thuật Thành phố Hồ Chí Minh located in Quận 1, Ho Chi Minh City.",
-        "story": "Bảo tàng sử dụng dinh thự có kiến trúc kết hợp Pháp - Hoa từ đầu thế kỷ XX và chính thức hoạt động năm 1991.",
-        "detail": "Address: 97 Phó Đức Chính, TP.HCM. Category: Văn hóa - bảo tàng mỹ thuật."
+        "summary": "Three-story yellow Beaux-Arts mansion housing Vietnamese fine art from ancient stone sculptures to modern lacquer and oil paintings.",
+        "story": "Built in 1929–1934 as the residence of merchant Hui Bon Hoa, blending European Beaux-Arts styling with East Asian motifs.",
+        "detail": "Address: 97A Pho Duc Chinh, District 1, Ho Chi Minh City. Category: Fine arts museum."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Bảo tàng Mỹ thuật Thành phố Hồ Chí Minh。",
-        "story": "Bảo tàng sử dụng dinh thự có kiến trúc kết hợp Pháp - Hoa từ đầu thế kỷ XX và chính thức hoạt động năm 1991.",
-        "detail": "地址：97 Phó Đức Chính, TP.HCM。类别：Văn hóa - bảo tàng mỹ thuật。"
+        "summary": "三层鹅黄色美术馆，收藏从古代石雕到近现代漆画、油画在内的越南艺术精品。",
+        "story": "建于1929至1934年间，原为华商黄文华宅邸，融合欧陆美术学院派与东方纹饰。",
+        "detail": "地址：胡志明市第一郡傅德政街97A号。分类：美术馆。"
       }
     }
   },
@@ -2524,7 +2524,7 @@
     "kind": "symbol",
     "category": "Văn hóa - chợ truyền thống",
     "categoryGroup": "Mua sắm & Thương mại",
-    "address": "Khu trung tâm, TP.HCM",
+    "address": "Đường Lê Lợi, phường Bến Thành, Quận 1, TP.HCM",
     "region": "Quận 1",
     "latitude": 10.772571,
     "longitude": 106.698017,
@@ -2555,14 +2555,14 @@
         "detail": "Địa chỉ: Khu trung tâm, TP.HCM. Phân loại: Văn hóa - chợ truyền thống."
       },
       "en": {
-        "summary": "Chợ Bến Thành located in Quận 1, Ho Chi Minh City.",
-        "story": "Khu chợ hiện nay khánh thành năm 1914, gắn với lịch sử thương mại và sinh hoạt đô thị của Sài Gòn trong hơn một thế kỷ.",
-        "detail": "Address: Khu trung tâm, TP.HCM. Category: Văn hóa - chợ truyền thống."
+        "summary": "Iconic 1914 market anchored by its south clock tower, featuring fresh produce, local specialties, handicrafts, and street food.",
+        "story": "Completed in 1914, the current market hall has been a central landmark of Saigon commerce and daily urban life for over a century.",
+        "detail": "Address: Le Loi Street, Ben Thanh Ward, District 1, Ho Chi Minh City. Category: Traditional market & cultural landmark."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Chợ Bến Thành。",
-        "story": "Khu chợ hiện nay khánh thành năm 1914, gắn với lịch sử thương mại và sinh hoạt đô thị của Sài Gòn trong hơn một thế kỷ.",
-        "detail": "地址：Khu trung tâm, TP.HCM。类别：Văn hóa - chợ truyền thống。"
+        "summary": "以南门钟楼为标志的百年市场，汇集生鲜蔬果、地方美食、织物与手工艺纪念品。",
+        "story": "现今的市场建于1914年，百余年来一直是西贡商业贸易与城市日常生活的地标。",
+        "detail": "地址：胡志明市第一郡滨城坊黎利街。分类：传统文化市场。"
       }
     }
   },
@@ -2578,8 +2578,8 @@
     "kind": "symbol",
     "category": "Văn hóa - chợ truyền thống",
     "categoryGroup": "Mua sắm & Thương mại",
-    "address": "Khu Chợ Lớn, TP.HCM",
-    "region": "Quận 5",
+    "address": "57A Tháp Mười, phường Bình Tây, Quận 6, TP.HCM",
+    "region": "Quận 6",
     "latitude": 10.749331,
     "longitude": 106.651068,
     "hasGps": true,
@@ -2609,14 +2609,14 @@
         "detail": "Địa chỉ: Khu Chợ Lớn, TP.HCM. Phân loại: Văn hóa - chợ truyền thống."
       },
       "en": {
-        "summary": "Chợ Bình Tây (Chợ Lớn Mới) located in Quận 5, Ho Chi Minh City.",
-        "story": "Chợ gắn với hoạt động kinh doanh và đóng góp của thương gia Quách Đàm, là một trung tâm bán sỉ lớn của khu Chợ Lớn.",
-        "detail": "Address: Khu Chợ Lớn, TP.HCM. Category: Văn hóa - chợ truyền thống."
+        "summary": "Grand 1928 Cholon wholesale market featuring yellow tiled roofs, clock tower, and an inner courtyard garden.",
+        "story": "Financed by merchant Quach Dam and opened in 1928–1930, Binh Tay Market is the commercial heart of Cholon.",
+        "detail": "Address: 57A Thap Muoi, Ward 2, District 6, Ho Chi Minh City. Category: Historic wholesale market."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 5的Chợ Bình Tây (Chợ Lớn Mới)。",
-        "story": "Chợ gắn với hoạt động kinh doanh và đóng góp của thương gia Quách Đàm, là một trung tâm bán sỉ lớn của khu Chợ Lớn.",
-        "detail": "地址：Khu Chợ Lớn, TP.HCM。类别：Văn hóa - chợ truyền thống。"
+        "summary": "1928年建成的堤岸大型批发市场，以中式琉璃瓦屋顶、钟楼和中央庭院为特色。",
+        "story": "由华商郭琰捐资兴建并于1928至1930年启用，是堤岸最具代表性的商业地标。",
+        "detail": "地址：胡志明市第六郡塔十街57A号。分类：历史批发市场。"
       }
     }
   },
@@ -2661,14 +2661,14 @@
         "detail": "Địa chỉ: 2 Công xã Paris, TP.HCM. Phân loại: Kiến trúc - bưu điện."
       },
       "en": {
-        "summary": "Bưu điện Trung tâm Sài Gòn located in Quận 1, Ho Chi Minh City.",
-        "story": "Tòa bưu điện được xây dựng trong giai đoạn 1886–1891, thuộc nhóm công trình kiến trúc công cộng nổi bật của Sài Gòn thời thuộc địa.",
-        "detail": "Address: 2 Công xã Paris, TP.HCM. Category: Kiến trúc - bưu điện."
+        "summary": "Grand 19th-century vaulted hall with ironwork arches, vintage phone booths, and an active postal counter.",
+        "story": "Built between 1886 and 1891, the Central Post Office is one of Saigon’s finest surviving French-era civic landmarks.",
+        "detail": "Address: 2 Cong Xa Paris, District 1, Ho Chi Minh City. Category: Historic architecture & post office."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Bưu điện Trung tâm Sài Gòn。",
-        "story": "Tòa bưu điện được xây dựng trong giai đoạn 1886–1891, thuộc nhóm công trình kiến trúc công cộng nổi bật của Sài Gòn thời thuộc địa.",
-        "detail": "地址：2 Công xã Paris, TP.HCM。类别：Kiến trúc - bưu điện。"
+        "summary": "拥有高挑拱顶大厅、铸铁结构、复古电话亭与仍在运营邮政柜台的百年建筑。",
+        "story": "建于1886至1891年间，是西贡法属时期极具代表性的公共建筑地标。",
+        "detail": "地址：胡志明市第一郡巴黎公社广场2号。分类：历史建筑与邮政局。"
       }
     }
   },
@@ -3100,7 +3100,7 @@
     "kind": "nature",
     "category": "Cảnh quan - công viên",
     "categoryGroup": "Cảnh quan & Thiên nhiên",
-    "address": "Khu vực Hai Bà Trưng - Điện Biên Phủ - Võ Thị Sáu, TP.HCM",
+    "address": "Đường Hai Bà Trưng – Võ Thị Sáu, phường Tân Định, Quận 1, TP.HCM",
     "region": "Quận 3",
     "latitude": 10.788241,
     "longitude": 106.693757,
@@ -3152,7 +3152,7 @@
     "kind": "nature",
     "category": "Cảnh quan - công viên",
     "categoryGroup": "Cảnh quan & Thiên nhiên",
-    "address": "Khu trung tâm, TP.HCM",
+    "address": "Đường Trương Định, phường Bến Thành, Quận 1, TP.HCM",
     "region": "Quận 1",
     "latitude": 10.774789,
     "longitude": 106.693086,
@@ -3183,14 +3183,14 @@
         "detail": "Địa chỉ: Khu trung tâm, TP.HCM. Phân loại: Cảnh quan - công viên."
       },
       "en": {
-        "summary": "Công viên Tao Đàn located in Quận 1, Ho Chi Minh City.",
-        "story": "Khuôn viên cây xanh gắn với quy hoạch thành phố thời Pháp và có liên hệ lịch sử với khu vực Dinh Toàn quyền trước đây.",
-        "detail": "Address: Khu trung tâm, TP.HCM. Category: Cảnh quan - công viên."
+        "summary": "10-hectare central urban park shaded by mature dipterocarp trees, walking paths, and the Hung Kings Memorial Temple.",
+        "story": "Originating in the late 19th century as part of Saigon’s colonial green belt, Tao Dan Park is a beloved morning gathering space.",
+        "detail": "Address: Truong Dinh Street, Ben Thanh Ward, District 1, Ho Chi Minh City. Category: Urban heritage park."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Công viên Tao Đàn。",
-        "story": "Khuôn viên cây xanh gắn với quy hoạch thành phố thời Pháp và có liên hệ lịch sử với khu vực Dinh Toàn quyền trước đây.",
-        "detail": "地址：Khu trung tâm, TP.HCM。类别：Cảnh quan - công viên。"
+        "summary": "占地约10公顷的市中心绿荫公园，古树成荫，内设雄王纪念庙与早间晨练步道。",
+        "story": "始建于19世纪末，作为西贡老城绿地保留至今，是市民清晨散步与赏鸟的聚集地。",
+        "detail": "地址：胡志明市第一郡滨城坊张定街。分类：城市公园。"
       }
     }
   },
@@ -3414,7 +3414,7 @@
     "kind": "architecture",
     "category": "Kiến trúc - nhà hát",
     "categoryGroup": "Điểm đến & Tiện ích khác",
-    "address": "Đường Đồng Khởi, TP.HCM",
+    "address": "7 Công trường Lam Sơn, phường Bến Nghé, Quận 1, TP.HCM",
     "region": "Quận 1",
     "latitude": 10.776711,
     "longitude": 106.703219,
@@ -3445,14 +3445,14 @@
         "detail": "Địa chỉ: Đường Đồng Khởi, TP.HCM. Phân loại: Kiến trúc - nhà hát."
       },
       "en": {
-        "summary": "Nhà hát Thành phố Hồ Chí Minh located in Quận 1, Ho Chi Minh City.",
-        "story": "Nhà hát được xây dựng giai đoạn 1898–1900, nổi bật trong quần thể kiến trúc công cộng của Sài Gòn thời Pháp thuộc.",
-        "detail": "Address: Đường Đồng Khởi, TP.HCM. Category: Kiến trúc - nhà hát."
+        "summary": "Ornate 1900 Beaux-Arts opera house hosting ballet, symphony concerts, and contemporary Vietnamese stage productions.",
+        "story": "Constructed between 1898 and 1900, the Municipal Theatre anchors Lam Son Square as a centerpiece of Saigon’s civic architecture.",
+        "detail": "Address: 7 Lam Son Square, Ben Nghe Ward, District 1, Ho Chi Minh City. Category: Historic theatre."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Nhà hát Thành phố Hồ Chí Minh。",
-        "story": "Nhà hát được xây dựng giai đoạn 1898–1900, nổi bật trong quần thể kiến trúc công cộng của Sài Gòn thời Pháp thuộc.",
-        "detail": "地址：Đường Đồng Khởi, TP.HCM。类别：Kiến trúc - nhà hát。"
+        "summary": "1900年落成的华丽剧院，定期上演芭蕾、交响音乐会与越南现代表演艺术剧目。",
+        "story": "建于1898至1900年间，矗立于蓝山广场中心，是西贡最具代表性的法式公共建筑之一。",
+        "detail": "地址：胡志明市第一郡蓝山广场7号。分类：历史剧院与建筑。"
       }
     }
   },
@@ -3497,14 +3497,14 @@
         "detail": "Địa chỉ: 2 Nguyễn Bỉnh Khiêm, TP.HCM. Phân loại: Du lịch - vườn bách thú."
       },
       "en": {
-        "summary": "Thảo Cầm Viên Sài Gòn located in Quận 1, Ho Chi Minh City.",
-        "story": "Vườn bách thú và bách thảo được lập từ thập niên 1860, thuộc nhóm cơ sở có lịch sử lâu đời trên thế giới về loại hình này.",
-        "detail": "Address: 2 Nguyễn Bỉnh Khiêm, TP.HCM. Category: Du lịch - vườn bách thú."
+        "summary": "Expansive shaded botanical and zoological garden established in 1864, home to century-old trees and wildlife habitats.",
+        "story": "Founded in the 1860s, Saigon Zoo and Botanical Gardens is among the oldest continuously operating zoos in the world.",
+        "detail": "Address: 2 Nguyen Binh Khiem, District 1, Ho Chi Minh City. Category: Botanical garden & zoo."
       },
       "zh": {
-        "summary": "位于胡志明市Quận 1的Thảo Cầm Viên Sài Gòn。",
-        "story": "Vườn bách thú và bách thảo được lập từ thập niên 1860, thuộc nhóm cơ sở có lịch sử lâu đời trên thế giới về loại hình này.",
-        "detail": "地址：2 Nguyễn Bỉnh Khiêm, TP.HCM。类别：Du lịch - vườn bách thú。"
+        "summary": "始建于1864年的大型绿荫植物园与动物园，园内古树参天，栖息多种动植物。",
+        "story": "创立于19世纪60年代，是世界上历史最悠久的植物园与动物园之一。",
+        "detail": "地址：胡志明市第一郡阮秉谦街2号。分类：植物园与动物园。"
       }
     }
   },

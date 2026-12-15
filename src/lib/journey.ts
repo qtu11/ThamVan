@@ -58,7 +58,7 @@ export const profileSchema = z.object({
   address: z.string().trim().min(1).max(24),
   ...appearance,
   topics: z.array(z.enum(topics)).max(7),
-  hours: z.number().min(1).max(12).multipleOf(0.25),
+  hours: z.number().min(1).max(16).multipleOf(0.25),
   startMinute: z.number().int().min(0).max(1380).default(540),
   theme: z.enum(itineraryThemes).nullable().default(null),
   slots: z
@@ -75,7 +75,7 @@ export const profileSchema = z.object({
   party: idx,
   pace: idx,
   saved: ids,
-  route: ids.max(14),
+  route: ids.max(20),
   done: ids,
   complete: z.boolean(),
   quiz: z.array(z.string().max(32)).max(30),
@@ -94,7 +94,7 @@ export const defaults = (lang: Locale): Profile => ({
   motion: 'lively',
   size: 'medium',
   topics: ['culture', 'food'],
-  hours: 4,
+  hours: 12,
   startMinute: 540,
   theme: null,
   slots: {},
@@ -122,14 +122,62 @@ export type Place = {
   point: Point | null;
   verified: boolean;
 };
+export type PlaceSource = {
+  title: string;
+  publisher?: string;
+  url: string;
+  checkedAt?: string;
+};
+export type NearbyPlace = {
+  id: string;
+  name: string;
+  area: string;
+  topic: Topic;
+  image: string | null;
+  km: number;
+};
+export type PlaceHours = {
+  windows: [number, number][];
+  lastEntry?: number;
+  closedDays?: number[];
+  url?: string;
+  note?: string;
+};
+export type NearbyTngoStation = {
+  id: string;
+  code: string;
+  name: string;
+  title: string;
+  address: string;
+  city: string;
+  lat: number;
+  lng: number;
+  km: number;
+};
 export type Detail = Place & {
   summary: string;
   story: string;
+  history?: string;
   source: string;
   author: string;
   license: string;
   photoSource: string | null;
   prompt: string;
+  reflection?: string;
+  category?: string;
+  categoryGroup?: string;
+  aliases?: string[];
+  visitMinutes?: number;
+  bestTime?: string;
+  ticketInfo?: string;
+  hours?: PlaceHours | null;
+  highlights?: string[];
+  tips?: string[];
+  sources?: PlaceSource[];
+  verificationNote?: string;
+  checkedAt?: string;
+  nearby?: NearbyPlace[];
+  tngoStations?: NearbyTngoStation[];
 };
 export const fold = (s: string) =>
   s
@@ -296,7 +344,7 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
   const favorite = (p: Place) => p.topic === 'food' && dish instanceof RegExp && dish.test(p.name);
   const named = fold(r.answers.a10?.[0] || r.answers.f10?.[0] || r.answers.m10?.[0] || '');
   const wanted = (p: Place) => named.length >= 4 && fold(p.name).includes(named);
-  const usable = (p: Place) => p.image || favorite(p) || wanted(p) || priority.includes(p.id);
+  const usable = (p: Place) => !!p.image || favorite(p) || wanted(p) || priority.includes(p.id);
   const near = catalog.filter(
     (p) => p.point && usable(p) && distance(p.point, start) < (r.transport === 0 ? 4 : 15),
   );
@@ -315,20 +363,20 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
     total = 0;
   const meals = new Set<number>();
   const limit = choices.includes('m08-a')
-    ? 3
+    ? 4
     : choices.includes('m08-b')
-      ? 5
+      ? 7
       : choices.includes('m08-c')
-        ? 8
-        : 9;
+        ? 11
+        : Math.min(18, Math.max(9, Math.round(r.hours * 1.25)));
   while (route.length < limit) {
     const previous = route.at(-1);
     const minute = r.startMinute + total;
-    const meal = minute >= 660 && minute < 810 ? 1 : minute >= 1000 && minute < 1170 ? 2 : 0;
     const options = previous?.point
       ? [...pool, ...local.filter((p) => p.area === previous.area)]
       : pool;
     let best: Place | undefined,
+      bestMeal = 0,
       high = -Infinity,
       end = 0;
     for (const p of options) {
@@ -350,7 +398,12 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
       if (conflict || finish > 1440 || finish - r.startMinute > r.hours * 60) continue;
       const selection = priority.indexOf(p.id);
       const food = p.topic === 'food';
-      const mealFit = food && meal && !meals.has(meal) && r.topics.includes('food');
+      const candidateMeal =
+        begin >= 655 && begin < 780 ? 1 : begin >= 1015 && begin < 1140 ? 2 : 0;
+      const primeMeal =
+        (candidateMeal === 1 && begin >= 660 && begin <= 735) ||
+        (candidateMeal === 2 && begin >= 1020 && begin <= 1095);
+      const mealFit = food && candidateMeal > 0 && !meals.has(candidateMeal) && !avoidMeals(r);
       const night = r.theme === 'night';
       const highlight =
         night && ['HCM-0057', 'HCM-0052', 'HCM-0066', 'HCM-NEW-0201'].includes(p.id);
@@ -372,33 +425,35 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
         interest(p) +
         (heritage ? 8 : 0) +
         (specific ? 27 : 0) +
+        (p.image ? 4 : 0) +
         (p.point ? 2 : 0) -
         (p.topic === 'cafe' && choices.includes('t04-f') ? 16 : 0) +
         (p.verified ? 2 : 0) +
         (r.saved.includes(p.id) ? 5 : 0) +
         (selection >= 0 ? Math.max(7, 18 - selection) : 0) +
-        (mealFit ? 18 : 0) +
+        (mealFit ? (primeMeal ? 48 : 38) : 0) +
         (historic ? 6 : 0) +
         (highlight ? 14 : 0) +
         (r.pace === 0 && p.topic === 'nature' ? 3 : 0) +
         (r.budget === 0 && ['local', 'nature', 'faith'].includes(p.topic) ? 2 : 0) -
-        (food && !mealFit && r.theme !== 'taste' ? 5 : 0) -
-        (seen.get(p.topic) ?? 0) * 5 -
+        (food && !mealFit && r.theme !== 'taste' ? (r.topics.includes('food') ? 5 : 9) : 0) -
+        Math.min(12, (seen.get(p.topic) ?? 0) * 3) -
         (previous?.topic === p.topic ? 5 : 0) -
         dist * (r.transport === 0 ? 3 : 1.3) -
         (begin - arrive) / 8;
       if (score > high) {
         high = score;
         best = p;
+        bestMeal = mealFit ? candidateMeal : 0;
         end = finish;
       }
     }
-    if (!best || (route.length >= 3 && high < -5)) break;
+    if (!best || (route.length >= 4 && high < -25)) break;
     route.push(best);
     total = end - r.startMinute;
     last = best.point ?? last;
     seen.set(best.topic, (seen.get(best.topic) ?? 0) + 1);
-    if (best.topic === 'food' && meal) meals.add(meal);
+    if (bestMeal) meals.add(bestMeal);
   }
   return route.map((p) => p.id);
 }

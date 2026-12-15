@@ -1,6 +1,6 @@
 import 'server-only';
 import { service } from './staff';
-import { catalog, describe } from './catalog';
+import { catalog, describe, describeTngoStation } from './catalog';
 import type { Detail, Place } from './journey';
 import { getHcmPlaceBySlug } from '@/data/hcm-places';
 import type { Locale } from './types';
@@ -17,13 +17,23 @@ function edition(edits: Map<string, PlaceEdit>, copy: CopyEdits) {
   }
   const places: Place[] = Array.from(base.values());
   function detail(id: string, lang: Locale): Detail | undefined {
+    if (id.toUpperCase().startsWith('TNGO-')) return describeTngoStation(id, lang);
     const original = getHcmPlaceBySlug(id);
     const item = edits.get(original?.id ?? id);
     if (!item) return original ? describe(original, lang) : undefined;
     if (item.hidden) return;
+    const baseDetail = original ? describe(original, lang) : undefined;
     const { source, photoSource, author, license } = item;
     const tr = item[lang].summary ? item[lang] : item.vi;
-    return { ...base.get(item.id)!, source, photoSource, author, license, ...tr };
+    return {
+      ...baseDetail,
+      ...base.get(item.id)!,
+      source,
+      photoSource,
+      author,
+      license,
+      ...tr,
+    };
   }
   return { places, detail, copy, edits };
 }
@@ -54,20 +64,37 @@ async function load() {
 let snapshot: ReturnType<typeof load> | undefined;
 let expires = 0;
 let last = original;
+let hydrated = false;
 export function invalidateEdition() {
   snapshot = undefined;
   expires = 0;
+  hydrated = false;
 }
 export async function currentEdition(strict = false) {
-  if (!snapshot || Date.now() >= expires) {
-    expires = Date.now() + 15000;
-    snapshot = load();
+  const stale = !snapshot || Date.now() >= expires;
+  if (stale) {
+    expires = Date.now() + 30000;
+    const nextLoad = load()
+      .then((result) => {
+        last = result;
+        hydrated = true;
+        expires = Date.now() + 30000;
+        return result;
+      })
+      .catch((error) => {
+        if (snapshot === nextLoad) snapshot = undefined;
+        expires = 0;
+        throw error;
+      });
+    snapshot = nextLoad;
+  }
+  // Once hydrated, serve cached edition immediately and refresh in background for non-strict reads.
+  if (!strict && hydrated) {
+    snapshot?.catch(() => null);
+    return last;
   }
   try {
-    const pending = snapshot,
-      result = await pending;
-    if (snapshot === pending) last = result;
-    return result;
+    return await snapshot!;
   } catch (error) {
     if (strict) throw error;
     return last;

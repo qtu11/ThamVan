@@ -1,10 +1,11 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Profile } from './journey';
+import { syncActivityTables } from './activity';
 
 type Identity = { id: string; email?: string | null };
 
-/** Mirror a validated profile + survey answers into public.tv_profiles. */
+/** Mirror a validated profile + survey answers into public.tv_profiles and normalized activity tables. */
 export async function storeProfile(
   db: SupabaseClient,
   user: Identity,
@@ -21,7 +22,9 @@ export async function storeProfile(
       profile,
       updated_at: new Date().toISOString(),
     });
-    return !error;
+    if (error) return false;
+    await syncActivityTables(db, user.id, profile);
+    return true;
   } catch {
     return false;
   }

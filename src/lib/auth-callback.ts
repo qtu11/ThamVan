@@ -17,7 +17,13 @@ function redirect(location: string) {
   });
 }
 
-function loginFailure(lang: string, next: string, error: 'cancelled' | 'callback' | 'config') {
+function loginFailure(
+  lang: string,
+  next: string,
+  error: 'cancelled' | 'callback' | 'config',
+  reason?: string,
+) {
+  if (reason) console.error('[auth/callback]', error, reason);
   const query = new URLSearchParams({ next, error });
   return redirect(`/${lang}/auth/login?${query}`);
 }
@@ -43,46 +49,62 @@ export async function GET(req: Request) {
   if (googleTxCookie !== undefined || params.has('state')) {
     if (cancelled) return loginFailure(lang, next, 'cancelled');
     const tx = parseGoogleAuthTransaction(googleTxCookie, state);
-    if (!tx || !code || params.has('error')) return loginFailure(lang, next, 'callback');
+    if (!tx || !code || params.has('error')) {
+      return loginFailure(
+        lang,
+        next,
+        'callback',
+        !googleTxCookie ? 'missing_tx_cookie' : !tx ? 'invalid_or_mismatched_state' : 'missing_code_or_oauth_error',
+      );
+    }
 
-    const identity = await exchangeGoogleCode(code, tx).catch(() => null);
-    if (!identity) return loginFailure(lang, next, 'callback');
+    const identity = await exchangeGoogleCode(code, tx).catch((err) => {
+      console.error('[auth/callback] exchange_threw:', err instanceof Error ? err.message : err);
+      return null;
+    });
+    if (!identity) return loginFailure(lang, next, 'callback', 'google_exchange_failed');
 
     const admin = service();
     const db = await database();
-    if (!admin || !db) return loginFailure(lang, next, 'config');
+    if (!admin || !db) return loginFailure(lang, next, 'config', 'supabase_config_missing');
 
     const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
       type: 'magiclink',
       email: identity.email,
     });
     if (linkError || !linkData?.user || !linkData.properties?.hashed_token) {
-      return loginFailure(lang, next, 'callback');
+      return loginFailure(lang, next, 'callback', `generate_link_failed:${linkError?.message || 'empty'}`);
     }
 
     const user = linkData.user;
     if (user.banned_until && Date.parse(user.banned_until) > Date.now()) {
-      return loginFailure(lang, next, 'callback');
+      return loginFailure(lang, next, 'callback', 'user_banned');
     }
 
     const existingMeta = user.user_metadata ?? {};
     const profilePatch: Record<string, unknown> = {};
     if (identity.name && !existingMeta.full_name) profilePatch.full_name = identity.name;
     if (identity.picture && !existingMeta.avatar_url) profilePatch.avatar_url = identity.picture;
-    if (Object.keys(profilePatch).length > 0) {
-      await admin.auth.admin
-        .updateUserById(user.id, { user_metadata: { ...existingMeta, ...profilePatch } })
-        .catch(() => null);
-    }
 
-    const { data, error } = await db.auth.verifyOtp({
-      token_hash: linkData.properties.hashed_token,
-      type: 'magiclink',
-    });
+    const metaUpdate =
+      Object.keys(profilePatch).length > 0
+        ? admin.auth.admin
+            .updateUserById(user.id, { user_metadata: { ...existingMeta, ...profilePatch } })
+            .catch(() => null)
+        : Promise.resolve(null);
+
+    const [{ data, error }] = await Promise.all([
+      db.auth.verifyOtp({
+        token_hash: linkData.properties.hashed_token,
+        type: 'magiclink',
+      }),
+      metaUpdate,
+    ]);
+
     if (!error && data.session) {
       return redirect(postLoginTarget(data.session.user, lang, next));
     }
-    return loginFailure(lang, next, 'callback');
+    return loginFailure(lang, next, 'callback', `verify_otp_failed:${error?.message || 'no_session'}`);
   }
 
   if (code && !params.has('error')) {
@@ -92,6 +114,7 @@ export async function GET(req: Request) {
       if (!error && data.session) {
         return redirect(postLoginTarget(data.session.user, lang, next));
       }
+      if (error) console.error('[auth/callback] pkce_exchange_failed:', error.message);
     }
   }
 
