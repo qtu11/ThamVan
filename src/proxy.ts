@@ -54,7 +54,9 @@ export async function proxy(request: NextRequest) {
   const privateHandler = /^\/api\/(admin|dashboard)\/?$/.test(pathname);
   const handlesSession =
     privateHandler ||
-    /^\/api\/(account|auth\/callback|lens|companion|community|group)(\/|$)/.test(pathname);
+    /^\/api\/(account|auth\/callback|lens|companion|community|group)(\/|$)|^\/auth\/google\/callback\/?$/.test(
+      pathname,
+    );
   if (hasAuthCookie && supabaseReady && !publicMapRead && !handlesSession) {
     const session = createSessionClient(request, headers);
     const db = session.supabase;

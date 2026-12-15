@@ -16,10 +16,13 @@ vi.mock('next/headers', () => ({
 
 import { POST } from '@/app/api/account/route';
 import { GET as callback } from '@/app/api/auth/callback/route';
+import { GET as googleCallbackRoute } from '@/app/auth/google/callback/route';
+import { isPublicPath } from '@/lib/access-policy';
 
 const site = 'http://localhost:3000';
 const account = site + '/api/account';
 const callbackUrl = site + '/api/auth/callback';
+const googleCallbackUrl = site + '/auth/google/callback';
 const authHost = 'https://example.supabase.co';
 const googleClientId = 'fixture-google-client.apps.googleusercontent.com';
 const googleClientSecret = 'fixture-google-client-secret';
@@ -92,8 +95,9 @@ describe('authentication', () => {
     expect(url.origin).toBe('https://accounts.google.com');
     expect(url.pathname).toBe('/o/oauth2/v2/auth');
     expect(url.searchParams.get('client_id')).toBe(googleClientId);
-    expect(url.searchParams.get('redirect_uri')).toBe(callbackUrl);
+    expect(url.searchParams.get('redirect_uri')).toBe(googleCallbackUrl);
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(isPublicPath('/auth/google/callback')).toBe(true);
     const state = url.searchParams.get('state')!;
     const nonce = url.searchParams.get('nonce')!;
     expect(state.length).toBeGreaterThan(16);
@@ -110,7 +114,7 @@ describe('authentication', () => {
           expect(params.get('code')).toBe('google-auth-code');
           expect(params.get('client_id')).toBe(googleClientId);
           expect(params.get('client_secret')).toBe(googleClientSecret);
-          expect(params.get('redirect_uri')).toBe(callbackUrl);
+          expect(params.get('redirect_uri')).toBe(googleCallbackUrl);
           expect(params.get('code_verifier')).toEqual(expect.any(String));
           return Response.json({ id_token: makeIdToken({ nonce }) });
         }
@@ -151,8 +155,8 @@ describe('authentication', () => {
       }),
     );
 
-    const end = await callback(
-      new Request(`${callbackUrl}?code=google-auth-code&state=${encodeURIComponent(state)}`),
+    const end = await googleCallbackRoute(
+      new Request(`${googleCallbackUrl}?code=google-auth-code&state=${encodeURIComponent(state)}`),
     );
     expect(end.status).toBe(303);
     expect(end.headers.get('location')).toBe('/en/journey');
@@ -164,7 +168,9 @@ describe('authentication', () => {
   it('rejects mismatched OAuth state and prevents session minting', async () => {
     const start = await signIn({ action: 'google', lang: 'vi', next: '/vi/dashboard' });
     expect(start.status).toBe(200);
-    const end = await callback(new Request(`${callbackUrl}?code=google-auth-code&state=wrong-state`));
+    const end = await googleCallbackRoute(
+      new Request(`${googleCallbackUrl}?code=google-auth-code&state=wrong-state`),
+    );
     expect(end.status).toBe(303);
     expect(end.headers.get('location')).toBe('/vi/auth/login?next=%2Fvi%2Fdashboard&error=callback');
     expect(cookieJar.has(googleOAuthCookie)).toBe(false);
@@ -233,7 +239,9 @@ describe('authentication', () => {
 
   it('returns a cancellation to the localized login and restricts post-login destinations', async () => {
     cookieJar.set(authReturnCookie, '/zh/places/HCM-0001');
-    const response = await callback(new Request(callbackUrl + '?error=access_denied&state=any'));
+    const response = await googleCallbackRoute(
+      new Request(googleCallbackUrl + '?error=access_denied&state=any'),
+    );
     const location = new URL(response.headers.get('location')!, site);
     expect(location.pathname).toBe('/zh/auth/login');
     expect(location.searchParams.get('error')).toBe('cancelled');

@@ -9,6 +9,7 @@ export function isPublicPath(path: string) {
     /^\/api\/(places|tiles|route|account|auth\/callback|companion|lens|community|group)(\/|$)/.test(
       path,
     ) ||
+    path === '/auth/google/callback' ||
     path === '/manifest.webmanifest'
   );
 }

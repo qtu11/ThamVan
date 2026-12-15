@@ -5,6 +5,7 @@ import { ensureProfile, storeProfile } from '@/lib/profiles';
 import { authDestination, authLocale, authReturnCookie } from '@/lib/auth-return';
 import {
   createGoogleAuthTransaction,
+  googleCallbackPath,
   googleConfigured,
   googleOAuthCookie,
 } from '@/lib/google-oauth';
@@ -61,11 +62,13 @@ export async function POST(req: Request) {
     const stored = admin ? await storeProfile(admin, session.user, parsed.data) : false;
     return Response.json({ ok: true, stored });
   }
-  const callback = new URL('/api/auth/callback', req.headers.get('origin')!).href;
+  const origin = req.headers.get('origin')!;
+  const callback = new URL('/api/auth/callback', origin).href;
   if (x.action === 'google') {
     if (!googleConfigured()) return failure(503, 'googleDisabled');
     if (!service()) return failure(503, 'config');
-    const tx = createGoogleAuthTransaction(callback);
+    const googleCallback = new URL(googleCallbackPath, origin).href;
+    const tx = createGoogleAuthTransaction(googleCallback);
     if (!tx) return failure(503, 'googleDisabled');
     const jar = await cookies();
     jar.set(googleOAuthCookie, tx.cookieValue, {

@@ -13,6 +13,7 @@ import { z } from 'zod';
 type GoogleJwk = webcrypto.JsonWebKey & { kid?: string };
 
 export const googleOAuthCookie = 'tv-google-oauth';
+export const googleCallbackPath = '/auth/google/callback';
 
 const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
@@ -148,7 +149,8 @@ export function parseGoogleAuthTransaction(
   const tx = parsed.data;
   if (Date.now() >= tx.exp) return null;
   if (!safeEqual(tx.state, stateParam)) return null;
-  if (new URL(tx.redirectUri).pathname !== '/api/auth/callback') return null;
+  const pathname = new URL(tx.redirectUri).pathname;
+  if (pathname !== googleCallbackPath && pathname !== '/api/auth/callback') return null;
 
   return tx;
 }

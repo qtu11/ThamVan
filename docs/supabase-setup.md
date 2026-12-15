@@ -22,7 +22,7 @@ Chỉ chủ tài khoản quản trị gốc mới có thể cấp hoặc thu h�
 
 ## Luồng đăng nhập
 
-- Email và mật khẩu đi qua `/api/account`. Với Google, ứng dụng chạy trực tiếp OAuth 2.0 + OIDC + PKCE bằng `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trên máy chủ Next.js (không cần bật Google provider trên Supabase). Trong Google Cloud Console, thêm `<origin>/api/auth/callback` (ví dụ `http://localhost:3000/api/auth/callback`) vào **Authorized redirect URIs**.
+- Email và mật khẩu đi qua `/api/account`. Với Google, ứng dụng chạy trực tiếp OAuth 2.0 + OIDC + PKCE bằng `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trên máy chủ Next.js (không cần bật Google provider trên Supabase). Trong Google Cloud Console, thêm `<origin>/auth/google/callback` (ví dụ `http://localhost:3000/auth/google/callback`) vào **Authorized redirect URIs**.
 - Sau khi xác thực `id_token` từ Google JWKS, máy chủ dùng `SUPABASE_SECRET_KEY` (hoặc `SUPABASE_SERVICE_ROLE_KEY`) tạo phiên Supabase qua `generateLink` + `verifyOtp` và đưa khách về trang nội bộ đã yêu cầu. Đăng nhập trực tiếp đưa khách đến `/vi/dashboard` và quản trị viên đến `/vi/admin`. Có thể thay `vi` bằng `en` hoặc `zh`. Giao diện quản trị dùng tiếng Việt và có thể biên tập nội dung cả ba ngôn ngữ.
 - `src/proxy.ts` cùng `src/utils/supabase/middleware.ts` làm mới phiên qua cookie HttpOnly. Trang riêng xác minh người dùng bằng client máy chủ. Những API tự xử lý phiên dùng `database()` hoặc `signedIn()`. Client trình duyệt chỉ dùng cho dữ liệu công khai.
 - Dashboard khách hiển thị hành trình, địa điểm đã lưu, điểm thử thách và 100 bài gửi gần nhất. Row Level Security giới hạn bài gửi theo tác giả. Quản trị viên có thể cập nhật hồ sơ, địa điểm, câu hỏi, thẻ, điều khoản, bài gửi, hạn nhóm và phiếu chọn.
