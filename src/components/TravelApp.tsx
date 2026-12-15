@@ -246,9 +246,12 @@ export default function TravelApp({
         }
         setSync('saving');
         try {
-          await post('account', { action: 'save', profile: user });
+          const result = await post('account', { action: 'save', profile: user });
           savedProfile.current = snapshot;
-          if (current) setSync('ok');
+          if (current) {
+            setSync('ok');
+            if (result?.stored) setAccount((a) => (a && !a.stored ? { ...a, stored: true } : a));
+          }
         } catch {
           if (current) setSync('failed');
         }

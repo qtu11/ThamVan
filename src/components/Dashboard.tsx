@@ -14,7 +14,7 @@ type Contribution = {
   status: 'pending' | 'approved' | 'rejected';
 };
 export default function Dashboard() {
-  const { account, titles, user: r, go, t, show, catalog, logout } = useTrip();
+  const { account, titles, user: r, go, t, show, catalog, logout, text: field } = useTrip();
   const [posts, setPosts] = useState<Contribution[] | null>();
   const [retry, refresh] = useState(0);
   useEffect(() => {
@@ -33,6 +33,18 @@ export default function Dashboard() {
   const places = new Map(catalog.map((p) => [p.id, p]));
   const answered = Object.keys(r.answers).length;
   const kinds = labels(t);
+  const answerRows = themes.flatMap((theme) =>
+    theme.questions
+      .filter((q) => r.answers[q.id]?.length)
+      .map((q) => ({
+        id: q.id,
+        ask: field(theme.id, q.id + '.ask', say(q.ask, r.lang)),
+        values: r.answers[q.id].map((v) => {
+          const option = q.options?.find((o) => o.id === v);
+          return option ? say(option.label, r.lang) : v;
+        }),
+      })),
+  );
   const statuses = {
     pending: t('Chờ duyệt', 'Pending', '待审核'),
     approved: t('Đã duyệt', 'Approved', '已审核'),
@@ -67,7 +79,7 @@ export default function Dashboard() {
                 const done = theme.questions.filter((q) => r.answers[q.id]?.length).length;
                 return (
                   <div key={theme.id}>
-                    <strong>{say(theme.name, r.lang)}</strong>
+                    <strong>{field(theme.id, 'name', say(theme.name, r.lang))}</strong>
                     <span>
                       {done}/{theme.questions.length}
                     </span>
@@ -81,6 +93,19 @@ export default function Dashboard() {
               {r.topics.length ? ': ' + r.topics.map((k) => kinds[k]).join(' · ') : ''} ·{' '}
               {r.hours} {t('giờ mỗi ngày', 'hours a day', '小时/天')}
             </p>
+            <details className="survey-answers">
+              <summary>
+                {t('Xem câu trả lời đã lưu', 'See the saved answers', '查看已保存的回答')}
+              </summary>
+              <ol>
+                {answerRows.map((row) => (
+                  <li key={row.id}>
+                    <strong>{row.ask}</strong>
+                    <span>{row.values.join(' · ')}</span>
+                  </li>
+                ))}
+              </ol>
+            </details>
             <button className="plain" onClick={() => go('journey')}>
               <RotateCcw size={17} />
               {t('Xem lại hoặc làm lại khảo sát', 'Review or retake the survey', '查看或重新作答')}

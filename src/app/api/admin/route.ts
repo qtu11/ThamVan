@@ -94,17 +94,22 @@ export async function GET(req: Request) {
         .order('updated_at', { ascending: false })
         .range(start, end);
       if (error) return deny();
+      // Join auth state so an edit from the survey tab cannot silently demote
+      // an administrator or unban a suspended account.
+      const people = await db.auth.admin.listUsers({ page: 1, perPage: 1000 }).catch(() => null);
+      const auth = new Map((people?.data?.users ?? []).map((u) => [u.id, u]));
       return send(
         data.map((row) => {
           const parsed = profileSchema.safeParse(row.profile);
+          const user = auth.get(row.id);
           return {
             id: row.id,
-            email: row.email,
+            email: user?.email ?? row.email,
             profile: parsed.success ? parsed.data : defaults('vi'),
-            admin: false,
-            suspended: false,
-            confirmed: true,
-            locked: false,
+            admin: user ? isAdmin(user) : false,
+            suspended: !!user?.banned_until && Date.parse(user.banned_until) > Date.now(),
+            confirmed: !!user?.email_confirmed_at,
+            locked: user ? owner(user) : false,
             answers: Object.keys(row.answers ?? {}).length,
             updated_at: row.updated_at,
           };

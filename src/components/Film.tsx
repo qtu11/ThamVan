@@ -26,6 +26,12 @@ export default function Film({
       ctx = el.getContext('2d', { alpha: false })!;
     const small = matchMedia('(max-width: 820px)').matches;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const net = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    const thrifty = !!net?.saveData || /2g/.test(net?.effectiveType || '');
     const folder = '/images/intro/' + (small ? 'mobile' : 'desktop') + '/';
     const last = 239,
       ahead = small ? 10 : 16;
@@ -175,8 +181,8 @@ export default function Film({
     // Fill the HTTP cache with a sparse set of frames during idle time so a
     // fast flick lands on decoded keyframes instead of a stale picture.
     const warm = window.setTimeout(() => {
-      if (!alive || document.hidden) return;
-      const step = small ? 5 : 9;
+      if (!alive || document.hidden || thrifty) return;
+      const step = small ? 7 : 11;
       const queue: number[] = [];
       for (let i = step; i <= last; i += step) queue.push(i);
       let cursor = 0,

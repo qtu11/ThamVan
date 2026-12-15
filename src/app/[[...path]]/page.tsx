@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
-import { isAdmin } from '@/lib/staff';
+import { isAdmin, service } from '@/lib/staff';
 import { profileSchema } from '@/lib/journey';
+import { ensureProfile } from '@/lib/profiles';
 import { redirect } from 'next/navigation';
 import { currentEdition } from '@/lib/editions';
 import TravelApp from '@/components/TravelApp';
@@ -39,6 +40,10 @@ export default async function Page(props: Props) {
       redirect('/' + lang + '/auth/login?next=' + encodeURIComponent('/' + lang + '/' + path));
     const admin = isAdmin(user);
     if (path === 'admin' && !admin) redirect('/' + lang + '/dashboard');
+    const parsed = profileSchema.safeParse(user.user_metadata?.thamvan);
+    const adminDb = service();
+    const stored =
+      parsed.success && adminDb ? await ensureProfile(adminDb, user, parsed.data) : false;
     return (
       <TravelApp
         initial={page}
@@ -46,7 +51,8 @@ export default async function Page(props: Props) {
           id: user.id,
           email: user.email,
           admin,
-          profile: profileSchema.safeParse(user.user_metadata?.thamvan).data,
+          stored,
+          profile: parsed.success ? parsed.data : undefined,
         }}
       />
     );

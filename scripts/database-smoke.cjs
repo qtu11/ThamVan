@@ -59,8 +59,28 @@ async function check() {
     await assert.rejects(db.query('select * from public.tv_edits'), /permission denied/);
     await db.exec('reset role;set role service_role');
     await db.query("insert into public.tv_edits(key,value) values('copy:vi.quiz','{}')");
+    await db.query(
+      "insert into public.tv_profiles(id,email,lang,name,country,answers,profile) values($1,'traveler@example.invalid','vi','Mây','VN','{\"taste-01\":[\"taste-01-b\"]}','{\"lang\":\"vi\"}')",
+      [users[0]],
+    );
+    await assert.rejects(
+      db.query(
+        "insert into public.tv_profiles(id,profile) values($1,'{}')",
+        [users[0]],
+      ),
+      /duplicate key/,
+    );
+    await db.exec('reset role;set role authenticated');
+    await actor(0);
+    assert.equal((await db.query('select id from public.tv_profiles')).rows.length, 1);
+    await actor(1);
+    assert.equal((await db.query('select id from public.tv_profiles')).rows.length, 0);
+    await assert.rejects(
+      db.query("insert into public.tv_profiles(id,profile) values($1,'{}')", [users[1]]),
+      /permission denied/,
+    );
     console.log(
-      'Local PostgreSQL OK: group creation, member isolation, vote, capacity, leave, private submissions, duplicate prevention, moderation access.',
+      'Local PostgreSQL OK: group creation, member isolation, vote, capacity, leave, private submissions, duplicate prevention, moderation access, private survey profiles.',
     );
   } finally {
     await db.close();

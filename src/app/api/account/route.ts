@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     if (!parsed.success) return failure(400);
     const session = await signedIn();
     if (!session) return failure(401);
-    const { error } = await session.db.auth.updateUser({ data: { thamvan: parsed.data } });
+    const { error } = await db.auth.updateUser({ data: { thamvan: parsed.data } });
     if (error) return failure(401);
     const admin = service();
     const stored = admin ? await storeProfile(admin, session.user, parsed.data) : false;
