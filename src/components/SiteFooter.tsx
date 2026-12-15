@@ -7,8 +7,10 @@ import LegalNav, { type LegalDocument } from './LegalNav';
 export default function SiteFooter({
   lang,
   current,
+  tagline,
 }: {
   lang: Locale;
+  tagline?: string;
   current?: LegalDocument;
 }) {
   const t = translator(lang);
@@ -19,13 +21,17 @@ export default function SiteFooter({
           <Link href={`/${lang}/explore`}>
             <Brand lang={lang} />
           </Link>
-          <p>{t('Sổ tay thực địa Sài Gòn', 'Saigon field guide', '西贡探索指南')}</p>
+          <p>{tagline ?? t('Sổ tay thực địa Sài Gòn', 'Saigon field guide', '西贡探索指南')}</p>
         </div>
         <div>
           <h2>{t('Khám phá Sài Gòn', 'Discover Saigon', '探索西贡')}</h2>
-          <nav className="footer-nav" aria-label={t('Khám phá Sài Gòn', 'Discover Saigon', '探索西贡')}>
+          <nav
+            className="footer-nav"
+            aria-label={t('Khám phá Sài Gòn', 'Discover Saigon', '探索西贡')}
+          >
             <Link href={`/${lang}/journey`}>{t('Hành trình', 'Journey', '行程')}</Link>
             <Link href={`/${lang}/explore`}>{t('Địa điểm', 'Places', '地点')}</Link>
+            <Link href={`/${lang}/lens`}>Lens</Link>
             <Link href={`/${lang}/quest`}>{t('Thử thách', 'Quests', '挑战')}</Link>
           </nav>
         </div>

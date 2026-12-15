@@ -1,6 +1,13 @@
+import { isAdmin, service } from '@/lib/staff';
 import { database, failure, safeRequest, signedIn } from '@/lib/supabase';
 import { profileSchema } from '@/lib/journey';
+import { ensureProfile, storeProfile } from '@/lib/profiles';
 import { authDestination, authLocale, authReturnCookie } from '@/lib/auth-return';
+import {
+  createGoogleAuthTransaction,
+  googleConfigured,
+  googleOAuthCookie,
+} from '@/lib/google-oauth';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 
@@ -14,31 +21,22 @@ async function rememberReturn(lang: unknown, next: unknown, maxAge: number) {
     maxAge,
   });
 }
-
-async function googleDisabled() {
-  try {
-    const settings = await fetch(
-      new URL('/auth/v1/settings', process.env.NEXT_PUBLIC_SUPABASE_URL!),
-      {
-        headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(3500),
-      },
-    );
-    return settings.ok && (await settings.json()).external?.google === false;
-  } catch {
-    return false;
-  }
-}
 export async function GET(req: Request) {
   if (!req.headers.get('cookie')?.includes('sb-')) return Response.json({ email: null });
   const session = await signedIn();
   if (!session) return Response.json({ email: null });
   const { user } = session;
   const profile = profileSchema.safeParse(user.user_metadata.thamvan);
+  let stored = false;
+  if (profile.success) {
+    const admin = service();
+    if (admin) stored = await ensureProfile(admin, user, profile.data);
+  }
   return Response.json({
     id: user.id,
     email: user.email,
+    admin: isAdmin(user),
+    stored,
     profile: profile.success ? profile.data : null,
   });
 }
@@ -55,19 +53,30 @@ export async function POST(req: Request) {
   if (x.action === 'save') {
     const parsed = profileSchema.safeParse(x.profile);
     if (!parsed.success) return failure(400);
-    const { error } = await db.auth.updateUser({ data: { thamvan: parsed.data } });
-    return error ? failure(401) : Response.json({ ok: true });
+    const session = await signedIn();
+    if (!session) return failure(401);
+    const { error } = await session.db.auth.updateUser({ data: { thamvan: parsed.data } });
+    if (error) return failure(401);
+    const admin = service();
+    const stored = admin ? await storeProfile(admin, session.user, parsed.data) : false;
+    return Response.json({ ok: true, stored });
   }
   const callback = new URL('/api/auth/callback', req.headers.get('origin')!).href;
   if (x.action === 'google') {
-    if (await googleDisabled()) return failure(503, 'googleDisabled');
-    const { data, error } = await db.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: callback, skipBrowserRedirect: true },
+    if (!googleConfigured()) return failure(503, 'googleDisabled');
+    if (!service()) return failure(503, 'config');
+    const tx = createGoogleAuthTransaction(callback);
+    if (!tx) return failure(503, 'googleDisabled');
+    const jar = await cookies();
+    jar.set(googleOAuthCookie, tx.cookieValue, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: tx.maxAge,
     });
-    if (error || !data.url) return failure(502, 'googleStart');
     await rememberReturn(x.lang, x.next, 15 * 60);
-    return Response.json({ url: data.url });
+    return Response.json({ url: tx.url });
   }
   const auth = z
     .object({
@@ -90,5 +99,8 @@ export async function POST(req: Request) {
   if (action === 'register' && !data.session) {
     await rememberReturn(x.lang, x.next, 24 * 60 * 60);
   }
-  return Response.json({ confirm: !data.session });
+  return Response.json({
+    confirm: !data.session,
+    ...(data.user && isAdmin(data.user) ? { admin: true } : {}),
+  });
 }

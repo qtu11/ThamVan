@@ -60,7 +60,13 @@ function Timing({
   const ref = useRef<HTMLDetailsElement>(null);
   const [error, set] = useState(false);
   return (
-    <details className="time-edit" ref={ref}>
+    <details
+      className="time-edit"
+      ref={ref}
+      onToggle={(e) => {
+        if (!e.currentTarget.open) e.currentTarget.querySelector('form')?.reset();
+      }}
+    >
       <summary>
         <Clock size={15} /> {clock(begin)} – {clock(finish)}
         {finish >= 1440 ? ' +1' : ''}
@@ -118,7 +124,20 @@ function Timing({
   );
 }
 export default function Journey() {
-  const { user: r, catalog, t, update, spot, locate, go, account, login, show, notice } = useTrip();
+  const {
+    user: r,
+    catalog,
+    t,
+    text,
+    update,
+    spot,
+    locate,
+    go,
+    account,
+    login,
+    show,
+    notice,
+  } = useTrip();
   const [survey, setSurvey] = useState<'initial' | 'edit' | null>(
     !r.route.length && !r.theme && !Object.keys(r.answers).length ? 'initial' : null,
   );
@@ -247,7 +266,7 @@ export default function Journey() {
     }
     const who = { ...r, ...patch, slots: {} };
     const hint = ai
-      ? t('DeepSeek đề xuất', 'DeepSeek picks', 'DeepSeek 推荐')
+      ? t('AI đề xuất', 'AI picks', 'AI 推荐')
       : t('Theo sở thích', 'Local picks', '本地推荐');
     let priority: string[] = [],
       status = hint;
@@ -291,7 +310,7 @@ export default function Journey() {
   }
   const theme = themes.find((x) => x.id === r.theme);
   const title = theme
-    ? say(theme.name, r.lang)
+    ? text(theme.id, 'name', say(theme.name, r.lang))
     : r.theme === 'night'
       ? 'City Night Pass'
       : r.theme === 'history'
@@ -303,8 +322,7 @@ export default function Journey() {
         <Discovery done={(patch) => build(patch, !!account)} cancel={() => setSurvey(null)} />
         {busy && (
           <div className="planning" role="status">
-            {r.name} ·{' '}
-            {t('Đang xếp lịch với DeepSeek…', 'Planning with DeepSeek…', 'DeepSeek 正在规划…')}{' '}
+            {r.name} · {t('Đang xếp lịch với AI…', 'Planning with AI…', 'AI 正在规划…')}{' '}
             <button
               onClick={() => {
                 pending.current?.abort();
@@ -606,7 +624,7 @@ export default function Journey() {
                 </small>
                 <article className="card">
                   <Timing
-                    key={(slot?.join('-') || 'auto') + '-' + begin + '-' + finish}
+                    key={slot?.join('-') || 'auto'}
                     p={p}
                     begin={slot?.[0] ?? begin}
                     finish={slot?.[1] ?? finish}

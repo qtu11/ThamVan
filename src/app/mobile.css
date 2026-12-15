@@ -1,0 +1,959 @@
+/* Keep touch targets and form text legible while reducing mobile whitespace. */
+@media (max-width: 760px) {
+  .travel .nav-wrap {
+    height: 55px;
+    width: calc(100% - 24px);
+  }
+  .nav-wrap .brand {
+    font-size: 19px;
+  }
+  .nav-wrap .brand img {
+    height: 31px;
+    width: 28px;
+  }
+  .nav-wrap nav {
+    padding: 6px 2% max(6px, env(safe-area-inset-bottom));
+  }
+  .nav-wrap nav button {
+    min-height: 46px;
+    gap: 3px;
+    padding: 4px 2px;
+  }
+  .nav-wrap nav button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .nav-wrap nav .to-lens svg {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    margin-top: -19px;
+  }
+  .travel .wrap {
+    width: calc(100% - 24px);
+    padding-top: 12px;
+  }
+  .travel .wrap h1,
+  .travel .row h1 {
+    font-size: 24px;
+  }
+  .travel .panel,
+  .travel .info,
+  .travel .stats {
+    padding: 14px;
+    border-radius: 5px;
+  }
+  .travel .two-col,
+  .travel .stack,
+  .travel .snow-survey {
+    gap: 10px;
+  }
+  .travel .search-bar {
+    margin: 10px 0;
+  }
+  .travel .section-title {
+    margin: 14px 0 10px;
+  }
+  .travel .section-title h2 {
+    font-size: 20px;
+  }
+  .travel .field input,
+  .travel .trip-search input,
+  .travel input[type='time'],
+  .travel textarea {
+    font-size: 16px;
+  }
+  .travel .grid {
+    gap: 10px;
+  }
+  .travel .caption {
+    padding: 12px;
+  }
+  .travel .caption h3 {
+    font-size: 16px;
+    margin: 4px 0;
+  }
+  .travel .caption p {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .snow-survey .winter-stage .companion {
+    height: clamp(108px, 17svh, 155px);
+    width: 42%;
+  }
+  .winter-dress {
+    min-height: 44px;
+  }
+  .story-panel h1 {
+    font-size: 23px;
+    margin: 4px 0;
+  }
+  .story-panel p {
+    font-size: 13px;
+    margin: 4px 0 12px;
+    line-height: 1.5;
+  }
+  .themes,
+  .answers,
+  .quick-trip {
+    gap: 6px;
+  }
+  .theme-choice {
+    gap: 9px;
+    padding: 5px 8px 5px 5px;
+    min-height: 48px;
+    border-radius: 5px;
+  }
+  .theme-choice img {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+  }
+  .theme-choice b {
+    font-size: 13px;
+  }
+  .theme-choice small {
+    font-size: 11px;
+  }
+  .quick-trip {
+    margin-top: 10px;
+  }
+  .quick-trip button,
+  .dialogue .answers button {
+    min-height: 44px;
+  }
+  .travel .trip-title {
+    margin-bottom: 8px;
+  }
+  .travel .trip-title h1 {
+    font-size: 22px;
+  }
+  .travel .trip-controls {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 10px;
+    gap: 7px;
+  }
+  .trip-controls label {
+    grid-column: span 3;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .travel .trip-controls button:is(.plain, .primary, .secondary) {
+    grid-column: span 2;
+    min-height: 44px;
+    width: 100%;
+    padding: 5px 3px;
+    justify-content: center;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .atlas {
+    padding: 8px;
+  }
+  .stop {
+    padding: 11px;
+  }
+
+  .travel .panel,
+  .travel .empty {
+    gap: 12px;
+  }
+  .travel .passport,
+  .travel .pass,
+  .travel .empty {
+    padding: 14px;
+  }
+  .travel .passport p {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .travel .panel h2,
+  .travel .empty h2 {
+    font-size: 20px;
+  }
+  .travel .panel .primary,
+  .travel .panel .secondary {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 9px 16px;
+  }
+  .travel .passport .companion,
+  .travel .pass .companion,
+  .travel .empty .companion {
+    height: 125px;
+    width: 55%;
+  }
+  .travel[data-page='quest'] .empty {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    gap: 4px 10px;
+    text-align: left;
+    align-items: center;
+  }
+  .travel[data-page='quest'] .empty .companion {
+    grid-row: 1/3;
+    width: 100%;
+    height: 92px;
+  }
+  .travel[data-page='quest'] .empty h2 {
+    align-self: end;
+  }
+  .travel[data-page='quest'] .empty p {
+    align-self: start;
+    font-size: 13px;
+  }
+  .travel .site-footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 580px) {
+  .travel .grid {
+    grid-template-columns: 100%;
+  }
+  .grid .place {
+    border-radius: 5px;
+  }
+  .grid .place-btn {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .grid .photo {
+    width: 29%;
+    flex: none;
+    aspect-ratio: auto;
+    min-height: 108px;
+  }
+  .grid .photo span {
+    left: 5px;
+    top: 5px;
+    font-size: 0;
+    padding: 5px;
+    background: #ffffffe6;
+    border-radius: 50%;
+  }
+  .grid .photo span svg {
+    margin: 0;
+    height: 15px;
+  }
+  .grid .caption {
+    min-width: 0;
+    padding: 10px 12px;
+    align-self: center;
+    overflow-wrap: anywhere;
+  }
+  .grid .caption small,
+  .grid .caption h3 {
+    padding-right: 28px;
+    display: block;
+  }
+  .grid .caption small {
+    font-size: 12px;
+  }
+  .grid .place .save {
+    top: 3px;
+    right: 2px;
+    width: 44px;
+    height: 44px;
+    background: none;
+    box-shadow: none;
+    border: none;
+  }
+  .grid .place .save[aria-pressed='true'] {
+    color: var(--jade);
+  }
+}
+.lens-page {
+  --glass: rgba(5, 30, 39, 0.82);
+  --mint: #9ff6db;
+}
+.lens-head,
+.lens-actions > *,
+.lens-icon,
+.lens-author,
+.lens-expand,
+.lens-wait,
+.sample-code,
+.recording,
+.lens-question button,
+.lens-author button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.lens-head,
+.lens-author {
+  justify-content: space-between;
+}
+.lens-head {
+  margin: 0 0 18px;
+}
+.lens-head h1 {
+  margin: 0;
+  font-size: 30px;
+}
+.lens-page .lens-icon,
+.lens-author button,
+.lens-question button {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+}
+.lens-page .lens-exit {
+  display: none;
+}
+.manual-open {
+  background: white;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+}
+.lens-head .manual-open {
+  padding-inline: 15px;
+  border-radius: 24px;
+}
+.lens-camera {
+  min-width: 0;
+}
+.lens-page .viewfinder:before {
+  content: none;
+}
+.lens-page .viewfinder {
+  --aim: 50%;
+  background:
+    linear-gradient(0deg, #001c30bf, #08334355 75%, #0a334652),
+    var(--lens-cover) 45% center/cover;
+}
+.lens-page .viewfinder :is(img, video) {
+  object-fit: contain;
+  background: #071a22;
+}
+.lens-reticle,
+.open-camera {
+  position: absolute;
+  left: 50%;
+  top: var(--aim);
+  translate: -50% -50%;
+}
+.lens-reticle {
+  width: min(74%, 43svh);
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0px 1px 3px #032c34a3);
+}
+.lens-reticle i {
+  position: absolute;
+  width: 13%;
+  height: 13%;
+  border: solid white;
+  border-width: 3px 0 0 3px;
+  border-radius: 18px 0 0 0;
+  left: 0;
+  top: 0;
+}
+.lens-reticle i:nth-child(2) {
+  right: 0;
+  left: auto;
+  transform: rotate(90deg);
+}
+.lens-reticle i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  inset-block-start: auto;
+  left: auto;
+  transform: rotate(180deg);
+}
+.lens-reticle i:last-child {
+  bottom: 0;
+  top: auto;
+  transform: rotate(270deg);
+}
+.lens-page[data-mode='live'] .lens-reticle i {
+  border-color: var(--mint);
+}
+.open-camera {
+  width: 75%;
+  gap: 5px;
+  font-size: 17px;
+  text-shadow: 0 1px 4px #001920;
+}
+.open-camera svg {
+  margin-bottom: 9px;
+  filter: drop-shadow(0 2px 6px #0621308f);
+}
+.open-camera span {
+  font-size: 13px;
+}
+.lens-tools {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  gap: 8px;
+}
+.lens-tools .lens-icon,
+.recording,
+.lens-exit {
+  background: var(--glass);
+  border: 1px solid #ffffff30;
+  color: white;
+  backdrop-filter: blur(12px);
+}
+.lens-tools [aria-pressed='true'] {
+  background: var(--mint);
+  color: #08372c;
+}
+.recording i {
+  background: var(--mint);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 3px #86ffe82b;
+}
+[data-mode='live'] .recording i {
+  background: #ff7976;
+}
+.lens-actions {
+  justify-content: center;
+}
+.lens-actions > * {
+  min-height: 50px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--rule);
+}
+.lens-actions .shutter {
+  color: white;
+  background: var(--jade);
+  border-color: transparent;
+}
+.lens-actions :is(.live-button, .analyze) {
+  background: #d5f7eb;
+  color: #025343;
+}
+.lens-actions .live-button[aria-pressed='true'] {
+  background: #ffe2de;
+  color: #982218;
+}
+.lens-talk {
+  min-width: 0;
+  align-content: start;
+  align-self: start;
+  border-radius: 24px;
+  background: #ffffffed;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+.lens-bubble {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.lens-author {
+  color: var(--ink);
+  font-family: Lora, serif;
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+.lens-author button {
+  margin: -7px 0;
+  font-size: 14px;
+}
+.lens-transcript {
+  max-height: 30svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.lens-transcript[data-expanded='true'] {
+  max-height: 58svh;
+}
+.lens-reply {
+  border: 0;
+  padding: 4px 0;
+  gap: 6px;
+  font-size: 14px;
+}
+.lens-reply h3 {
+  font-size: 18px;
+}
+.lens-reply b {
+  margin-top: 8px;
+}
+.lens-reply a,
+.lens-match {
+  color: var(--jade);
+  text-align: left;
+  text-decoration: underline;
+}
+.visitor-question {
+  font-style: italic;
+}
+.lens-expand {
+  color: var(--jade);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  margin-bottom: -8px;
+}
+.lens-expand[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.lens-wait {
+  justify-content: start;
+}
+.lens-error {
+  color: #95390e;
+}
+.lens-talk .consent {
+  cursor: pointer;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+}
+.lens-permit {
+  margin: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.lens-page .lens-question {
+  background: white;
+  color: var(--ink);
+  padding: 2px 3px 2px 16px;
+  border-radius: 28px;
+  border: 1px solid #a6c4c5;
+}
+.lens-page .field input {
+  height: 44px;
+  font-size: 16px;
+}
+.lens-question button,
+.lens-login,
+.lens-sheet .field button {
+  background: var(--jade);
+  color: white;
+}
+.lens-login,
+.lens-sheet .field button {
+  min-height: 44px;
+  border-radius: 22px;
+  padding: 8px 16px;
+  font-weight: 600;
+}
+.lens-sheet {
+  border: none;
+  border-radius: 22px;
+  padding: 24px 18px;
+  background: white;
+  color: var(--ink);
+  width: min(440px, 92vw);
+  max-height: 80dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow);
+  margin: auto;
+}
+.lens-sheet::backdrop {
+  background: #041b2bb8;
+  backdrop-filter: blur(5px);
+}
+.lens-sheet .close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.lens-sheet h2 {
+  font-size: 21px;
+  padding-right: 40px;
+  margin: 0 0 22px;
+}
+.lens-sheet .field {
+  padding: 3px 3px 3px 12px;
+}
+.lens-sheet .field button {
+  font-size: 14px;
+  flex: none;
+}
+.sample-code {
+  margin: 16px auto 0;
+  font-weight: 600;
+  color: var(--jade);
+}
+.lens-sheet > div {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.lens-page button:not(:disabled):active {
+  opacity: 0.78;
+}
+.lens-page .field:focus-within {
+  box-shadow: 0 0 0 3px #67dec2;
+}
+
+@media (max-width: 970px) {
+  html:has(.lens-page),
+  body:has(.lens-page) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .travel[data-page='lens'] {
+    background: #041b26;
+  }
+  .travel[data-page='lens'] :is(.top, .site-footer, [data-city-paper]) {
+    display: none;
+  }
+  .travel[data-page='lens'] .wrap {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  .lens-page {
+    position: fixed;
+    top: var(--camera-top, 0px);
+    height: var(--camera-height, 100dvh);
+    inset-inline: 0;
+    isolation: isolate;
+    overflow: hidden;
+    background: #051820;
+    --safe-top: max(12px, env(safe-area-inset-top));
+    --safe-bottom: max(17px, env(safe-area-inset-bottom));
+    --side: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
+    color: white;
+    container: camera / size;
+  }
+  .lens-page .lens-layout,
+  .lens-camera {
+    display: contents;
+  }
+  .lens-page .viewfinder {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    border-radius: 0;
+    --aim: 40%;
+    background:
+      linear-gradient(180deg, #06223499, #06324736 23%, #031f32a6 55%, #021a27 100%),
+      var(--lens-cover) 45% center/cover;
+  }
+  .lens-page .viewfinder video {
+    object-fit: cover;
+  }
+  .lens-page .viewfinder:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#01182899, transparent 23%, transparent 48%, #021826d6 100%);
+    pointer-events: none;
+  }
+  .lens-head,
+  .lens-actions,
+  .lens-talk {
+    position: absolute;
+    z-index: 2;
+    left: var(--side);
+    right: var(--side);
+    margin: 0 auto;
+  }
+  .lens-head {
+    top: var(--safe-top);
+  }
+  .lens-head .lens-exit {
+    display: flex;
+  }
+  .wrap .lens-head h1 {
+    font-size: 19px;
+    color: white;
+    text-shadow: 0 1px 6px #032134ad;
+  }
+  .lens-head .manual-open {
+    background: var(--glass);
+    color: white;
+    border-color: #ffffff30;
+    padding: 0;
+  }
+  .manual-open span,
+  .shutter span {
+    display: none;
+  }
+  .open-camera,
+  .lens-reticle,
+  .recording,
+  .lens-tools {
+    z-index: 1;
+  }
+  .open-camera {
+    font-size: 16px;
+    width: min(75%, 320px);
+    line-height: 1.45;
+  }
+  .open-camera svg {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 6px;
+  }
+  .open-camera span {
+    font-size: 12px;
+  }
+  .lens-reticle {
+    width: min(72vw, 33cqh, 330px);
+  }
+  .lens-page[data-mode='scan'] .viewfinder,
+  .lens-page[data-mode='live'] .viewfinder {
+    --aim: 36%;
+  }
+  .lens-page:not([data-mode='idle']) .lens-reticle {
+    width: min(62vw, 27cqh, 270px);
+  }
+  .recording {
+    left: 50%;
+    top: calc(var(--safe-top) + 51px);
+    transform: translateX(-50%);
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 5px 13px;
+  }
+  .lens-tools {
+    right: var(--side);
+    top: calc(var(--safe-top) + 55px);
+  }
+  .lens-actions {
+    bottom: var(--safe-bottom);
+    max-width: 420px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+  }
+  .lens-actions > * {
+    line-height: 1.35;
+  }
+  .lens-actions .lens-tool {
+    padding: 6px;
+    background: none;
+    color: white;
+    border: none;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .lens-actions .shutter {
+    width: 60px;
+    height: 60px;
+    min-height: 0;
+    border: 0;
+    border-radius: 50%;
+    background: white;
+    color: #0a3c43;
+    box-shadow:
+      0 0 0 3px #0b2733,
+      0 0 0 5px #fff;
+    padding: 0;
+  }
+  .lens-actions :is(.live-button, .analyze) {
+    color: var(--mint);
+  }
+  .lens-actions .live-button[aria-pressed='true'] {
+    color: #ffb3ad;
+    background: none;
+  }
+  .lens-talk {
+    bottom: calc(var(--safe-bottom) + 86px);
+    max-width: 520px;
+    max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 143px);
+    padding: 0;
+    gap: 7px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    overflow: auto;
+    border-radius: 0;
+    scrollbar-width: thin;
+  }
+  .lens-guide {
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .lens-guide .companion {
+    height: 92px;
+    width: 68px;
+    filter: drop-shadow(0 4px 6px #011c2f75);
+  }
+  .lens-bubble,
+  .lens-talk .consent,
+  .lens-permit {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid #ffffff38;
+    color: white;
+    line-height: 1.5;
+    padding: 11px 14px;
+    border-radius: 19px;
+    font-size: 13px;
+  }
+  .lens-bubble {
+    border-bottom-left-radius: 5px;
+  }
+  .lens-author {
+    font:
+      600 14px/1.5 'Be Vietnam Pro',
+      sans-serif;
+    color: var(--mint);
+    margin-bottom: 3px;
+  }
+  .lens-author button {
+    margin: -10px -8px -7px 0;
+  }
+  .lens-guide p,
+  .lens-reply {
+    color: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .lens-reply h3 {
+    font-size: 16px;
+    color: white;
+  }
+  .lens-reply a,
+  .lens-match,
+  .lens-expand,
+  .lens-reply b {
+    color: var(--mint);
+  }
+  .lens-guide .lens-error {
+    color: #ffdfa6;
+  }
+  .lens-talk .consent {
+    padding: 9px 12px;
+    font-size: 12px;
+    border-radius: 16px;
+  }
+  .lens-talk .consent[data-accepted='true'] {
+    justify-self: center;
+    border-color: transparent;
+    padding: 5px 12px;
+    border-radius: 22px;
+  }
+  .lens-permit {
+    justify-self: center;
+    padding: 4px 12px;
+    color: var(--mint);
+  }
+  .lens-login {
+    font-size: 14px;
+  }
+  .lens-transcript {
+    max-height: 14cqh;
+  }
+  .lens-transcript[data-expanded='true'] {
+    max-height: max(82px, calc(100cqh - 385px - var(--safe-top) - var(--safe-bottom)));
+  }
+  .lens-guide:has([data-expanded='true']) .companion {
+    display: none;
+  }
+}
+@container camera (height < 620px) {
+  .lens-layout:has(.lens-question:focus-within) .lens-tools {
+    display: none;
+  }
+  .lens-talk:has(.lens-question:focus-within) {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-height: calc(100% - var(--safe-top) - 72px);
+  }
+  .lens-layout:has(.lens-question:focus-within) .lens-actions {
+    display: none;
+  }
+}
+@container camera (height < 670px) {
+  .lens-talk {
+    gap: 4px;
+    bottom: calc(var(--safe-bottom) + 71px);
+  }
+  .lens-actions .shutter {
+    width: 50px;
+    height: 50px;
+  }
+  .lens-bubble {
+    padding: 8px 12px;
+  }
+  .lens-guide .companion {
+    width: 53px;
+    height: 70px;
+  }
+  .lens-page[data-response='true'] .lens-reticle {
+    display: none;
+  }
+  .lens-talk:has(.lens-question:focus-within) :is(.consent, .companion) {
+    display: none;
+  }
+  .lens-talk:has(.lens-question:focus-within) .lens-transcript {
+    max-height: 20cqh;
+  }
+}
+@container camera (aspect-ratio > 6/5) and (height < 570px) {
+  .lens-talk {
+    right: calc(var(--side) + 80px);
+    left: auto;
+    width: min(40%, 350px);
+    bottom: 12px;
+    max-height: calc(100% - var(--safe-top) - 62px);
+  }
+  .lens-talk:has(.lens-question:focus-within) {
+    right: var(--side);
+    width: 55%;
+  }
+  .lens-guide .companion {
+    display: none;
+  }
+  .lens-actions {
+    left: auto;
+    bottom: 12px;
+    top: 70px;
+    grid-template-columns: auto;
+    width: 72px;
+    gap: 4px;
+  }
+  .lens-actions .shutter {
+    justify-self: center;
+  }
+  .lens-tools {
+    right: auto;
+    left: var(--side);
+  }
+  .lens-reticle,
+  .open-camera,
+  .recording {
+    left: 28%;
+  }
+  .lens-page .viewfinder {
+    --aim: 52%;
+  }
+  .lens-page:is([data-mode='scan'], [data-mode='live']) .viewfinder {
+    --aim: 54%;
+  }
+  .lens-page .lens-reticle {
+    width: min(30vw, 54cqh);
+  }
+  .open-camera {
+    width: 35%;
+    font-size: 14px;
+  }
+  .open-camera span {
+    display: none;
+  }
+  .recording {
+    top: var(--safe-top);
+  }
+  .lens-talk .consent {
+    order: -1;
+  }
+  .lens-transcript[data-expanded='true'] {
+    max-height: 35cqh;
+  }
+}

@@ -6,13 +6,16 @@ import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import '@fontsource/lora/600.css';
 import '@fontsource/lora/700.css';
+import '@fontsource/lora/600-italic.css';
 import './style.css';
 import './winter.css';
+import './mobile.css';
+import './field-guide.css';
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f3f9fd',
+  themeColor: '#faf7ed',
 };
 export const metadata = {
   title: 'Thám Văn',

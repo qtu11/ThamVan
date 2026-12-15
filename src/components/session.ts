@@ -2,9 +2,12 @@ import { createContext, useContext } from 'react';
 import type { Translate } from '@/lib/locale-copy';
 import type { Fix, LocationProblem } from './useDeviceLocation';
 import type { Profile, Place } from '@/lib/journey';
-export type Account = { id: string; email: string; profile?: Profile };
+export type Account = { id: string; email: string; admin?: boolean; profile?: Profile };
 type Session = {
+  titles: import('@/lib/site-copy').PageText;
   user: Profile;
+  text: (section: string, key: string, fallback: string) => string;
+  refreshContent: () => void;
   update: (change: Partial<Profile>) => void;
   catalog: Place[];
   account: Account | null;

@@ -7,7 +7,7 @@ import {
   ChevronsRight,
   Minus,
   Plus,
-  Sparkles,
+  PencilLine,
   Camera,
   Leaf,
   Coffee,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { Profile, Topic } from '@/lib/journey';
 import { languages, labels, pickers, toggle, topics, greet, defaults } from '@/lib/journey';
+import { welcomeText } from '@/lib/site-copy';
 import { translator } from '@/lib/locale-copy';
 import Companion, { type Pose } from './Companion';
 import Brand from './Brand';
@@ -103,87 +104,14 @@ export default function Welcome({
   update,
   onFinish,
   start = 0,
-}: Setup & { onFinish: () => void; start?: number }) {
+  edits,
+}: Setup & { edits?: Record<string, string>; onFinish: () => void; start?: number }) {
   const [step, setStep] = useState(start),
     [pose, setPose] = useState<Pose | null>(null);
   const lang = r.lang,
     t = translator(lang),
     name = r.name.trim() || 'Mây';
-  const headings = [
-    t('Chọn ngôn ngữ', 'Choose your language', '选择语言'),
-    t('Đặt tên cho mình nhé!', 'Name your companion', '给我起个名字吧'),
-    t('Xin chào, mình là ' + name + '!', 'Hi, I’m ' + name + '!', '你好，我是' + name + '！'),
-    t('Bạn đến từ đâu?', 'Where are you from?', '你来自哪里？'),
-    t('Mình gọi bạn là gì?', 'What should I call you?', '怎么称呼你？'),
-    t('Diện mạo của ' + name, 'Make ' + name + ' yours', '定制' + name),
-    t('Khám phá Sài Gòn!', 'Let’s discover Saigon!', '一起探索西贡！'),
-  ];
-  const hints = [
-    t(
-      'Bạn muốn trò chuyện với mình bằng ngôn ngữ nào?',
-      'Which language should we speak together?',
-      '你想用哪种语言和我聊天？',
-    ),
-    t(
-      'Một cái tên thật thân quen để mình đồng hành cùng bạn.',
-      'Pick a name for your new travel companion.',
-      '给你的旅行伙伴起个亲切的名字。',
-    ),
-    t(
-      'Rất vui được đồng hành cùng bạn. Mình sẽ tìm những góc Sài Gòn hợp gu bạn nhất.',
-      'I’m glad to be your guide. Let’s find the side of Saigon you’ll love.',
-      '很高兴与你同行，一起寻找你喜欢的西贡。',
-    ),
-    t(
-      'Hãy chọn quốc gia hoặc vùng lãnh thổ của bạn nhé!',
-      'Pick your country or region!',
-      '选择你的国家或地区吧！',
-    ),
-    t(
-      'Chọn cách xưng hô phù hợp với bạn nhé. Bạn cũng có thể tự nhập cách gọi mà mình yêu thích!',
-      'Pick how I should address you, or type your own!',
-      '选择适合你的称呼，也可以自己输入！',
-    ),
-    t(
-      'Bạn có thể thay đổi tùy thích cho đến khi thật sự hài lòng nhé!',
-      'Change anything until you truly love it!',
-      '可以一直调整，直到你满意为止！',
-    ),
-    t(
-      'Bạn đã sẵn sàng chưa? Mình đã nóng lòng muốn bắt đầu chuyến đi này lắm rồi!',
-      'Ready? I can’t wait to start this trip with you!',
-      '准备好了吗？我已经迫不及待想和你出发了！',
-    ),
-  ];
-  const bubbles = [
-    t(
-      'Chào bạn! Chạm vào mình để chào nhau nhé!',
-      'Hi there! Tap me to say hello!',
-      '你好！点点我打个招呼吧！',
-    ),
-    t(
-      'Đi cùng nhau rồi, bạn gọi mình là gì nhỉ?',
-      'What will you call me on our trips?',
-      '一起旅行，你想叫我什么？',
-    ),
-    t(
-      'Có tên rồi! Tụi mình làm quen nhé!',
-      'I have a name! Let’s get to know each other.',
-      '我有名字啦！来认识一下吧！',
-    ),
-    t(
-      'Nhà bạn ở đâu trên quả địa cầu này?',
-      'Where on the globe is home for you?',
-      '地球上哪个地方是你的家？',
-    ),
-    t('Còn bạn, mình gọi thế nào cho thân?', 'And what should I call you?', '那我怎么称呼你呢？'),
-    '',
-    t(
-      'Túi đã đầy rồi. Mình đi khám phá Sài Gòn thôi!',
-      'Bag packed. Let’s see Saigon together!',
-      '行囊收好了，我们一起探索西贡吧！',
-    ),
-  ];
+  const { headings, hints, bubbles } = welcomeText(t, name, edits);
   const poses: Pose[] = ['wave', 'think', 'jump', 'map', 'love', 'stand', 'travel'];
   const defaultAddress = [
     ['em', 'bạn', 'mình'],
@@ -221,7 +149,7 @@ export default function Welcome({
   };
   return (
     <main className={'welcome step' + step}>
-      <div className="painted" />
+      <div className="painted" aria-hidden="true" />
       <header className="canopy">
         <Brand lang={lang} />
         <div className="tools">
@@ -245,7 +173,7 @@ export default function Welcome({
         <div className="stage">
           <div className="actor">
             <div key={bubbles[step]} className="speech" aria-live="polite">
-              {bubbles[step]} <Sparkles size={20} />
+              {bubbles[step]}
             </div>
             <Companion
               profile={r}
@@ -313,7 +241,7 @@ export default function Welcome({
           {step === 1 && (
             <>
               <label className="field">
-                <Sparkles size={19} />
+                <PencilLine size={19} />
                 <input
                   maxLength={24}
                   value={r.name}

@@ -50,7 +50,12 @@ export async function proxy(request: NextRequest) {
   // Public tiles and directory reads never access user state.
   const publicMapRead =
     request.method === 'GET' && /^\/api\/(tiles|places|route)(\/|$)/.test(pathname);
-  if (hasAuthCookie && supabaseReady && !publicMapRead) {
+  // API handlers read and refresh their own HttpOnly session. Avoid a duplicate Auth call.
+  const privateHandler = /^\/api\/(admin|dashboard)\/?$/.test(pathname);
+  const handlesSession =
+    privateHandler ||
+    /^\/api\/(account|auth\/callback|lens|companion|community|group)(\/|$)/.test(pathname);
+  if (hasAuthCookie && supabaseReady && !publicMapRead && !handlesSession) {
     const session = createSessionClient(request, headers);
     const db = session.supabase;
     try {
@@ -69,8 +74,8 @@ export async function proxy(request: NextRequest) {
     }
   }
   // Supabase missing in local dev = demo mode; in production the site stays locked.
-  const bypass = !supabaseReady && dev;
-  if (!authenticated && !bypass && !isPublicPath(pathname)) {
+  const bypass = !supabaseReady && dev && !/\/(admin|dashboard)(\/|$)/.test(pathname);
+  if (!authenticated && !privateHandler && !bypass && !isPublicPath(pathname)) {
     let denied: NextResponse;
     if (isApiPath(pathname)) {
       denied = NextResponse.json(

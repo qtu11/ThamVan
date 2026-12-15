@@ -18,10 +18,13 @@ import {
 } from '@/lib/journey';
 import { Compass, Route, ScanLine, Trophy, UserRound, Globe2, LoaderCircle } from 'lucide-react';
 import { Context, post, type Account } from './session';
+import { pageText } from '@/lib/site-copy';
 import Film from './Film';
 import Brand from './Brand';
 import Welcome from './Welcome';
 import Flight from './Flight';
+const Dashboard = dynamic(() => import('./Dashboard'));
+const Admin = dynamic(() => import('./Admin'));
 const Guide = dynamic(() => import('./Guide'));
 const DressingRoom = dynamic(() => import('./Wardrobe').then((m) => m.DressingRoom));
 const Explore = dynamic(() => import('./Explore'));
@@ -36,6 +39,8 @@ const valid = [
   'lens',
   'quest',
   'profile',
+  'dashboard',
+  'admin',
   'auth/login',
   'auth/register',
   'passes',
@@ -49,11 +54,18 @@ const read = () => {
     return undefined;
   }
 };
-export default function TravelApp({ initial }: { initial: { lang: Locale; path: string } }) {
+export default function TravelApp({
+  initial,
+  initialAccount,
+}: {
+  initial: { lang: Locale; path: string };
+  initialAccount?: Account;
+}) {
   const [user, setUser] = useState(() => defaults(initial.lang)),
     [page, setPage] = useState(initial.path || 'boot'),
     [catalog, setCatalog] = useState<Place[]>([]),
     [account, setAccount] = useState<Account | null>(null),
+    [copy, setCopy] = useState<import('@/lib/editorial').CopyEdits>({}),
     [ready, setReady] = useState(false),
     [error, setError] = useState(false),
     [step, setStep] = useState(0),
@@ -62,12 +74,17 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
     [detail, show] = useState(''),
     [overlay, setOverlay] = useState<'guide' | 'wardrobe' | null>(null);
   const saves = useRef(Promise.resolve());
+  const flushSave = useRef<(() => void) | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const savedProfile = useRef<string | undefined>(undefined);
   const previous = useRef('journey'),
     beforeFilm = useRef('welcome'),
     t = translator(user.lang);
   const update = (change: Partial<Profile>) => setUser((u) => ({ ...u, ...change }));
   const onboarding = page === 'welcome' || page === 'film';
   const authPage = page === 'auth/login' || page === 'auth/register';
+  const protectedPage = page === 'dashboard' || page === 'admin';
+  const adminPage = page === 'admin';
   const active = ready && !onboarding && !authPage && page !== 'boot';
   const gps = useDeviceLocation(
     active && (!!detail || ['explore', 'journey', 'lens'].includes(page)),
@@ -93,7 +110,7 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
   }
   function login() {
     if (authPage) return;
-    const path = detail ? 'places/' + detail : page;
+    const path = detail ? 'places/' + detail : page === 'profile' ? 'dashboard' : page;
     const next = authDestination(user.lang, '/' + user.lang + '/' + path);
     go('auth/login', '?' + new URLSearchParams({ next }));
   }
@@ -132,8 +149,10 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
       setPage(intro ? 'film' : dest);
       setReady(true);
     };
-    fetch('/api/account', { signal: AbortSignal.timeout(4500) })
-      .then((r) => r.json())
+    const accountRequest = initialAccount
+      ? Promise.resolve(initialAccount)
+      : fetch('/api/account', { signal: AbortSignal.timeout(6500) }).then((r) => r.json());
+    accountRequest
       .then((a) => {
         if (!live) return;
         const r =
@@ -141,6 +160,7 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
             ? { ...a.profile, lang: fromLink ? initial.lang : a.profile.lang }
             : local;
         if (a.email) {
+          savedProfile.current = JSON.stringify(a.profile);
           setAccount(a);
           setUser(r);
         }
@@ -157,21 +177,45 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
       live = false;
       window.removeEventListener('popstate', pop);
     };
-  }, [initial]);
+  }, [initial, initialAccount]);
+  const needIntro = ready && !loaded && (onboarding || authPage);
   useEffect(() => {
-    if (!active || catalog.length || error) return;
+    if (!needIntro) return;
+    // Keep the initial render independent of editorial storage and the full directory.
+    const controller = new AbortController();
+    fetch('/api/places?intro=1', { signal: controller.signal, priority: 'low' })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!controller.signal.aborted && !Array.isArray(data)) setCopy(data);
+      })
+      .catch(() => {
+        /* local strings stay available offline */
+      });
+    return () => controller.abort();
+  }, [needIntro]);
+  useEffect(() => {
+    if (!active || adminPage || loaded || error) return;
     const ac = new AbortController();
-    fetch('/api/places', { signal: ac.signal })
+    fetch('/api/places?edition=1', { signal: ac.signal })
       .then((r) => {
         if (!r.ok) throw Error();
         return r.json();
       })
-      .then(setCatalog)
+      .then((data) => {
+        if (ac.signal.aborted) return;
+        setLoaded(true);
+        if (Array.isArray(data)) setCatalog(data);
+        else {
+          setCatalog(data.places);
+          setCopy(data.copy);
+        }
+      })
       .catch(() => {
         if (!ac.signal.aborted) setError(true);
       });
     return () => ac.abort();
-  }, [active, catalog.length, error]);
+  }, [active, adminPage, loaded, error]);
   useEffect(() => {
     if (!ready) return;
     document.documentElement.lang = user.lang;
@@ -187,26 +231,36 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
       return;
     }
     if (onboarding) return;
-    if (JSON.stringify(user) === JSON.stringify(account.profile) && !sync) return;
+    const snapshot = JSON.stringify(user);
     let current = true;
-    const timer = setTimeout(() => {
-      setSync('saving');
+    // Compare after any earlier write finishes. Reverting a change during a slow
+    // save must persist the reverted profile too.
+    const enqueue = () => {
+      clearTimeout(timer);
+      flushSave.current = null;
       saves.current = saves.current.then(async () => {
         if (!current) return;
+        if (savedProfile.current === snapshot) {
+          setSync('ok');
+          return;
+        }
+        setSync('saving');
         try {
           await post('account', { action: 'save', profile: user });
+          savedProfile.current = snapshot;
           if (current) setSync('ok');
         } catch {
           if (current) setSync('failed');
         }
       });
-    }, 350);
+    };
+    const timer = setTimeout(enqueue, 300);
+    flushSave.current = enqueue;
     return () => {
       current = false;
+      flushSave.current = null;
       clearTimeout(timer);
     };
-    // Only schedule writes for actual changes, never a sync status update.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, account, ready, onboarding]);
   useEffect(() => {
     if (!message) return;
@@ -247,7 +301,10 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
   }
   async function logout() {
     try {
+      flushSave.current?.();
+      await saves.current;
       await post('account', { action: 'logout' });
+      savedProfile.current = undefined;
       gps.clearLocation();
       setAccount(null);
       setUser(read() || defaults(user.lang));
@@ -257,6 +314,7 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
       notice(t('Chưa thể đăng xuất', 'Could not sign out', '暂时无法退出'));
     }
   }
+  const titles = { ...pageText(t), ...copy[user.lang + '.pages'] };
   const nav = [
     ['journey', t('Hành trình', 'Journey', '行程'), Route],
     ['explore', t('Khám phá', 'Explore', '探索'), Compass],
@@ -273,6 +331,7 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
   if (page === 'film')
     return (
       <Film
+        titles={titles}
         lang={user.lang}
         end={() => {
           window.scrollTo({ top: 0, behavior: 'instant' });
@@ -285,6 +344,7 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
     return (
       <>
         <Welcome
+          edits={copy[user.lang + '.welcome']}
           user={user}
           update={update}
           start={step}
@@ -293,13 +353,20 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
             go('journey');
           }}
         />
-        <SiteFooter lang={user.lang} />
+        <SiteFooter lang={user.lang} tagline={titles.footer} />
       </>
     );
   return (
     <Context.Provider
       value={{
         user,
+        titles,
+        text: (section, key, fallback) => copy[user.lang + '.' + section]?.[key] ?? fallback,
+        refreshContent: () => {
+          setError(false);
+          setLoaded(false);
+          setCatalog([]);
+        },
         update,
         catalog,
         account,
@@ -321,14 +388,14 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
         sync,
       }}
     >
-      <div className="travel">
+      <div className="travel" data-page={page}>
         <CityPaper />
         <header className="top">
           <div className="nav-wrap">
             <button onClick={() => go('journey')}>
               <Brand lang={user.lang} />
             </button>
-            <nav>
+            <nav aria-label={t('Điều hướng chính', 'Main navigation', '主导航')}>
               {nav.map(([path, label, Icon]) => (
                 <button
                   key={path}
@@ -368,23 +435,42 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
                   ))}
                 </select>
               </label>
-              <button className="pill" onClick={() => (account ? go('profile') : login())}>
+              <button
+                className="pill"
+                aria-label={account ? t('Tổng quan', 'Dashboard', '概览') : undefined}
+                onClick={() => go(account ? (account.admin ? 'admin' : 'dashboard') : 'auth/login')}
+              >
                 {account ? <UserRound size={17} /> : t('Đăng nhập', 'Sign in', '登录')}
               </button>
             </div>
           </div>
         </header>
         <main className="wrap">
-          {authPage ? (
+          {protectedPage && (!account || (page === 'admin' && !account.admin)) ? (
+            <div className="stack">
+              <h1>
+                {account
+                  ? t('Bạn không có quyền quản trị', 'Admin access required', '需要管理员权限')
+                  : t('Vui lòng đăng nhập', 'Sign in to continue', '请登录')}
+              </h1>
+              <button className="primary" onClick={() => (account ? go('dashboard') : login())}>
+                {account ? t('Tổng quan', 'Dashboard', '概览') : t('Đăng nhập', 'Sign in', '登录')}
+              </button>
+            </div>
+          ) : page === 'admin' ? (
+            <Admin />
+          ) : authPage ? (
             <ProfileView key={page} />
           ) : error ? (
             <button className="secondary" onClick={() => setError(false)}>
               {t('Tải lại danh bạ', 'Reload directory', '重新加载')}
             </button>
-          ) : !catalog.length ? (
+          ) : !loaded ? (
             <div className="loading">
               <LoaderCircle className="spin" />
             </div>
+          ) : page === 'dashboard' ? (
+            <Dashboard />
           ) : page === 'explore' ? (
             <Explore />
           ) : page === 'journey' ? (
@@ -397,14 +483,22 @@ export default function TravelApp({ initial }: { initial: { lang: Locale; path: 
             <ProfileView key={page} />
           )}
         </main>
-        <SiteFooter lang={user.lang} />
-        {active && user.motion !== 'hidden' && catalog.length > 0 && (
-          <Flight
-            user={user}
-            page={page}
-            tools={{ update, ask: () => setOverlay('guide'), dress: () => setOverlay('wardrobe') }}
-          />
-        )}
+        <SiteFooter lang={user.lang} tagline={titles.footer} />
+        {active &&
+          !protectedPage &&
+          page !== 'lens' &&
+          user.motion !== 'hidden' &&
+          catalog.length > 0 && (
+            <Flight
+              user={user}
+              page={page}
+              tools={{
+                update,
+                ask: () => setOverlay('guide'),
+                dress: () => setOverlay('wardrobe'),
+              }}
+            />
+          )}
         {overlay === 'guide' && <Guide close={() => setOverlay(null)} />}
         {overlay === 'wardrobe' && (
           <DressingRoom user={user} update={update} close={() => setOverlay(null)} />

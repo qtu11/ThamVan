@@ -6,14 +6,14 @@ const { randomUUID } = require('node:crypto');
 async function check() {
   const db = new PGlite();
   try {
-    await db.exec(`create schema auth;create role anon;create role authenticated;
+    await db.exec(`create schema auth;create role service_role bypassrls;create role anon;create role authenticated;
  create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.actor',true),'')::uuid $$;
  grant usage on schema auth to authenticated;`);
     const users = Array.from({ length: 6 }, () => randomUUID());
     for (const id of users) await db.query('insert into auth.users(id) values($1)', [id]);
     for (const file of readdirSync('supabase/migrations')
-      .filter((f) => f.startsWith('20261214000'))
+      .filter((f) => f.endsWith('.sql'))
       .sort())
       await db.exec(readFileSync('supabase/migrations/' + file, 'utf8'));
     const actor = (index) => db.query("select set_config('test.actor',$1,false)", [users[index]]);
@@ -53,6 +53,12 @@ async function check() {
       db.query("update public.tv_submissions set status='approved'"),
       /permission denied/,
     );
+    assert.equal((await db.query('select id from public.tv_submissions')).rows.length, 1);
+    await actor(0);
+    assert.equal((await db.query('select id from public.tv_submissions')).rows.length, 0);
+    await assert.rejects(db.query('select * from public.tv_edits'), /permission denied/);
+    await db.exec('reset role;set role service_role');
+    await db.query("insert into public.tv_edits(key,value) values('copy:vi.quiz','{}')");
     console.log(
       'Local PostgreSQL OK: group creation, member isolation, vote, capacity, leave, private submissions, duplicate prevention, moderation access.',
     );

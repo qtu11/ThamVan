@@ -92,8 +92,12 @@ async function main() {
     const form = page.locator('.time-edit').last();
     await form.locator('[name=begin]').fill('17:00');
     await form.locator('[name=end]').fill('18:00');
+    const scheduled = page.waitForRequest(request =>
+      request.url().endsWith('/api/account') && request.method() === 'POST' &&
+      request.postDataJSON().profile?.slots?.['HCM-NEW-0172']?.[0] === 1020
+    );
     await form.locator('button[type=submit]').click();
-    await page.waitForTimeout(700);
+    await (await scheduled).response();
     assert.deepEqual(saved.slots['HCM-0049'], [660, 720]);
     assert.deepEqual(saved.slots['HCM-NEW-0172'], [1020, 1080]);
     assert.equal(saved.hours, 9);
@@ -114,35 +118,49 @@ async function main() {
     await first('.lens-reply').waitFor();
     await first('.lens-reply').scrollIntoViewIfNeeded();
     const camera = await first('.viewfinder').boundingBox();
-    assert.ok(camera.y >= 0 && camera.y + camera.height < 844);
+    assert.ok(Math.abs(camera.y) < 1 && Math.abs(camera.height - 844) < 1);
+    assert.equal(await page.locator('.top:visible, .site-footer:visible').count(), 0);
+    assert.doesNotMatch(await page.locator('.lens-page').innerText(), /deepseek/i);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.equal(frames.length, 1);
     assert.ok(frames[0].live);
     assert.ok(frames[0].image.startsWith('data:image/jpeg;base64,'));
+    await click('.lens-expand');
     assert.match(await first('.lens-reply').innerText(), /Chưa xác định/);
+    await click('.lens-expand');
     await page.evaluate(() => {
       window.surface.fillStyle = 'yellow';
       window.surface.fillRect(0, 0, 512, 512);
     });
     await page.waitForTimeout(7200);
     assert.equal(frames.length, 2);
-    await click('.live-button');
     await first('.lens-talk .field input').fill('Đây là gì?');
     await click('.lens-talk .field button');
     await page.waitForTimeout(500);
     assert.equal(frames[2].question, 'Đây là gì?');
+    assert.equal(frames[2].live, frames[0].live);
+    await first('.lens-question input').fill('Làm bằng gì?');
+    await click('.lens-question button');
+    await page.waitForFunction(
+      () => document.querySelector('.visitor-question')?.textContent === 'Làm bằng gì?',
+    );
+    assert.equal(frames[3].previous[0].question, frames[2].question);
+    assert.equal(frames[3].live, frames[0].live);
+    await click('.lens-author button');
+    await first('dialog[open] .close').click();
+    await click('.live-button');
     await click('.consent input');
     const code = await QR.toDataURL('thamvan:HCM-0049', { width: 512 });
     await page.evaluate(async (src) => {
       const img = new Image();
       img.src = src;
       await img.decode();
-      window.surface.drawImage(img, 0, 0);
+      window.surface.drawImage(img, 148, 148, 216, 216);
     }, code);
-    await first('dialog h2').waitFor();
-    assert.equal(await first('dialog h2').innerText(), 'Chợ Bến Thành');
+    await first('dialog[open] h2').waitFor();
+    assert.equal(await first('dialog[open] h2').innerText(), 'Chợ Bến Thành');
     assert.equal(await page.evaluate(() => window.stream.getTracks()[0].readyState), 'ended');
-    assert.equal(frames.length, 3);
+    assert.equal(frames.length, 4);
     console.log(
       'Camera consent, scene change, Live, questions, local QR and track shutdown passed',
     );

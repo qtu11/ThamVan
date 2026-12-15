@@ -1,6 +1,22 @@
 'use client';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Camera, ImagePlus, ScanQrCode, X, Radio, MapPin, Send } from 'lucide-react';
+import {
+  Camera,
+  ImagePlus,
+  ScanQrCode,
+  X,
+  Radio,
+  MapPin,
+  Send,
+  ChevronLeft,
+  ScanLine,
+  Square,
+  SwitchCamera,
+  History,
+  Sparkles,
+  LoaderCircle,
+  ChevronDown,
+} from 'lucide-react';
 import { useTrip, post } from './session';
 import { imageData, qr } from '@/lib/photo';
 import { distance, resolveCode } from '@/lib/journey';
@@ -32,7 +48,20 @@ function difference(a: Uint8ClampedArray, b?: Uint8ClampedArray) {
   return sum / (a.length * 0.75);
 }
 export default function Lens() {
-  const { user, catalog, show, t, account, login, spot, locate } = useTrip();
+  const {
+    user,
+    catalog,
+    show,
+    t,
+    titles,
+    account,
+    login,
+    spot,
+    locate,
+    back,
+    tracking,
+    clearLocation,
+  } = useTrip();
   const [active, start] = useState(false),
     [ready, setReady] = useState(false),
     [photo, preview] = useState(''),
@@ -45,6 +74,37 @@ export default function Lens() {
     [artifact, setArtifact] = useState(false),
     [question, ask] = useState(''),
     [count, counter] = useState(0);
+  const [history, remember] = useState<{ question: string; answer: string }[]>([]);
+  const [lastQuestion, asked] = useState('');
+  const [selfie, flip] = useState(false);
+  const [wantsLive, intent] = useState(false);
+  const [pending, setPending] = useState('');
+  const queuedQuestion = useRef('');
+  function queue(value: string) {
+    queuedQuestion.current = value;
+    setPending(value);
+  }
+  const [expanded, expand] = useState(false);
+  const codes = useRef<HTMLDialogElement>(null);
+  const archive = useRef<HTMLDialogElement>(null);
+  const answerBox = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    function adjust() {
+      if (!page.current || !viewport || viewport.scale !== 1) return;
+      page.current.style.setProperty('--camera-height', viewport.height + 'px');
+      page.current.style.setProperty('--camera-top', viewport.offsetTop + 'px');
+    }
+    adjust();
+    viewport.addEventListener('resize', adjust);
+    viewport.addEventListener('scroll', adjust);
+    return () => {
+      viewport.removeEventListener('resize', adjust);
+      viewport.removeEventListener('scroll', adjust);
+    };
+  }, []);
   const generation = useRef({ epoch: 0 });
   const camera = useRef<HTMLVideoElement>(null),
     request = useRef<AbortController | null>(null);
@@ -61,6 +121,8 @@ export default function Lens() {
     request.current = null;
     wait(false);
     broadcast('');
+    intent(false);
+    queue('');
   }
   function stop() {
     pause();
@@ -71,6 +133,10 @@ export default function Lens() {
   function reset() {
     setAnswer(null);
     setArtifact(false);
+    asked('');
+    ask('');
+    remember([]);
+    expand(false);
     note('');
     preview('');
     counter(0);
@@ -88,11 +154,17 @@ export default function Lens() {
       );
       return false;
     }
+    codes.current?.close();
     stop();
     reset();
     if (incense) setArtifact(true);
     else if (p) show(p.id);
     return true;
+  }
+  function endSession() {
+    if (queuedQuestion.current) ask(queuedQuestion.current);
+    queue('');
+    broadcast('');
   }
   async function analyze(image: string, key = '', q = '') {
     if (!consent || !account || request.current || !image) return;
@@ -110,17 +182,30 @@ export default function Lens() {
         : [];
       const out: Answer = await post(
         'lens',
-        { image, lang: user.lang, nearby, question: q, live: key || undefined },
+        {
+          image,
+          lang: user.lang,
+          nearby,
+          question: q,
+          live: key || undefined,
+          previous: q
+            ? history.slice(-3).map((turn) => ({ ...turn, answer: turn.answer.slice(0, 480) }))
+            : undefined,
+        },
         controller.signal,
       );
       if (controller.signal.aborted) return;
       setAnswer(out);
+      asked(q);
+      if (q) remember((items) => [...items.slice(-9), { question: q, answer: out.description }]);
+      expand(false);
+      if (answerBox.current) answerBox.current.scrollTop = 0;
       setArtifact(out.id === 'incense-burner');
       if (key) {
         const n = ++frame.current.count;
         counter(n);
         if (n >= 10) {
-          broadcast('');
+          endSession();
           note(
             t(
               'Đã đủ 10 lần phân tích. Camera vẫn quét QR.',
@@ -132,7 +217,8 @@ export default function Lens() {
       }
     } catch (e) {
       if (controller.signal.aborted) return;
-      broadcast('');
+      endSession();
+      if (q) ask(q);
       const status = e instanceof Error ? e.message : '';
       note(
         status === '429'
@@ -179,7 +265,15 @@ export default function Lens() {
       identify(raw);
       return;
     }
-    if (!live || !consent) return;
+    if (
+      !live ||
+      !consent ||
+      question.trim() ||
+      pending ||
+      expanded ||
+      document.activeElement?.closest('.lens-question')
+    )
+      return;
     const f = frame.current,
       now = Date.now();
     if (now >= f.expires) return;
@@ -203,6 +297,10 @@ export default function Lens() {
         : t('Chưa đọc được khung hình.', 'Could not read frame.', '无法读取画面。'),
     ),
   );
+  const cameraFailed = useEffectEvent(() => {
+    stop();
+    report(true);
+  });
   const hide = useEffectEvent(() => {
     if (document.hidden) stop();
   });
@@ -234,7 +332,7 @@ export default function Lens() {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
+          video: { facingMode: { ideal: selfie ? 'user' : 'environment' }, width: { ideal: 1280 } },
         });
         if (closed) {
           stream.getTracks().forEach((track) => track.stop());
@@ -247,9 +345,7 @@ export default function Lens() {
         void loop();
       } catch {
         if (!closed) {
-          start(false);
-          setReady(false);
-          report(true);
+          cameraFailed();
         }
       }
     }
@@ -260,7 +356,7 @@ export default function Lens() {
       stream?.getTracks().forEach((track) => track.stop());
       el.srcObject = null;
     };
-  }, [active]);
+  }, [active, selfie]);
   async function capture(input: File | HTMLVideoElement) {
     pause();
     reset();
@@ -277,18 +373,58 @@ export default function Lens() {
       note(t('Ảnh không đọc được.', 'Cannot read photo.', '图片无效。'));
     }
   }
-  function toggleLive() {
+  function openCamera(liveRequested = false) {
+    pause();
+    accept(false);
+    reset();
+    start(true);
+    intent(liveRequested);
+  }
+  function toggleLive(approved = consent) {
     if (live) {
       pause();
       return;
     }
     if (!account) return login();
+    if (!active) {
+      openCamera(true);
+      return;
+    }
+    if (!approved) {
+      intent(true);
+      return;
+    }
+    intent(false);
     frame.current = { time: 0, expires: Date.now() + 90000, count: 0 };
     counter(0);
     note('');
     setAnswer(null);
     broadcast(crypto.randomUUID());
   }
+  const submitQuestion = useEffectEvent(async (q: string) => {
+    const epoch = generation.current.epoch;
+    try {
+      const image =
+        photo ||
+        (camera.current?.videoWidth
+          ? (await imageData(camera.current)).toDataURL('image/jpeg', 0.8)
+          : '');
+      if (epoch !== generation.current.epoch || document.hidden) return;
+      if (!image) throw Error();
+      if (request.current) return;
+      if (live) frame.current.time = Date.now();
+      queue('');
+      void analyze(image, live, q);
+    } catch {
+      queue('');
+      ask(q);
+      report(false);
+    }
+  });
+  useEffect(() => {
+    if (!pending || busy || !consent || (!photo && !ready)) return;
+    void submitQuestion(pending);
+  }, [pending, busy, consent, photo, ready]);
   const nearest =
     spot && answer && !answer.id
       ? catalog
@@ -297,74 +433,126 @@ export default function Lens() {
           .sort((a, b) => a.km - b.km)[0]
       : undefined;
   const found = catalog.find((p) => p.id === answer?.id);
+  const title = titles.lens;
+  const canAsk = !!account && consent && (ready || !!photo);
+  const startText = t('Mở camera', 'Open camera', '打开相机');
+  const shot = active ? t('Chụp ảnh', 'Capture', '拍照') : startText;
+  const gpsText = tracking
+    ? t('Tắt định vị', 'Disable location', '关闭定位')
+    : t('Gợi ý gần tôi', 'Nearby hints', '附近提示');
   return (
-    <section className="lens-page">
-      <div className="trip-title">
-        <h1>{user.lang === 'vi' ? 'Thám Văn Lens' : 'SaiGonPass Lens'}</h1>
-        <b>
-          <ScanQrCode size={20} /> {t('Tự quét QR', 'Auto QR', '自动扫码')}
-        </b>
+    <section
+      ref={page}
+      className="lens-page"
+      data-mode={live ? 'live' : active ? 'scan' : photo ? 'photo' : 'idle'}
+      data-ready={ready}
+      data-response={!!answer || artifact}
+    >
+      <div className="lens-head">
+        <button
+          className="lens-exit lens-icon"
+          aria-label={t('Quay lại', 'Back', '返回')}
+          onClick={() => {
+            stop();
+            back();
+          }}
+        >
+          <ChevronLeft size={25} />
+        </button>
+        <h1>{title}</h1>
+        <button
+          className="lens-icon manual-open"
+          aria-label={t('Nhập mã QR', 'Enter QR code', '输入二维码')}
+          onClick={() => codes.current?.showModal()}
+        >
+          <ScanQrCode size={21} />
+          <span>QR</span>
+        </button>
       </div>
       <div className="lens-layout">
-        <section>
+        <section className="lens-camera">
           <div className="viewfinder">
             {active ? (
               <video ref={camera} playsInline muted />
             ) : photo ? (
               <img src={photo} alt={t('Ảnh chụp', 'Photo', '照片')} />
             ) : (
-              <button
-                className="open-camera"
-                onClick={() => {
-                  reset();
-                  start(true);
-                }}
-              >
-                <ScanQrCode size={86} strokeWidth={1.25} />
-                {t('Chạm để mở camera', 'Tap to open camera', '点击打开相机')}
+              <button className="open-camera" onClick={() => openCamera()}>
+                <ScanLine size={54} strokeWidth={1.5} />
+                <strong>{t('Chạm để mở camera', 'Tap to open camera', '点击打开相机')}</strong>
+                <span>
+                  {t(
+                    'Nhận diện địa điểm và quét QR',
+                    'Recognize landmarks and scan QR codes',
+                    '识别地标和二维码',
+                  )}
+                </span>
               </button>
             )}
+            {!photo && (
+              <div className="lens-reticle" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
             {active && (
-              <>
-                <span className="recording">
-                  {live
-                    ? '● LIVE · ' + count + '/10'
-                    : ready
-                      ? t('Đang quét QR', 'Scanning QR', '扫码中')
-                      : '…'}
-                </span>
+              <span className="recording" role="status">
+                <i />
+                {live
+                  ? 'LIVE · ' + count + '/10'
+                  : ready
+                    ? t('Tự quét QR', 'Auto QR', '自动扫码')
+                    : t('Đang mở…', 'Starting…', '正在打开…')}
+              </span>
+            )}
+            {(active || photo) && (
+              <div className="lens-tools">
                 <button
-                  className="circle close"
-                  aria-label={t('Tắt camera', 'Stop camera', '关闭相机')}
-                  onClick={stop}
+                  className="lens-icon"
+                  aria-label={
+                    photo
+                      ? t('Bỏ ảnh', 'Discard photo', '移除照片')
+                      : t('Tắt camera', 'Stop camera', '关闭相机')
+                  }
+                  onClick={() => {
+                    stop();
+                    reset();
+                  }}
                 >
-                  <X />
+                  <X size={20} />
                 </button>
-              </>
+                {active && (
+                  <button
+                    className="lens-icon"
+                    aria-label={t('Đổi camera', 'Switch camera', '切换摄像头')}
+                    disabled={!ready}
+                    onClick={() => {
+                      pause();
+                      setReady(false);
+                      setAnswer(null);
+                      flip((v) => !v);
+                    }}
+                  >
+                    <SwitchCamera size={21} />
+                  </button>
+                )}
+                <button
+                  className="lens-icon"
+                  aria-label={gpsText}
+                  title={gpsText}
+                  aria-pressed={tracking}
+                  onClick={tracking ? clearLocation : locate}
+                >
+                  <MapPin size={19} />
+                </button>
+              </div>
             )}
           </div>
           <div className="lens-actions">
-            <button
-              className="primary"
-              disabled={active && !ready}
-              onClick={() => {
-                if (active && camera.current) {
-                  void capture(camera.current);
-                  return;
-                }
-                pause();
-                accept(false);
-                reset();
-                start(true);
-              }}
-            >
-              <Camera size={17} />
-              {active
-                ? t('Chụp ảnh', 'Capture', '拍照')
-                : t('Mở camera', 'Open camera', '打开相机')}
-            </button>
-            <label className="secondary upload">
-              <ImagePlus size={18} />
+            <label className="upload lens-tool">
+              <ImagePlus size={23} />
               {t('Chọn ảnh', 'Upload', '选图')}
               <input
                 type="file"
@@ -379,236 +567,344 @@ export default function Lens() {
                 }}
               />
             </label>
-          </div>
-          <details className="manual-code">
-            <summary>
-              {t(
-                'Nhập mã hoặc thử mã QR hiện vật',
-                'Enter code or try an object QR',
-                '输入或试用藏品码',
-              )}
-            </summary>
-            <form
-              className="field"
-              onSubmit={(e) => {
-                e.preventDefault();
-                identify(code);
-              }}
+            <button
+              className="shutter"
+              aria-label={shot}
+              disabled={active && !ready}
+              onClick={() =>
+                active && camera.current ? void capture(camera.current) : openCamera()
+              }
             >
-              <input
-                aria-label={t('Mã', 'Code', '编码')}
-                value={code}
-                onChange={(e) => enter(e.target.value)}
-                placeholder="HCM-0049"
-              />
-              <button disabled={!code.trim()}>{t('Tra cứu', 'Find', '搜索')}</button>
-            </form>
-            <button onClick={() => identify('thamvan:object:incense-burner')}>
-              <img
-                src="/images/journey/incense-qr.png"
-                alt={t('Lư hương', 'Incense burner', '香炉')}
-                width={128}
-              />
+              <Camera size={26} />
+              <span>{shot}</span>
             </button>
-          </details>
+            {photo ? (
+              <button
+                className="analyze lens-tool"
+                disabled={busy}
+                onClick={() =>
+                  !account
+                    ? login()
+                    : consent
+                      ? void analyze(photo)
+                      : note(
+                          t(
+                            'Hãy đồng ý gửi ảnh trước khi phân tích.',
+                            'Allow image sharing to analyze.',
+                            '请先同意发送图片。',
+                          ),
+                        )
+                }
+              >
+                <Sparkles size={22} />
+                {t('Phân tích', 'Analyze', '分析')}
+              </button>
+            ) : (
+              <button
+                className="live-button lens-tool"
+                aria-pressed={!!live}
+                disabled={active && !ready}
+                onClick={() => toggleLive()}
+              >
+                {live ? <Square size={18} fill="currentColor" /> : <Radio size={24} />}{' '}
+                {live ? t('Dừng Live', 'Stop Live', '停止直播') : 'Live'}
+              </button>
+            )}
+          </div>
         </section>
-        <section className="lens-talk card">
+        <section className="lens-talk">
           <div className="lens-guide">
             <Companion
-              home
               profile={user}
               pose={busy ? 'think' : answer || artifact ? 'happy' : 'camera'}
             />
-            <div>
-              <h2>{user.name} · DeepSeek</h2>
-              <p>
-                {t(
-                  'Đưa vật thể vào khung và giữ yên một chút. QR được đọc ngay trên máy.',
-                  'Hold the subject steady. QR is read on this device.',
-                  '对准物体稍停，二维码在设备上识别。',
-                )}
-              </p>
-            </div>
-          </div>
-          {(active || photo) && (
-            <>
-              <button className="plain" onClick={locate}>
-                <MapPin size={17} />
-                {spot
-                  ? t('Đã bật gợi ý lân cận', 'Nearby hints on', '已开启附近提示')
-                  : t(
-                      'Dùng vị trí để tìm địa điểm gần đây',
-                      'Use location for nearby hints',
-                      '定位查找附近地点',
-                    )}
-              </button>
-              <label className="consent">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => {
-                    if (!e.target.checked) pause();
-                    accept(e.target.checked);
-                  }}
-                />
-                {t(
-                  'Đồng ý gửi ảnh hoặc khung hình thay đổi đến DeepSeek (trực tiếp hoặc qua TheHive). Live tối đa 10 ảnh trong 90 giây. Tránh khuôn mặt và thông tin riêng tư.',
-                  'Send photos or changed frames to DeepSeek directly or via TheHive. Live sends up to 10 frames in 90 seconds. Avoid faces and private data.',
-                  '同意直接或通过 TheHive 发送照片或变化的画面给 DeepSeek。90 秒最多 10 张，避开人脸与隐私。',
-                )}
-              </label>
-              {active ? (
-                <button
-                  className="primary live-button"
-                  disabled={!ready || (!live && !!account && !consent)}
-                  onClick={toggleLive}
-                >
-                  <Radio size={19} />
-                  {!account
-                    ? t('Đăng nhập để dùng Live', 'Sign in for Live', '登录直播')
-                    : live
-                      ? t('Dừng Live', 'Stop Live', '停止直播')
-                      : t('Bật AI Live', 'Start AI Live', '开始实时分析')}
-                </button>
-              ) : (
-                <button
-                  className="primary analyze"
-                  disabled={busy || (!!account && !consent)}
-                  onClick={() => (account ? analyze(photo) : login())}
-                >
-                  {account
-                    ? t('Phân tích ảnh', 'Analyze photo', '分析照片')
-                    : t('Đăng nhập để nhận diện', 'Sign in to analyze', '登录分析')}
-                </button>
-              )}
-              {account && consent && (
-                <form
-                  className="field"
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!question.trim() || busy) return;
-                    if (live && Date.now() - frame.current.time < 6000) {
-                      note(
-                        t(
-                          'Chờ vài giây để gửi câu hỏi tiếp theo.',
-                          'Wait a few seconds before asking again.',
-                          '请稍等几秒再提问。',
-                        ),
-                      );
-                      return;
-                    }
-                    const epoch = generation.current.epoch;
-                    const img =
-                      photo ||
-                      (camera.current?.videoWidth
-                        ? (await imageData(camera.current)).toDataURL('image/jpeg', 0.8)
-                        : '');
-                    if (
-                      !img ||
-                      request.current ||
-                      epoch !== generation.current.epoch ||
-                      document.hidden
-                    )
-                      return;
-                    if (live) frame.current.time = Date.now();
-                    void analyze(img, live, question);
-                    ask('');
-                  }}
-                >
-                  <input
-                    value={question}
-                    maxLength={240}
-                    onChange={(e) => ask(e.target.value)}
-                    placeholder={t('Hỏi về vật thể trong ảnh…', 'Ask about this view…', '提问…')}
-                  />
-                  <button aria-label={t('Gửi', 'Send', '发送')} disabled={!question.trim() || busy}>
-                    <Send size={18} />
-                  </button>
-                </form>
-              )}
-            </>
-          )}
-          {busy && <p role="status">{t('Đang phân tích hình ảnh…', 'Analyzing…', '正在分析…')}</p>}
-          {message && (
-            <p role="status" className="insight">
-              {message}
-            </p>
-          )}
-          {artifact && (
-            <div className="reply">
-              <h3>{t('Lư hương', 'Incense burner', '香炉')}</h3>
-              <p>
-                {t(
-                  'Vật dụng đốt hương trong nghi lễ tưởng niệm. Hãy tìm minh văn để xác định xuất xứ và niên đại.',
-                  'A vessel for incense in remembrance rituals. Inscriptions can help establish its origin.',
-                  '香炉用于焚香纪念，可观察铭文了解年代。',
-                )}
-              </p>
-            </div>
-          )}
-          {answer && (
-            <div className="lens-reply" aria-live="polite">
-              <small>
-                {t(
-                  'Phân tích AI · Khung hình gần nhất',
-                  'AI analysis · Last analyzed frame',
-                  'AI 分析 · 最近画面',
-                )}
-              </small>
-              <h3>{answer.object}</h3>
-              <p>{answer.description}</p>
-              <b>{t('Vị trí', 'Location', '位置')}</b>
-              {found ? (
-                <>
+            <div className="lens-bubble">
+              <div className="lens-author">
+                <strong>{user.name}</strong>
+                {!!history.length && (
                   <button
-                    className="plain"
-                    onClick={() => {
-                      stop();
-                      show(found.id);
-                    }}
+                    aria-label={t('Xem hội thoại', 'Chat history', '聊天记录')}
+                    onClick={() => archive.current?.showModal()}
                   >
-                    {t('Có thể là ', 'Possible match · ', '可能是') + found.name} ↗
+                    <History size={18} />
                   </button>
-                  <p>
-                    {answer.address} · {answer.evidence}
-                  </p>
-                </>
-              ) : (
+                )}
+              </div>
+              {!answer && !artifact && !busy && !message && (
                 <p>
-                  {t(
-                    'Chưa xác định được. Hãy quay rõ biển tên hoặc quét QR.',
-                    'Not confirmed. Show the sign or scan a QR code.',
-                    '位置未确认，请对准标牌或扫码。',
-                  )}
+                  {live
+                    ? t(
+                        'Giữ yên máy một chút hoặc hỏi mình về cảnh trước mắt.',
+                        'Hold steady or ask about this scene.',
+                        '请保持稳定或向我提问。',
+                      )
+                    : active
+                      ? t(
+                          'Đưa mã QR vào khung hoặc bật Live để hỏi mình.',
+                          'Scan a QR code or start Live to ask me.',
+                          '扫描二维码或开启实时问答。',
+                        )
+                      : photo
+                        ? t(
+                            'Bạn muốn biết gì về ảnh này?',
+                            'What would you like to know about this photo?',
+                            '想了解这张照片的什么内容？',
+                          )
+                        : t(
+                            'Bạn thấy điều gì thú vị? Bật Live để cùng mình khám phá nhé.',
+                            'See something interesting? Start Live and ask me about it.',
+                            '看到有趣的事物？开启实时问答吧。',
+                          )}
                 </p>
               )}
-              {nearest && (
-                <small>
-                  {t('Theo GPS, bạn cách ', 'Your GPS position is near ', '根据定位，您距离') +
-                    nearest.p.name +
-                    ' ≈ ' +
-                    Math.round(nearest.km * 1000) +
-                    ' m'}
-                </small>
+              {busy && (
+                <div className="lens-wait" role="status">
+                  <LoaderCircle className="spin" size={16} />
+                  {t('Đang quan sát…', 'Looking…', '正在识别…')}
+                </div>
               )}
-              <b>{t('Lịch sử và bối cảnh', 'History and context', '历史与背景')}</b>
-              {answer.context && <p>{answer.context}</p>}
-              {answer.history ? (
-                <p>{answer.history}</p>
-              ) : (
-                !answer.context && (
-                  <p>{t('Chưa có tư liệu đủ tin cậy.', 'Insufficient evidence.', '资料不足。')}</p>
-                )
+              {pending && <p role="status">{pending}</p>}
+              {message && (
+                <p role="status" className="lens-error">
+                  {message}
+                </p>
               )}
-              {answer.source?.startsWith('https://') && (
-                <a target="_blank" rel="noreferrer" href={answer.source}>
-                  {t('Nguồn địa điểm', 'Place source', '地点资料')} ↗
-                </a>
+              <div
+                className="lens-transcript"
+                ref={answerBox}
+                data-expanded={expanded}
+                aria-live="polite"
+              >
+                {artifact && !answer && (
+                  <div className="lens-reply">
+                    <h3>{t('Lư hương', 'Incense burner', '香炉')}</h3>
+                    <p>
+                      {t(
+                        'Vật dụng đốt hương trong nghi lễ tưởng niệm. Hãy tìm minh văn để xác định xuất xứ và niên đại.',
+                        'A vessel for incense in remembrance rituals. Look for inscriptions to establish its origin.',
+                        '香炉用于焚香纪念，可观察铭文了解年代。',
+                      )}
+                    </p>
+                  </div>
+                )}
+                {answer && (
+                  <div className="lens-reply">
+                    {lastQuestion && <div className="visitor-question">{lastQuestion}</div>}
+                    <h3>{answer.object}</h3>
+                    <p>{answer.description}</p>
+                    {expanded && (
+                      <>
+                        <b>{t('Vị trí', 'Location', '位置')}</b>
+                        {found ? (
+                          <>
+                            <button
+                              className="lens-match"
+                              onClick={() => {
+                                stop();
+                                show(found.id);
+                              }}
+                            >
+                              {t('Có thể là ', 'Possible match · ', '可能是') + found.name} ↗
+                            </button>
+                            <p>
+                              {answer.address} · {answer.evidence}
+                            </p>
+                          </>
+                        ) : (
+                          <p>
+                            {t(
+                              'Chưa xác định được. Hãy quay rõ biển tên hoặc quét QR.',
+                              'Not confirmed. Show the sign or scan a QR code.',
+                              '位置未确认，请对准标牌或扫码。',
+                            )}
+                          </p>
+                        )}
+                        {nearest && (
+                          <small>
+                            {t(
+                              'Theo GPS, bạn cách ',
+                              'Your GPS position is near ',
+                              '根据定位，您距离',
+                            ) +
+                              nearest.p.name +
+                              ' ≈ ' +
+                              Math.round(nearest.km * 1000) +
+                              ' m'}
+                          </small>
+                        )}
+                        <b>{t('Lịch sử và bối cảnh', 'History and context', '历史与背景')}</b>
+                        {answer.context && <p>{answer.context}</p>}
+                        {answer.history ? (
+                          <p>{answer.history}</p>
+                        ) : (
+                          !answer.context && (
+                            <p>
+                              {t(
+                                'Chưa có tư liệu đủ tin cậy.',
+                                'Insufficient evidence.',
+                                '资料不足。',
+                              )}
+                            </p>
+                          )
+                        )}
+                        {answer.source?.startsWith('https://') && (
+                          <a target="_blank" rel="noreferrer" href={answer.source}>
+                            {t('Nguồn địa điểm', 'Place source', '地点资料')} ↗
+                          </a>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+              {answer && (
+                <button
+                  className="lens-expand"
+                  aria-expanded={expanded}
+                  onClick={() => {
+                    if (answerBox.current) answerBox.current.scrollTop = 0;
+                    expand(!expanded);
+                  }}
+                >
+                  {expanded
+                    ? t('Thu gọn', 'Collapse', '收起')
+                    : t('Xem chi tiết', 'Details', '详情')}
+                  <ChevronDown size={15} />
+                </button>
               )}
             </div>
+          </div>
+          {(active || photo) && account && (
+            <label className="consent" data-accepted={consent}>
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={active && !ready}
+                onChange={(e) => {
+                  const ok = e.target.checked;
+                  accept(ok);
+                  if (!ok) pause();
+                  else {
+                    note('');
+                    if (wantsLive) toggleLive(true);
+                  }
+                }}
+              />
+              <span>
+                {consent
+                  ? t('Cho phép gửi ảnh cho AI', 'Share frames with AI', '允许向 AI 发送画面')
+                  : photo
+                    ? t(
+                        'Đồng ý gửi ảnh và câu hỏi cho AI.',
+                        'Share the photo and questions with AI.',
+                        '同意向 AI 发送照片和问题。',
+                      )
+                    : t(
+                        'Đồng ý gửi khung hình và câu hỏi cho AI. Live tối đa 10 ảnh trong 90 giây.',
+                        'Share frames and questions with AI. Live sends up to 10 frames in 90 seconds.',
+                        '同意向 AI 发送画面和问题，90 秒内最多 10 帧。',
+                      )}
+              </span>
+            </label>
+          )}
+          {wantsLive && !consent && account && (
+            <p className="lens-permit">
+              {t('Tích chọn để bắt đầu Live', 'Check to start Live', '勾选后开启实时问答')}
+            </p>
+          )}
+          {canAsk && (
+            <form
+              className="field lens-question"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!question.trim() || pending) return;
+                queue(question.trim());
+                if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                ask('');
+                expand(false);
+              }}
+            >
+              <input
+                aria-label={t('Câu hỏi', 'Question', '问题')}
+                value={question}
+                maxLength={240}
+                onChange={(e) => ask(e.target.value)}
+                placeholder={t('Hỏi về cảnh trước mắt…', 'Ask about this view…', '询问眼前的事物…')}
+                enterKeyHint="send"
+              />
+              <button
+                aria-label={t('Gửi', 'Send', '发送')}
+                disabled={!question.trim() || !!pending}
+              >
+                <Send size={18} />
+              </button>
+            </form>
+          )}
+          {(active || photo) && !account && (
+            <button className="lens-login" onClick={login}>
+              {t('Đăng nhập để hỏi AI', 'Sign in to ask AI', '登录以提问')}
+            </button>
           )}
         </section>
       </div>
+      <dialog
+        ref={codes}
+        className="lens-sheet"
+        aria-label={t('Nhập mã QR', 'Enter QR code', '输入二维码')}
+      >
+        <button
+          className="circle close"
+          aria-label={t('Đóng', 'Close', '关闭')}
+          onClick={() => codes.current?.close()}
+        >
+          <X size={18} />
+        </button>
+        <h2>{t('Nhập mã QR', 'Enter QR code', '输入二维码')}</h2>
+        <form
+          className="field"
+          onSubmit={(e) => {
+            e.preventDefault();
+            codes.current?.close();
+            identify(code);
+          }}
+        >
+          <input
+            aria-label={t('Mã', 'Code', '编码')}
+            value={code}
+            onChange={(e) => enter(e.target.value)}
+            placeholder="HCM-0049"
+          />
+          <button disabled={!code.trim()}>{t('Tra cứu', 'Find', '搜索')}</button>
+        </form>
+        <button className="sample-code" onClick={() => identify('thamvan:object:incense-burner')}>
+          <img
+            src="/images/journey/incense-qr.png"
+            alt={t('Lư hương', 'Incense burner', '香炉')}
+            width={104}
+          />
+          {t('Thử mã hiện vật', 'Try an exhibit code', '试用藏品码')}
+        </button>
+      </dialog>
+      <dialog
+        ref={archive}
+        className="lens-sheet"
+        aria-label={t('Hội thoại', 'Conversation', '对话')}
+      >
+        <button
+          className="circle close"
+          aria-label={t('Đóng', 'Close', '关闭')}
+          onClick={() => archive.current?.close()}
+        >
+          <X size={18} />
+        </button>
+        <h2>{t('Hội thoại', 'Conversation', '对话')}</h2>
+        {history.map((turn, i) => (
+          <div key={i}>
+            <b>{turn.question}</b>
+            <p>{turn.answer}</p>
+          </div>
+        ))}
+      </dialog>
     </section>
   );
 }

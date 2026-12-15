@@ -14,6 +14,7 @@ import {
 import { derive, fill, say, themes, type Theme } from '@/data/discovery';
 import { themeTopics, type Profile, type ItineraryTheme } from '@/lib/journey';
 import { useTrip } from './session';
+import Postmark from './Postmark';
 import Companion from './Companion';
 
 const covers = ['HCM-0041', 'HCM-NEW-0172', 'HCM-0051', 'HCM-0002', 'HCM-0057'];
@@ -24,14 +25,20 @@ export default function Discovery({
   done: (patch: Partial<Profile>) => void;
   cancel: () => void;
 }) {
-  const { user: r, catalog, t, dress, account } = useTrip();
+  const { user: r, catalog, t, dress, account, titles, text: field } = useTrip();
+  const [preview, previewTheme] = useState<number | null>(null);
   const [theme, choose] = useState<Theme | null>(null),
     [index, move] = useState(0);
   const [answers, setAnswers] = useState<Profile['answers']>({});
   const [picked, pick] = useState<string[]>([]),
     [text, write] = useState('');
+  const photoIndex = theme ? themes.indexOf(theme) : preview;
+  const cover = catalog.find(
+    (p) => p.id === (photoIndex == null ? 'HCM-0049' : covers[photoIndex]),
+  );
   const q = theme?.questions[index];
-  const sayTo = (line: readonly [string, string, string]) => fill(say(line, r.lang), r);
+  const sayTo = (line: readonly [string, string, string], key?: string) =>
+    fill(key && theme ? field(theme.id, key, say(line, r.lang)) : say(line, r.lang), r);
   const option = q?.options?.find((o) => picked.includes(o.id) && o.reply);
   const reply = option?.reply ?? q?.reply;
   function visit(n: number, data: Profile['answers']) {
@@ -91,6 +98,13 @@ export default function Discovery({
   return (
     <section className="discovery snow-survey">
       <div className="winter-stage">
+        <div className="poster-title" aria-hidden="true">
+          Sài Gòn
+        </div>
+        <div className="poster-photo">
+          {cover?.image && <img key={cover.id} src={cover.image} alt={cover.name} />}
+        </div>
+        <Postmark />
         <button type="button" className="winter-dress" onClick={dress}>
           <Shirt size={17} />
           {t('Tủ đồ', 'Wardrobe', '衣橱')}
@@ -114,7 +128,9 @@ export default function Discovery({
               <ArrowLeft size={17} />
             </button>
           )}
-          <b>{theme ? sayTo(theme.name) : t('Sài Gòn mùa đông', 'Winter in Saigon', '冬日西贡')}</b>
+          <b>
+            {theme ? sayTo(theme.name, 'name') : t('Sổ tay hành trình', 'Trip planner', '行程手册')}
+          </b>
           {q ? (
             <span>{index + 1} / 10</span>
           ) : (
@@ -127,7 +143,7 @@ export default function Discovery({
         {theme && q ? (
           <div key={q.id} className="dialogue">
             <progress max={10} value={index + 1} />
-            <h2>{sayTo(q.ask)}</h2>
+            <h2>{sayTo(q.ask, q.id + '.ask')}</h2>
             {q.kind === 'many' && (
               <small>
                 {t('Có thể chọn nhiều đáp án.', 'Select all that apply.', '可以多选。')}
@@ -148,7 +164,7 @@ export default function Discovery({
                     )
                   }
                 >
-                  {sayTo(o.label)}
+                  {sayTo(o.label, o.id + '.label')}
                   {picked.includes(o.id) && <Check size={17} />}
                 </button>
               ))}
@@ -159,14 +175,16 @@ export default function Discovery({
                 aria-label={sayTo(q.ask)}
                 value={text}
                 placeholder={
-                  q.hint ? sayTo(q.hint) : t('Nhập câu trả lời', 'Type your answer', '输入答案')
+                  q.hint
+                    ? sayTo(q.hint, q.id + '.hint')
+                    : t('Nhập câu trả lời', 'Type your answer', '输入答案')
                 }
                 onChange={(e) => write(e.target.value)}
               />
             )}
             {values.length > 0 && reply && (
               <p className="reply" aria-live="polite">
-                {sayTo(reply)}
+                {sayTo(reply, (option?.reply ? option.id : q.id) + '.reply')}
               </p>
             )}
             <div className="row survey-actions">
@@ -195,20 +213,18 @@ export default function Discovery({
           </div>
         ) : (
           <>
-            <h1>{t('Xin chào, mình là ', 'Hello, I’m ', '你好，我是') + r.name + '!'}</h1>
-            <p>
-              {t(
-                'Chọn một chủ đề nhé. Mình sẽ hỏi 10 câu để xếp lịch cho bạn.',
-                'Pick one theme. I’ll use 10 questions to plan your day.',
-                '选择一个主题，回答十个问题，我来安排行程。',
-              )}
-            </p>
+            <h1>
+              {t('Đi đâu cùng ', 'Where to with ', '和')}
+              <em>{r.name}</em>
+              {t('?', '?', '去哪儿？')}
+            </h1>
+            <p>{titles.journey}</p>
             {account && (
               <p className="ai-hint">
                 {t(
-                  'DeepSeek sẽ dùng sở thích và thời lượng để gợi ý điểm dừng.',
-                  'DeepSeek uses preferences and trip duration to suggest stops.',
-                  'DeepSeek 会根据偏好和游玩时间推荐地点。',
+                  'AI gợi ý điểm dừng theo sở thích và thời gian bạn có.',
+                  'AI uses preferences and trip duration to suggest stops.',
+                  'AI 会根据偏好和游玩时间推荐地点。',
                 )}
               </p>
             )}
@@ -219,14 +235,22 @@ export default function Discovery({
                   <button
                     className="theme-choice"
                     key={th.id}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'mouse') previewTheme(i);
+                    }}
+                    onPointerLeave={() => previewTheme(null)}
+                    onFocus={() => previewTheme(i)}
+                    onBlur={() => previewTheme(null)}
                     onClick={() => {
+                      previewTheme(null);
                       choose(th);
                       window.scrollTo(0, 0);
                     }}
                   >
+                    <i aria-hidden="true">0{i + 1}</i>
                     {image ? <img src={image} alt="" /> : <Landmark />}
                     <span>
-                      <b>{sayTo(th.name)}</b>
+                      <b>{field(th.id, 'name', sayTo(th.name))}</b>
                       <small>
                         {
                           [

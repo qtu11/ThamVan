@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { safeRequest, signedIn, failure } from '@/lib/supabase';
-import { catalog } from '@/lib/catalog';
+import { currentEdition } from '@/lib/editions';
 const command = z.object({
   action: z.enum(['create', 'join', 'read', 'toggle', 'leave']),
   code: z
@@ -16,7 +16,10 @@ export async function POST(req: Request) {
   const parsed = command.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return failure(400);
   const { action, code, id } = parsed.data;
-  if ((action !== 'create' && !code) || (action === 'toggle' && !catalog.some((p) => p.id === id)))
+  if (
+    (action !== 'create' && !code) ||
+    (action === 'toggle' && !(await currentEdition()).places.some((p) => p.id === id))
+  )
     return failure(400);
   const { data, error } = await ctx.db.rpc('tv_group', {
     action,

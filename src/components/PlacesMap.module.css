@@ -1,12 +1,12 @@
 .map {
-  --sea: #07574c;
+  --sea: var(--jade);
   --shadow: 0 3px 12px #0c36441f, 0 1px 3px #173e471e;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
   height: clamp(490px, 69svh, 840px);
-  border-radius: 22px;
+  border-radius: 5px;
   background-color: #e2f0ef;
   background-image:
     radial-gradient(ellipse at 10% 10%, #eef3e5, transparent 55%),
@@ -23,7 +23,7 @@
 }
 :global(.atlas) .map {
   height: clamp(455px, 61svh, 770px);
-  border-radius: 16px;
+  border-radius: 5px;
 }
 .map[data-expanded='true'],
 :global(.atlas) .map[data-expanded='true'] {
@@ -153,8 +153,8 @@
 .browse,
 .empty {
   box-shadow: var(--shadow);
-  background: #fffffff7;
-  border-radius: 13px;
+  background: var(--paper);
+  border-radius: 5px;
 }
 .location,
 .gps,
@@ -216,7 +216,7 @@
 }
 .controls div {
   box-shadow: var(--shadow);
-  border-radius: 13px;
+  border-radius: 5px;
   background: white;
 }
 .controls div button {
@@ -225,13 +225,13 @@
   background: transparent;
 }
 .controls div button:first-child {
-  border-radius: 13px 13px 0 0;
+  border-radius: 5px 5px 0 0;
 }
 .controls div button + button {
   border-top: 1px solid #e2efee;
 }
 .controls div button:last-child {
-  border-radius: 0 0 13px 13px;
+  border-radius: 0 0 5px 5px;
 }
 .controls button:hover,
 .map .close:hover,
@@ -388,7 +388,7 @@
   right: -12px;
   background: var(--tone);
   color: white;
-  border-radius: 24px;
+  border-radius: 5px;
   border: 2px solid white;
   min-width: 23px;
   height: 23px;
@@ -426,7 +426,7 @@
   text-align: center;
   font-size: 11px;
   color: #133f41;
-  background: #fffffff5;
+  background: var(--paper);
   padding: 5px 9px;
   border-radius: 8px;
   pointer-events: none;
@@ -461,7 +461,7 @@
   width: min(415px, calc(100% - 32px));
   color: #153c41;
   background: #fff;
-  border-radius: 19px;
+  border-radius: 5px;
   box-shadow:
     0 10px 32px #163c5238,
     0 1px 5px #18323115;
@@ -480,7 +480,7 @@
   flex: none;
   width: 100px;
   height: 94px;
-  border-radius: 12px;
+  border-radius: 5px;
   overflow: hidden;
 }
 .cover .noPhoto svg {
@@ -542,7 +542,7 @@
   top: 7px;
   justify-content: center;
   border-radius: 50%;
-  background: #f2f6f7;
+  background: var(--pale);
   width: 27px;
   height: 27px;
 }
@@ -553,7 +553,7 @@
 }
 .actions button,
 .actions a {
-  border-radius: 11px;
+  border-radius: 5px;
   height: 37px;
   gap: 5px;
   justify-content: center;
@@ -595,7 +595,7 @@
 }
 .drawer button {
   padding: 7px;
-  border-radius: 10px;
+  border-radius: 5px;
 }
 .drawer > div {
   overflow: auto;
@@ -630,8 +630,8 @@
   text-align: left;
   align-items: center;
   gap: 11px;
-  background: #fffffff5;
-  border-radius: 15px;
+  background: var(--paper);
+  border-radius: 5px;
   box-shadow: var(--shadow);
   z-index: 4;
   max-width: min(310px, calc(100% - 65px));
@@ -688,7 +688,7 @@
   .drawer {
     left: 8px;
     width: calc(100% - 16px);
-    border-radius: 16px;
+    border-radius: 5px;
   }
   .card {
     padding: 9px;
@@ -818,7 +818,7 @@
   gap: 6px;
   flex: none;
   font-size: inherit;
-  border-radius: 22px;
+  border-radius: 5px;
   padding: 0 13px;
   min-height: 36px;
   font-weight: 550;
@@ -1009,7 +1009,7 @@
 .map .canvas :global(.maplibregl-ctrl-attrib.maplibregl-compact) {
   margin: 0 2px 2px 0;
   padding: 2px 24px 2px 0;
-  border-radius: 12px;
+  border-radius: 5px;
   box-shadow: 0 2px 6px #132b3d14;
 }
 .map .canvas :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) {
@@ -1074,7 +1074,7 @@
     background: #fff;
     border: 1px solid #fff;
     box-shadow: var(--shadow);
-    border-radius: 14px;
+    border-radius: 5px;
     height: 29px;
   }
   .map .pager button {
@@ -1150,7 +1150,7 @@
   right: 0;
   padding: 13px;
   background: #fff;
-  border-radius: 14px;
+  border-radius: 5px;
   box-shadow: var(--shadow);
   display: grid;
   gap: 4px;

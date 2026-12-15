@@ -38,9 +38,9 @@ ITINERARY_MODEL=
 
 ### Đăng nhập Google
 
-Trong Supabase, bật Google tại **Authentication → Sign In / Providers** và nhập OAuth Client ID cùng Client Secret. Trong Google Cloud, thêm URL callback của Supabase (`https://<project-ref>.supabase.co/auth/v1/callback`) vào **Authorized redirect URIs** của ứng dụng Web. Trong **Supabase → URL Configuration**, thêm `http://localhost:3000/api/auth/callback` khi chạy cục bộ và đường dẫn `/api/auth/callback` trên miền HTTPS khi triển khai. Mở trang đăng nhập từ cùng địa chỉ đã đăng ký.
+Ứng dụng xác thực Google trực tiếp qua OAuth 2.0 + OIDC + PKCE trên máy chủ Next.js, không cần bật nhà cung cấp Google trên Supabase. Đặt `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (và `SUPABASE_SECRET_KEY` hoặc `SUPABASE_SERVICE_ROLE_KEY`) trong `.env.local` hoặc môi trường máy chủ. Trong Google Cloud Console, thêm `http://localhost:3000/api/auth/callback` (và `https://<domain>/api/auth/callback` khi triển khai) vào **Authorized redirect URIs** của OAuth Client.
 
-Ứng dụng lấy đường dẫn OAuth từ Supabase, đổi mã xác thực tại callback bằng PKCE và lưu phiên qua cookie HttpOnly. Không cần migration hoặc biến Google riêng trong Next.js. Khi Google chưa bật ở Supabase, trang đăng nhập vẫn hỗ trợ email.
+Máy chủ kiểm tra chữ ký `id_token` bằng Google JWKS, tạo/đồng bộ phiên Supabase qua Admin `generateLink` + `verifyOtp` và lưu phiên vào cookie HttpOnly. Khi chưa cấu hình biến Google hoặc đặt `AUTH_GOOGLE_ENABLED=false`, trang đăng nhập vẫn hỗ trợ email.
 
 ## Dữ liệu và cách hoạt động
 

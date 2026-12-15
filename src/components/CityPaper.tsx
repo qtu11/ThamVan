@@ -34,7 +34,7 @@ export default function CityPaper() {
       delete root.dataset.active;
     }
     function move(e: PointerEvent) {
-      if (motion.matches || !e.isPrimary) return;
+      if (motion.matches || e.pointerType === 'touch' || !e.isPrimary) return;
       const rect = root.getBoundingClientRect();
       tx = e.clientX - rect.left;
       ty = e.clientY - rect.top;
@@ -45,7 +45,7 @@ export default function CityPaper() {
       }
       if (!frame) frame = requestAnimationFrame(follow);
       clearTimeout(timeout);
-      timeout = window.setTimeout(hide, e.pointerType === 'touch' ? 950 : 3500);
+      timeout = window.setTimeout(hide, 3500);
     }
     function leave(e: PointerEvent) {
       if (e.pointerType !== 'touch') hide();

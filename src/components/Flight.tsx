@@ -17,7 +17,7 @@ import MascotArt, { type Pose } from './MascotArt';
 import s from './Flight.module.css';
 
 type Tools = { dress: () => void; ask: () => void; update: (change: Partial<Profile>) => void };
-type Menu = { left: number; top: number };
+type Menu = { left: number; top?: number; bottom?: number; width?: number };
 const play: Pose[] = ['jump', 'love', 'wave', 'happy', 'star'];
 const idle: Pose[] = ['wave', 'walk', 'happy', 'jump', 'think', 'fly'];
 const noOp = () => {};
@@ -40,8 +40,15 @@ export default function Flight({
     [act, reactTo] = useState<Pose | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [flying, setFlying] = useState(false);
+  useLayoutEffect(() => {
+    if (!menu || !panel.current || menu.bottom !== undefined) return;
+    const rect = panel.current.getBoundingClientRect();
+    if (rect.bottom > innerHeight - 8)
+      setMenu({ ...menu, top: Math.max(68, innerHeight - rect.height - 10) });
+  }, [menu]);
   const count = useRef(0),
-    dragged = useRef(false);
+    dragged = useRef(false),
+    lastTouch = useRef(-Infinity);
   const { size, motion } = r;
   const welcome = page === 'welcome';
   const progress = useRef([r.saved.length, r.done.length, r.quiz.length, r.route.length]);
@@ -202,6 +209,10 @@ export default function Flight({
       } else {
         target = landing(box, left, level, small);
         // Avoid pinning over small controls, including bookmarks and map tools.
+        if (performance.now() - scrollAt < 105) {
+          run();
+          return;
+        }
         const mapTools = Array.from(document.querySelectorAll('[data-map-tools]'), (item) =>
           item.getBoundingClientRect(),
         );
@@ -238,17 +249,29 @@ export default function Flight({
       strength = mq.matches || motion === 'still' ? 0 : motion === 'soft' ? 0.36 : 1;
       el.dataset.motion = strength === 0 ? 'still' : motion;
       const nav = document.querySelector('.nav-wrap nav')?.getBoundingClientRect();
-      const top = document.querySelector('.travel .top')?.getBoundingClientRect().bottom;
+      const top = document
+        .querySelector(welcome ? '.canopy' : '.travel .top')
+        ?.getBoundingClientRect().bottom;
       box = {
         width: document.documentElement.clientWidth,
-        top: (top || 0) + 8,
+        top: Math.max(0, top || 0) + 8,
         bottom: (nav && nav.top > innerHeight / 2 ? nav.top : innerHeight) - 14,
       };
       small = (box.width < 600 ? 74 : 102) * { small: 0.8, medium: 1, large: 1.24 }[size];
-      if (current) draw(constrain(current, box));
+      if (current && !drag) current = constrain(current, box);
       dock();
     }
-    const observer = new ResizeObserver(resize);
+    let layoutFrame = 0,
+      settle = 0,
+      dragFrame = 0;
+    const queueLayout = () => {
+      if (layoutFrame) return;
+      layoutFrame = requestAnimationFrame(() => {
+        layoutFrame = 0;
+        findHome();
+      });
+    };
+    const observer = new ResizeObserver(queueLayout);
     function findHome() {
       const next = scenery.querySelector<HTMLElement>('[data-perch]');
       if (next !== perch) {
@@ -260,7 +283,20 @@ export default function Flight({
     }
     // Observe the content area only. The traveller itself changes SVG nodes
     // as it moves and must not trigger layout measurements on pose changes.
-    const changes = new MutationObserver(findHome);
+    const changes = new MutationObserver((records) => {
+      if (
+        records.some(
+          (record) =>
+            record.type === 'attributes' ||
+            [...record.addedNodes, ...record.removedNodes].some(
+              (node) =>
+                node instanceof HTMLElement &&
+                (node.hasAttribute('data-perch') || node.querySelector('[data-perch]')),
+            ),
+        )
+      )
+        queueLayout();
+    });
     changes.observe(scenery.querySelector(welcome ? '.stage' : '.wrap')!, {
       childList: true,
       subtree: true,
@@ -279,7 +315,11 @@ export default function Flight({
       flightStart = 0;
       if (strength) speed = clamp(dy / clamp(now - scrollAt, 16, 75), -2.5, 2.5);
       scrollAt = now;
-      dock();
+      // While moving, only follow the perch. Resolve control collisions once at rest.
+      clearTimeout(settle);
+      settle = window.setTimeout(queueLayout, 125);
+      if (!home && (pinned || !perch || dy > 0)) run();
+      else queueLayout();
     }
     function look(e: PointerEvent) {
       if (!strength || !current || !e.isPrimary || e.pointerType === 'touch' || drag || !active())
@@ -292,40 +332,60 @@ export default function Flight({
     }
     function down(e: PointerEvent) {
       if (!current || e.button !== 0 || !e.isPrimary) return;
+      if (drag) return;
+      if (e.pointerType !== 'touch') lastTouch.current = -Infinity;
       dragged.current = false;
       lastActivity = performance.now();
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId, origin: current };
-      button.setPointerCapture(e.pointerId);
+      if (!button.hasPointerCapture(e.pointerId)) button.setPointerCapture(e.pointerId);
     }
     function move(e: PointerEvent) {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = e.clientX - drag.x,
         dy = e.clientY - drag.y;
       if (!dragged.current && Math.hypot(dx, dy) < 7) return;
-      dragged.current = true;
-      flightStart = 0;
-      speed = 0;
-      setMenu(null);
-      airborne(true);
-      // Keep the grab point under the pointer when shrinking from a large illustration.
-      const ratio = Math.min(1, small / drag.origin.height);
-      draw(
-        constrain(
-          {
-            x: e.clientX + (drag.origin.x - drag.x) * ratio,
-            y: e.clientY + (drag.origin.y - drag.y) * ratio,
-            height: small,
-          },
-          box,
-        ),
-      );
+      if (!dragged.current) {
+        dragged.current = true;
+        flightStart = 0;
+        speed = 0;
+        setMenu(null);
+        airborne(true);
+        el.dataset.dragging = 'true';
+      }
+      cancelAnimationFrame(dragFrame);
+      dragFrame = requestAnimationFrame(() => {
+        if (!drag) return;
+        // Keep the grab point under the pointer when shrinking from a large illustration.
+        const ratio = Math.min(1, small / drag.origin.height);
+        draw(
+          constrain(
+            {
+              x: e.clientX + (drag.origin.x - drag.x) * ratio,
+              y: e.clientY + (drag.origin.y - drag.y) * ratio,
+              height: small,
+            },
+            box,
+          ),
+        );
+      });
     }
     function release(e: PointerEvent) {
       if (!drag || drag.id !== e.pointerId) return;
+      const origin = drag.origin,
+        offsetX = origin.x - drag.x,
+        offsetY = origin.y - drag.y;
       drag = null;
-      if (dragged.current && current) {
-        left = current.x < box.width / 2;
-        level = clamp((current.y - box.top) / (box.bottom - box.top), 0.15, 0.9);
+      cancelAnimationFrame(dragFrame);
+      delete el.dataset.dragging;
+      if (dragged.current && current && e.type === 'pointerup') {
+        const ratio = Math.min(1, small / origin.height);
+        const position = constrain(
+          { x: e.clientX + offsetX * ratio, y: e.clientY + offsetY * ratio, height: small },
+          box,
+        );
+        draw(position);
+        left = position.x < box.width / 2;
+        level = clamp((position.y - box.top) / (box.bottom - box.top), 0.15, 0.9);
         pinned = true;
         reactTo('happy');
       }
@@ -393,7 +453,7 @@ export default function Flight({
             },
             motion === 'soft' ? 12500 : 5300,
           );
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', queueLayout);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', look, { passive: true });
     document.addEventListener('visibilitychange', visibility);
@@ -410,7 +470,10 @@ export default function Flight({
       cancelAnimationFrame(frame);
       changes.disconnect();
       observer.disconnect();
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', queueLayout);
+      clearTimeout(settle);
+      cancelAnimationFrame(layoutFrame);
+      cancelAnimationFrame(dragFrame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', look);
       document.removeEventListener('visibilitychange', visibility);
@@ -432,11 +495,29 @@ export default function Flight({
       return;
     }
     const b = trigger.current!.getBoundingClientRect();
+    const gap = 10;
+    // Phones have no room beside the traveller: dock the controls above the
+    // bottom bar so the menu never hides the character that opened it.
+    if (innerWidth < 560) {
+      const nav = document.querySelector('.nav-wrap nav')?.getBoundingClientRect();
+      const bottom = nav && nav.top > innerHeight / 2 ? innerHeight - nav.top + 10 : 18;
+      setMenu({ left: 12, bottom, width: innerWidth - 24 });
+      return;
+    }
     const w = Math.min(254, innerWidth - 24);
-    setMenu({
-      left: clamp(b.left > w + 22 ? b.left - w - 8 : b.right + 8, 12, innerWidth - w - 12),
-      top: clamp(b.top + b.height / 2 - 112, 84, innerHeight - 352),
-    });
+    const h = Math.min(panel.current?.offsetHeight || 300, innerHeight - 128);
+    let left: number;
+    if (b.right + gap + w <= innerWidth - 12) left = b.right + gap;
+    else if (b.left - gap - w >= 12) left = b.left - gap - w;
+    else left = clamp(b.left + b.width / 2 - w / 2, 12, innerWidth - w - 12);
+    // If neither side fits, stack the menu above or below the traveller.
+    const overlaps = left < b.right && left + w > b.left;
+    const top = overlaps
+      ? b.top - h - gap >= 68
+        ? b.top - h - gap
+        : b.bottom + gap
+      : b.top + b.height / 2 - h / 2;
+    setMenu({ left, top: clamp(top, 68, Math.max(68, innerHeight - h - 12)), width: w });
   }
   const label = welcome
     ? t('Chạm để chào', 'Tap to say hello', '点击打招呼')
@@ -450,8 +531,15 @@ export default function Flight({
         aria-label={label}
         aria-expanded={tools ? !!menu : undefined}
         title={label}
+        onPointerUp={(e) => {
+          if (e.pointerType !== 'touch' || !e.isPrimary) return;
+          // A drag can suppress the next compatibility click on touch screens.
+          lastTouch.current = performance.now();
+          if (!dragged.current) open();
+        }}
         onClick={(e) => {
-          if (e.detail === 0 || !dragged.current) open();
+          if (e.detail && (dragged.current || performance.now() - lastTouch.current < 700)) return;
+          open();
         }}
       >
         <span className={s.breeze}>
@@ -466,7 +554,7 @@ export default function Flight({
           role="group"
           aria-label={label}
           onBlur={(e) => {
-            if (!root.current?.contains(e.relatedTarget)) setMenu(null);
+            if (e.relatedTarget && !root.current?.contains(e.relatedTarget)) setMenu(null);
           }}
           onClick={() => setMenu(null)}
         >

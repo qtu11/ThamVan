@@ -86,6 +86,15 @@ describe('Lens and planner API with simulated provider', () => {
       /^data:image\/jpeg/,
     );
     expect((await lens(request(body))).status).toBe(429);
+    expect((await lens(request({ ...body, question: '' }))).status).toBe(429);
+    const previous = [{ question: body.question, answer: data.description }];
+    mocks.provider.mockResolvedValueOnce(stream(dragon));
+    expect((await lens(request({ ...body, question: 'Từ năm nào?', previous }))).status).toBe(200);
+    const sent = JSON.parse(mocks.provider.mock.calls[1][1].body).messages[1].content;
+    expect(JSON.parse(sent[1].text).previous).toEqual(previous);
+    expect((await lens(request({ ...body, previous: Array(4).fill(previous[0]) }))).status).toBe(
+      400,
+    );
   });
   it('does not map generic objects or unknown IDs to a site', async () => {
     vi.stubEnv('DEEPSEEK_API_KEY', '');

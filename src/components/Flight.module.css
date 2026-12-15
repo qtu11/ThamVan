@@ -85,7 +85,7 @@
   background: var(--paper);
   border: 1px solid var(--rule);
   box-shadow: 0 12px 45px #092e2b36;
-  border-radius: 20px;
+  border-radius: 5px;
 }
 .menu header,
 .menu button,
@@ -106,7 +106,7 @@
   padding: 8px 10px;
   min-height: 41px;
   text-align: left;
-  border-radius: 11px;
+  border-radius: 5px;
 }
 .menu > button {
   width: 100%;
@@ -132,4 +132,35 @@
 }
 .menu > div button:last-child {
   flex: 1;
+}
+
+.host[data-dragging] .breeze {
+  animation: none;
+}
+.menu {
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .host .traveller .breeze {
+    filter: none;
+  }
+  .host[data-motion='lively'] .breeze {
+    animation: bob 5s ease-in-out infinite;
+  }
+  .host[data-dragging] .breeze {
+    animation: none;
+  }
+  .traveller {
+    -webkit-touch-callout: none;
+  }
+  .menu {
+    max-height: calc(100dvh - 152px - env(safe-area-inset-bottom));
+  }
+  .menu button {
+    min-height: 44px;
+  }
+  .menu header strong {
+    min-width: 0;
+  }
 }

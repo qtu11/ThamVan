@@ -1,14 +1,18 @@
 @import './dashboard.css';
 :root {
   --paper: #fffdf6;
-  --pale: #f8f4e9;
-  --jade: #00624f;
-  --dark: #073f34;
-  --ink: #123d35;
-  --text: #475e57;
+  --pale: #faf7ed;
+  --jade: #095949;
+  --dark: #103e34;
+  --ink: #143c33;
+  --text: #4c5a52;
   --gold: #f9b442;
-  --rule: #dedfd3;
-  --shadow: 0 18px 64px #16382e20, 0 2px 5px #4c4a2720;
+  --rule: #d8d5c6;
+  --red: #b33924;
+  --shadow: 0 12px 42px #302c1c21;
+  --post: repeating-linear-gradient(118deg, var(--jade) 0 14px, transparent 14px 21px, var(--red) 21px 35px, transparent 35px 42px);
+  --city: url('/images/journey/saigon.webp');
+  --lens-cover: url('/images/hcm-0051-buu-dien-trung-tam-sai-gon.jpg');
   color-scheme: light;
 }
 * {
@@ -148,7 +152,7 @@ strong {
 .pill {
   min-width: 44px;
   height: 44px;
-  border-radius: 100px;
+  border-radius: 50%;
   background: var(--paper);
   box-shadow: 0 2px 8px #224c4014;
   border: 1px solid #18392e15;
@@ -165,7 +169,7 @@ strong {
 }
 .primary,
 .secondary {
-  border-radius: 16px;
+  border-radius: 5px;
   padding: 14px 23px;
   font-size: 15px;
   min-height: 50px;
@@ -174,7 +178,7 @@ strong {
 .primary {
   background: var(--jade);
   color: #fff;
-  box-shadow: 0 4px 0 var(--dark);
+  box-shadow: none;
 }
 .primary:hover {
   background: #005043;
@@ -197,7 +201,7 @@ select,
 textarea {
   background: #fff;
   border: 1.5px solid #d6d8c9;
-  border-radius: 15px;
+  border-radius: 5px;
   padding: 0 15px;
   width: 100%;
   min-height: 52px;
@@ -222,7 +226,7 @@ textarea {
 select {
   padding: 0 8px;
   min-height: 42px;
-  border-radius: 11px;
+  border-radius: 5px;
   font-size: 14px;
 }
 .chips {
@@ -236,7 +240,7 @@ select {
   padding: 8px 15px;
   font-size: 13px;
   border: 1px solid var(--rule);
-  border-radius: 50px;
+  border-radius: 5px;
   background: #fff;
 }
 .chips [aria-pressed='true'],
@@ -259,7 +263,7 @@ select {
 }
 .card {
   background: var(--paper);
-  border-radius: 24px;
+  border-radius: 5px;
   border: 1px solid #efe9d9;
 }
 .welcome {
@@ -268,20 +272,6 @@ select {
   min-height: 100svh;
   min-height: 100dvh;
   overflow: hidden;
-}
-.welcome {
-  background: #b4e2db;
-}
-.painted {
-  inset: 0;
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.painted {
-  background: url(/images/journey/saigon.webp) 28% center/100% 100% no-repeat;
-  z-index: -1;
 }
 .film {
   height: calc(100dvh + clamp(3200px, 500svh, 6200px));
@@ -348,7 +338,7 @@ select {
 }
 .site-footer {
   color: var(--ink);
-  background: #f1e8d6;
+  background: #f0ebdb;
   border-top: 1px solid #ddceb3;
   padding-block: clamp(32px, 5vw, 60px) max(18px, env(safe-area-inset-bottom));
 }
@@ -449,7 +439,7 @@ select {
   white-space: nowrap;
   color: #164a3c;
   border: 1px solid #79573033;
-  border-radius: 32px;
+  border-radius: 5px;
   background: #fffcf0e8;
   box-shadow: 0 5px 18px #64482215;
 }
@@ -471,27 +461,11 @@ select {
     transform: translateY(3px);
   }
 }
-.welcome {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 104px max(8%, (100vw - 1300px)/2) 62px 0;
-}
 .canopy {
-  position: absolute;
-  top: max(26px, env(safe-area-inset-top));
-  left: 4%;
-  right: 4%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   z-index: 4;
-}
-.canopy .brand {
-  background: var(--paper);
-  padding: 9px 21px 10px 15px;
-  border-radius: 18px;
-  box-shadow: 0 4px 16px #12382b20;
 }
 .tools {
   gap: 12px;
@@ -568,16 +542,6 @@ select {
   color: #e88e1d;
   fill: #ffdd81;
 }
-.setup {
-  width: clamp(458px, 38.5vw, 550px);
-  padding: clamp(32px, 3.4vw, 52px);
-  box-shadow: var(--shadow);
-  border-radius: 36px;
-  position: relative;
-  z-index: 2;
-  border: 1.5px solid #fff;
-  animation: rise 0.45s both;
-}
 .stepper {
   gap: 16px;
   margin-bottom: 30px;
@@ -615,29 +579,6 @@ select {
   margin: 12px 0 26px;
   text-wrap: pretty;
 }
-.languages {
-  display: grid;
-  gap: 13px;
-}
-.languages button {
-  width: 100%;
-  min-height: 70px;
-  padding: 10px 19px;
-  gap: 17px;
-  border-radius: 18px;
-  background: white;
-  border: 1.5px solid #e0dfd4;
-  font-size: 17px;
-  box-shadow: 0 2px 1px #474a2710;
-}
-.languages button[aria-pressed='true'] {
-  background: #eaf6ec;
-  border: 2px solid var(--jade);
-  padding-inline: 18.5px;
-}
-.languages button:hover {
-  border-color: var(--jade);
-}
 .languages img {
   width: 36px;
   height: 36px;
@@ -672,7 +613,7 @@ select {
   padding: 16px;
   gap: 16px;
   background: #fbefd6;
-  border-radius: 18px;
+  border-radius: 5px;
 }
 .greeting .companion {
   min-width: 85px;
@@ -704,7 +645,7 @@ select {
   right: 0;
   background: white;
   box-shadow: var(--shadow);
-  border-radius: 18px;
+  border-radius: 5px;
   overflow: auto;
   max-height: 200px;
   z-index: 2;
@@ -782,13 +723,6 @@ select {
   }
 }
 @media (max-width: 1100px) {
-  .welcome {
-    padding-right: 4%;
-  }
-  .painted {
-    background-size: cover;
-    background-position: 13% center;
-  }
   .stage {
     right: 50%;
   }
@@ -851,11 +785,6 @@ select {
     justify-content: flex-start;
     background: var(--paper);
   }
-  .painted {
-    height: max(44svh, 324px);
-    background-size: cover;
-    background-position: 6% bottom;
-  }
   .canopy {
     top: max(14px, env(safe-area-inset-top));
     left: 14px;
@@ -864,7 +793,7 @@ select {
   .canopy .brand {
     padding: 6px 11px 6px 9px;
     font-size: 20px;
-    border-radius: 13px;
+    border-radius: 5px;
     gap: 4px;
   }
   .canopy .brand img {
@@ -906,7 +835,7 @@ select {
     font-size: clamp(15px, 4vw, 21px);
     padding: 9px 12px;
     gap: 3px;
-    border-radius: 15px;
+    border-radius: 5px;
     max-width: 35%;
     transform: rotate(4deg);
     z-index: 2;
@@ -953,7 +882,7 @@ select {
   .languages button {
     min-height: 56px;
     font-size: 16px;
-    border-radius: 15px;
+    border-radius: 5px;
   }
   .languages img {
     width: 30px;
@@ -970,10 +899,6 @@ select {
   .step6 .stage,
   .step3 .stage {
     height: clamp(238px, 32svh, 400px);
-  }
-  .step6 .painted,
-  .step3 .painted {
-    height: max(36svh, 261px);
   }
   .step6 .actor .companion,
   .step3 .actor .companion {
@@ -1174,7 +1099,7 @@ select {
 .chat-log p {
   margin: 0;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 5px;
   max-width: 88%;
   line-height: 1.45;
 }

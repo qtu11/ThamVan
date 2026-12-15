@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import {
   LogOut,
+  Plus,
   RotateCcw,
   Users,
   Ticket,
@@ -18,14 +19,19 @@ import { commonGround, matches } from '@/lib/journey';
 import { useRoom } from './Room';
 import { brand } from '@/lib/locale-copy';
 import { authDestination } from '@/lib/auth-return';
+import Postmark from './Postmark';
+import { passItems } from '@/lib/offers';
 import Companion from './Companion';
 function SignIn() {
-  const { t, go, back, page, account, user } = useTrip();
+  const { t, go, back, titles, page, account, user } = useTrip();
   const reg = page === 'auth/register';
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [status, setStatus] = useState('');
   const [error, setError] = useState(() => new URLSearchParams(location.search).get('error') ?? '');
-  const next = authDestination(user.lang, new URLSearchParams(location.search).get('next'));
+  const next = authDestination(
+    user.lang,
+    new URLSearchParams(location.search).get('next') || '/' + user.lang + '/dashboard',
+  );
   function showError(e: unknown, fallback: string) {
     if (e instanceof Error && e.message === '429') setError('rateLimit');
     else if (e instanceof Error && e.message === '503') {
@@ -61,7 +67,9 @@ function SignIn() {
         return;
       }
       // A full navigation reloads the HTTP-only session after sign-in.
-      location.assign(new URL(next, location.origin).href);
+      location.assign(
+        out.admin && next === '/' + user.lang + '/dashboard' ? '/' + user.lang + '/admin' : next,
+      );
     } catch (e) {
       showError(e, 'email');
     } finally {
@@ -108,94 +116,97 @@ function SignIn() {
       </button>
     );
   return (
-    <section className="auth card panel">
-      <Companion profile={user} pose="wave" />
-      <h2>
-        {reg ? t('Tạo tài khoản', 'Create account', '注册') : t('Đăng nhập', 'Sign in', '登录')}
-      </h2>
-      <p>
-        {t(
-          'Lưu linh vật và hành trình để tiếp tục trên thiết bị khác.',
-          'Keep your companion and journey across devices.',
-          '跨设备同步伙伴及行程。',
-        )}
-      </p>
-      <button
-        type="button"
-        className="secondary auth-google"
-        disabled={pending !== null}
-        onClick={signInWithGoogle}
-      >
-        {pending === 'google'
-          ? t('Đang mở Google…', 'Opening Google…', '正在打开 Google…')
-          : t('Tiếp tục với Google', 'Continue with Google', '使用 Google 继续')}
-      </button>
-      <p className="auth-divider">{t('hoặc dùng email', 'or use email', '或使用电子邮件')}</p>
-      {Object.hasOwn(messages, error) && <p role="alert">{messages[error]}</p>}
-      {status === 'confirm' && (
-        <p role="status">
+    <div className="auth-layout">
+      <div className="auth-print" aria-hidden="true">
+        <Postmark />
+      </div>
+      <section className="auth card panel">
+        <Companion profile={user} pose="wave" />
+        <h1>{reg ? titles.register : titles.login}</h1>
+        <p>
           {t(
-            'Hãy mở email xác nhận bằng cùng trình duyệt này.',
-            'Open the confirmation email in this browser.',
-            '请在此浏览器中打开验证邮件。',
+            'Lưu hành trình và diện mạo của ' + user.name + ' để tiếp tục trên thiết bị khác.',
+            'Keep your companion and journey across devices.',
+            '跨设备同步伙伴及行程。',
           )}
         </p>
-      )}
-      <form
-        className="stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(new FormData(e.currentTarget));
-        }}
-      >
-        <label>
-          Email
-          <input type="email" name="email" required autoComplete="email" className="field" />
-        </label>
-        <label>
-          {t('Mật khẩu', 'Password', '密码')}
-          <input
-            type="password"
-            minLength={6}
-            maxLength={128}
-            name="password"
-            required
-            autoComplete={reg ? 'new-password' : 'current-password'}
-            className="field"
-          />
-        </label>
-        <button className="primary" disabled={pending !== null}>
-          {pending === 'email'
-            ? '…'
-            : reg
-              ? t('Đăng ký', 'Sign up', '注册')
-              : t('Đăng nhập', 'Sign in', '登录')}{' '}
-          <ArrowRight size={17} />
-        </button>
-      </form>
-      <div className="row">
-        <button className="plain" onClick={back}>
-          {t('Quay lại', 'Back', '返回')}
-        </button>
         <button
-          className="plain"
-          onClick={() =>
-            go(reg ? 'auth/login' : 'auth/register', '?' + new URLSearchParams({ next }))
-          }
+          type="button"
+          className="secondary auth-google"
+          disabled={pending !== null}
+          onClick={signInWithGoogle}
         >
-          {reg
-            ? t('Đăng nhập', 'Sign in', '登录')
-            : t('Tạo tài khoản', 'Create account', '创建账号')}
+          {pending === 'google'
+            ? t('Đang mở Google…', 'Opening Google…', '正在打开 Google…')
+            : t('Tiếp tục với Google', 'Continue with Google', '使用 Google 继续')}
         </button>
-      </div>
-    </section>
+        <p className="auth-divider">{t('hoặc dùng email', 'or use email', '或使用电子邮件')}</p>
+        {Object.hasOwn(messages, error) && <p role="alert">{messages[error]}</p>}
+        {status === 'confirm' && (
+          <p role="status">
+            {t(
+              'Hãy mở email xác nhận bằng cùng trình duyệt này.',
+              'Open the confirmation email in this browser.',
+              '请在此浏览器中打开验证邮件。',
+            )}
+          </p>
+        )}
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(new FormData(e.currentTarget));
+          }}
+        >
+          <label>
+            Email
+            <input type="email" name="email" required autoComplete="email" className="field" />
+          </label>
+          <label>
+            {t('Mật khẩu', 'Password', '密码')}
+            <input
+              type="password"
+              minLength={6}
+              maxLength={128}
+              name="password"
+              required
+              autoComplete={reg ? 'new-password' : 'current-password'}
+              className="field"
+            />
+          </label>
+          <button className="primary" disabled={pending !== null}>
+            {pending === 'email'
+              ? '…'
+              : reg
+                ? t('Đăng ký', 'Sign up', '注册')
+                : t('Đăng nhập', 'Sign in', '登录')}{' '}
+            <ArrowRight size={17} />
+          </button>
+        </form>
+        <div className="row">
+          <button className="plain" onClick={back}>
+            {t('Quay lại', 'Back', '返回')}
+          </button>
+          <button
+            className="plain"
+            onClick={() =>
+              go(reg ? 'auth/login' : 'auth/register', '?' + new URLSearchParams({ next }))
+            }
+          >
+            {reg
+              ? t('Đăng nhập', 'Sign in', '登录')
+              : t('Tạo tài khoản', 'Create account', '创建账号')}
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
 function Passes() {
-  const { t, go, user } = useTrip();
+  const { t, go, user, titles, text: field } = useTrip();
   return (
     <div className="stack">
-      <h1>{t('Chọn thẻ khám phá', 'Choose a pass', '选择探索卡')}</h1>
+      <h1>{titles.passes}</h1>
       <p>
         {t(
           'Giá thử nghiệm. Chưa mở thanh toán.',
@@ -203,50 +214,35 @@ function Passes() {
           '试行价格，暂未开放支付。',
         )}
       </p>
-      <div className="grid">
-        {[
-          [
-            t('Người Lữ Hành', 'The First Explorer', '初探者'),
-            '0',
-            t(
-              '1 hành trình trong ngày · 3 lần điều chỉnh · 3 lượt Lens · thử thách cơ bản',
-              'One day journey · 3 changes · 3 Lens scans · basic quests',
-              '一日行程 · 3 次调整 · 3 次识别 · 基础挑战',
-            ),
-          ],
-          [
-            t('Kẻ Du Mục', 'The Wanderer', '漫游者'),
-            '4.99',
-            t(
-              '7 ngày · nhiều hành trình cá nhân · khám phá chuyên sâu · thêm lượt Lens',
-              '7 days · multiple journeys · in-depth discovery · more scans',
-              '7 天 · 多条行程 · 深度探索 · 更多识别次数',
-            ),
-          ],
-          [
-            t('Đội Khai Phá', 'The Discovery Crew', '探索小队'),
-            '19.99',
-            t(
-              '7 ngày · tối đa 5 thành viên · Điểm Giao Thoa · cùng bỏ phiếu',
-              '7 days · up to 5 members · Common Ground · voting',
-              '7 天 · 最多 5 人 · 共同兴趣 · 投票',
-            ),
-          ],
-        ].map(([title, price, text], i) => (
+      <div className="tickets">
+        {passItems(t).map(([title, price, text], i) => (
           <div className="card panel pass" key={title}>
-            <Companion profile={user} pose={i === 0 ? 'walk' : i === 1 ? 'fly' : 'flag'} />
-            <h3>{title}</h3>
-            <h2>${price}</h2>
-            <p>{text}</p>
-            {i === 1 ? (
-              <small>{t('Sắp ra mắt', 'Coming soon', '即将推出')}</small>
-            ) : (
-              <button className="secondary" onClick={() => go(i === 2 ? 'group' : 'journey')}>
-                {i === 2
-                  ? t('Thử lập nhóm', 'Try group planning', '试用小组规划')
-                  : t('Gói hiện tại', 'Current pass', '当前套餐')}
-              </button>
-            )}
+            <div className="ticket-stub">
+              <div className="ticket-number" aria-hidden="true">
+                SGN / 0{i + 1}
+              </div>
+              <Companion
+                profile={user}
+                home={i === 0}
+                pose={i === 0 ? 'walk' : i === 1 ? 'fly' : 'flag'}
+              />
+            </div>
+            <div className="ticket-copy">
+              <h2>{field('passes', i + '.title', title)}</h2>
+              <p>{field('passes', i + '.description', text)}</p>
+            </div>
+            <div className="ticket-fare">
+              <b>${field('passes', i + '.price', price)}</b>
+              {i === 1 ? (
+                <small>{t('Sắp ra mắt', 'Coming soon', '即将推出')}</small>
+              ) : (
+                <button className="secondary" onClick={() => go(i === 2 ? 'group' : 'journey')}>
+                  {i === 2
+                    ? t('Thử lập nhóm', 'Try group planning', '试用小组规划')
+                    : t('Gói hiện tại', 'Current pass', '当前套餐')}
+                </button>
+              )}
+            </div>
           </div>
         ))}
       </div>
@@ -254,7 +250,7 @@ function Passes() {
   );
 }
 function Group() {
-  const { t, user: r, catalog, update, go } = useTrip(),
+  const { t, user: r, catalog, titles, update, go } = useTrip(),
     [manual, set] = useState<string[][]>([r.saved, []]),
     [index, choose] = useState(0),
     [query, search] = useState('');
@@ -283,7 +279,10 @@ function Group() {
     .filter(Boolean);
   return (
     <div className="stack">
-      <h1>{t('Điểm Giao Thoa', 'Common Ground', '共同兴趣')}</h1>
+      <div className="row group-title">
+        <h1>{titles.group}</h1>
+        <Companion profile={r} home pose="map" />
+      </div>
       {controls}
       {!room && (
         <p>
@@ -332,8 +331,12 @@ function Group() {
               aria-pressed={ballots[who].includes(p.id)}
               onClick={() => vote(p.id)}
             >
-              {p.name}
-              {ballots[who].includes(p.id) ? <Check size={18} /> : '+'}
+              {p.image && <img src={p.image} alt="" loading="lazy" />}
+              <span>
+                {p.name}
+                <small>{p.area}</small>
+              </span>
+              {ballots[who].includes(p.id) ? <Check size={18} /> : <Plus size={18} />}
             </button>
           ))}
         </div>
@@ -382,6 +385,7 @@ export default function Profile() {
     go,
     login,
     logout,
+    titles,
     start,
     replay,
     sync,
@@ -392,9 +396,25 @@ export default function Profile() {
   if (page === 'group') return <Group />;
   return (
     <div className="stack">
-      <h1>{t('Hộ chiếu của tôi', 'My passport', '我的护照')}</h1>
+      {account && (
+        <div className="row">
+          <button className="plain" onClick={() => go('dashboard')}>
+            {t('Tổng quan của tôi', 'My dashboard', '我的概览')} <ArrowRight size={17} />
+          </button>
+          {account.admin && (
+            <button className="plain" onClick={() => go('admin')}>
+              Quản trị <ArrowRight size={17} />
+            </button>
+          )}
+        </div>
+      )}
+      <h1>{titles.passport}</h1>
       <div className="two-col">
         <div className="card panel passport">
+          <Postmark />
+          <div className="passport-code">
+            {r.country} <ArrowRight size={18} /> SGN
+          </div>
           <Companion profile={r} home />
           <h2>
             {r.name} · {brand(r.lang)}
@@ -409,7 +429,7 @@ export default function Profile() {
                 ? t('Không thể đồng bộ', 'Sync failed', '同步失败')
                 : sync === 'saving'
                   ? t('Đang lưu…', 'Saving…', '保存中…')
-                  : t('Hồ sơ Supabase', 'Supabase profile', 'Supabase 档案')
+                  : t('Hồ sơ trực tuyến', 'Online profile', '在线档案')
               : t('Hồ sơ trên thiết bị này', 'Device profile', '本地档案')}
           </small>
           <button className="primary" onClick={() => (account ? logout() : login())}>

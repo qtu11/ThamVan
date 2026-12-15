@@ -65,8 +65,8 @@ async function main() {
       await fit();
       await page.locator('input[type=search]').fill('banh xeo 46a');
       await click('.place-btn');
-      await page.locator('dialog h2').waitFor();
-      assert.equal(await page.locator('dialog h2').innerText(), 'Bánh Xèo 46A');
+      await page.locator('dialog[open] h2').waitFor();
+      assert.equal(await page.locator('dialog[open] h2').innerText(), 'Bánh Xèo 46A');
       await click('.close');
       await click('nav .to-journey');
       await click('.quick-trip button');
@@ -82,12 +82,13 @@ async function main() {
         mimeType: 'image/png',
         buffer: await QR.toBuffer('thamvan:HCM-0049'),
       });
-      await page.locator('dialog h2').waitFor();
+      await page.locator('dialog[open] h2').waitFor();
       assert.equal(
-        await page.locator('dialog h2').innerText(),
+        await page.locator('dialog[open] h2').innerText(),
         'Chợ Bến Thành',
       );
-      await click('.close');
+      await click('dialog[open] .close');
+      if (width <= 970) await click('.lens-exit');
       await click('nav .to-quest');
       await page.getByText('1914', { exact: true }).click();
       await page.locator('[role=status]').waitFor();

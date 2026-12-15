@@ -1,18 +1,5 @@
-:root {
-  --paper: #fcfefe;
-  --pale: #edf5fa;
-  --ink: #103c41;
-  --text: #405f68;
-  --rule: #d5e4e8;
-  --shadow: 0 14px 48px #173c5621, 0 2px 4px #143b5112;
-  --winter: url('/images/journey/winter.webp');
-}
-.welcome .painted {
-  background-image: var(--winter);
-  background-size: cover;
-}
 .welcome.step2 .greeting {
-  background: #e7f4f9;
+  background: var(--pale);
   flex-wrap: wrap;
   justify-content: flex-end;
   border-radius: 20px 20px 20px 4px;
@@ -23,7 +10,7 @@
 }
 .greeting button {
   padding: 9px 15px;
-  border-radius: 17px;
+  border-radius: 5px;
   background: white;
   color: var(--jade);
 }
@@ -31,31 +18,6 @@
   width: clamp(84px, 27vw, 150px);
   height: clamp(108px, 33vw, 188px);
   flex: none;
-}
-.travel {
-  background: linear-gradient(166deg, #dbeef8, #f6fafc 65vh, #f1f8fa);
-}
-.travel [data-city-paper] {
-  background:
-    linear-gradient(#e8f4fbdd, #f6fbfef5),
-    var(--winter) 27% center/cover;
-}
-.travel [data-city-paper]:before,
-.travel [data-city-paper]:after {
-  display: none;
-}
-.travel:has(.snow-survey) [data-city-paper] {
-  background: var(--winter) 28% center/cover;
-  opacity: 1;
-}
-.travel .wrap .hero {
-  background:
-    linear-gradient(90deg, #f7fdff 3%, #f0f9fff5 27%, #e8f6ff8f 52%, #f5faff0a 80%),
-    var(--winter) 40% 68% / cover;
-}
-.top {
-  background: #fcfefef5;
-  border-color: #d0e4eb;
 }
 .travel .wrap:has(.snow-survey) {
   padding-block: 24px 44px;
@@ -65,19 +27,6 @@
   align-items: center;
   gap: 4%;
   min-height: calc(100svh - 148px);
-}
-.winter-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  gap: 24px;
-  padding-top: 85px;
-}
-.winter-stage .companion {
-  height: clamp(310px, 48svh, 470px);
-  width: 90%;
-  filter: drop-shadow(0 12px 12px #09263d33);
 }
 .winter-dress,
 .theme-choice,
@@ -104,31 +53,12 @@
 }
 .winter-dress,
 .quick-trip button {
-  border-radius: 30px;
+  border-radius: 5px;
   background: #fff;
   padding: 11px 18px;
   box-shadow: var(--shadow);
   color: var(--dark);
   font-size: 14px;
-}
-.story-panel {
-  position: relative;
-  padding: clamp(22px, 2.35vw, 36px);
-  background: #fcfefffa;
-  border: 1px solid white;
-  border-radius: 34px;
-  box-shadow: 0 18px 60px #10385240;
-  min-width: 0;
-}
-.story-panel:before {
-  content: '';
-  position: absolute;
-  left: -31px;
-  top: 48%;
-  background: #fcfefffa;
-  clip-path: polygon(100% 0, 100% 100%, 0 95%);
-  width: 31px;
-  height: 34px;
 }
 .story-top,
 .trip-title,
@@ -139,7 +69,7 @@
 }
 .story-top {
   font-size: 13px;
-  color: #146373;
+  color: var(--red);
   min-height: 32px;
 }
 .story-top span {
@@ -168,14 +98,14 @@
   text-align: left;
   gap: 15px;
   border: 1px solid var(--rule);
-  border-radius: 16px;
+  border-radius: 5px;
   padding: 7px 16px 7px 8px;
   background: white;
 }
 .theme-choice img {
   width: 50px;
   height: 50px;
-  border-radius: 11px;
+  border-radius: 5px;
   object-fit: cover;
 }
 .theme-choice span,
@@ -210,12 +140,12 @@
 .quick-trip button {
   font-size: 13px;
   box-shadow: none;
-  background: #e6f3f7;
+  background: #efeadd;
   padding: 10px 14px;
   gap: 6px;
 }
 .quick-trip button:last-child {
-  background: #143c55;
+  background: var(--dark);
   color: white;
 }
 .quick-trip button:last-child:hover {
@@ -228,12 +158,12 @@
   border: 0;
   accent-color: var(--jade);
   margin: 18px 0;
-  background: #deebf1;
+  background: var(--rule);
   border-radius: 8px;
   overflow: hidden;
 }
 .dialogue progress::-webkit-progress-bar {
-  background: #deebf1;
+  background: var(--rule);
 }
 .dialogue progress::-webkit-progress-value {
   background: var(--jade);
@@ -246,8 +176,8 @@
   margin: 15px 0;
 }
 .dialogue .answers button {
-  border: 1px solid #ccdee7;
-  border-radius: 15px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
   background: white;
   padding: 13px 16px;
   text-align: left;
@@ -266,8 +196,8 @@
 .time-warning,
 .route-note {
   padding: 11px 15px;
-  background: #e6f3f7;
-  border-radius: 14px;
+  background: #efeadd;
+  border-radius: 5px;
   margin: 8px 0;
   font-size: 14px;
 }
@@ -308,7 +238,7 @@
 .route-friend {
   background: var(--paper);
   padding: 16px;
-  border-radius: 22px;
+  border-radius: 4px;
   box-shadow: var(--shadow);
 }
 .trip-controls {
@@ -330,9 +260,9 @@
 }
 .planner input[type='time'] {
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 9px 12px;
-  background: #f3f8fc;
+  background: var(--paper);
   font-weight: 600;
   font-size: 16px;
   min-width: 0;
@@ -368,7 +298,7 @@
   background: #fff;
   border: 1px solid var(--rule);
   padding: 15px;
-  border-radius: 16px;
+  border-radius: 4px;
   box-shadow: var(--shadow);
   overscroll-behavior: contain;
 }
@@ -394,9 +324,7 @@
   font-size: 13px;
 }
 .route-friend {
-  background:
-    linear-gradient(105deg, #deeff54f, #fff 56%),
-    var(--winter) left 52% / cover;
+  background: #ecebd9;
   gap: 12px;
   padding: 8px 14px;
 }
@@ -416,7 +344,7 @@
   gap: 17px;
 }
 .stop article {
-  border-radius: 20px;
+  border-radius: 5px;
 }
 .stop .time-warning,
 .time-warning {
@@ -463,7 +391,7 @@
 .stop-actions button {
   min-width: 32px;
   min-height: 36px;
-  border-radius: 10px;
+  border-radius: 5px;
 }
 .stop-actions .plain {
   font-size: 13px;
@@ -486,7 +414,7 @@
   height: clamp(360px, 59svh, 630px);
   background:
     linear-gradient(#0f3544b3, #071e31eb),
-    var(--winter) 22% center/cover;
+    var(--lens-cover) 22% center/cover;
 }
 .open-camera {
   justify-items: center;
@@ -500,7 +428,7 @@
   font-weight: 600;
   font-size: 13px;
   padding: 8px 12px;
-  border-radius: 30px;
+  border-radius: 5px;
   background: #0c293bd9;
 }
 .lens-actions {
@@ -542,7 +470,7 @@
 }
 .manual-code {
   padding: 14px 18px;
-  border-radius: 15px;
+  border-radius: 5px;
   background: var(--paper);
 }
 @media (max-width: 1080px) {
@@ -602,17 +530,6 @@
     font-size: 12px;
     padding: 9px;
     gap: 5px;
-  }
-  .story-panel {
-    padding: 18px;
-    border-radius: 24px;
-  }
-  .story-panel:before {
-    top: -18px;
-    left: 43%;
-    width: 21px;
-    height: 19px;
-    clip-path: polygon(0 0, 0 100%, 100% 100%);
   }
   .story-panel h1 {
     font-size: 26px;
@@ -705,9 +622,6 @@
   }
 }
 @media (max-width: 380px) {
-  .story-panel {
-    padding: 14px;
-  }
   .quick-trip {
     gap: 6px;
   }
@@ -730,47 +644,6 @@
 
 .search-bar{scroll-margin-top:94px}
 .see-on-map {font-size:13px;margin-bottom:9px}
-/* Keep the viewfinder and the stop button on screen while reading a Live answer. */
-.lens-page .viewfinder video,
-.lens-page .viewfinder img {
-  object-fit: contain;
-  background: #0d2430;
-}
-@media (min-width: 761px) {
-  .lens-layout > section:first-child:has(video) {
-    position: sticky;
-    top: 94px;
-  }
-}
-@media (max-width: 760px) {
-  .lens-layout:has(video) > section:first-child {
-    display: contents;
-  }
-  .lens-layout:has(video) .viewfinder {
-    position: sticky;
-    top: 65px;
-    z-index: 5;
-    height: 29svh;
-    min-height: 160px;
-    box-shadow: 0 8px 18px #0d243029;
-  }
-  .lens-layout:has(video) .lens-actions {
-    margin: 0;
-  }
-  .lens-layout:has(video) .lens-talk {
-    grid-row: auto;
-  }
-  .lens-layout:has(video) .manual-code {
-    order: 4;
-  }
-  .lens-layout:has(video) .lens-guide .companion {
-    height: 102px;
-  }
-  .lens-layout:has(video) .field input {
-    scroll-margin-top: calc(31svh + 70px);
-  }
-}
-
 .road-summary{display:inline-flex;gap:5px;align-items:center;line-height:1.45;text-align:right;font-size:12px;color:#42636b;flex-wrap:wrap;justify-content:flex-end}
 .road-summary strong{color:#09594f;white-space:nowrap}
 .road-summary a{color:#155e82;text-decoration:underline}

@@ -30,7 +30,7 @@ export function PlaceCard({ p }: { p: Place }) {
           {p.image ? (
             <Image
               fill
-              sizes="(max-width: 650px) 90vw, (max-width: 1024px) 45vw, 28vw"
+              sizes="(max-width: 580px) 92vw, (max-width: 1024px) 46vw, 36vw"
               src={p.image}
               alt={p.name}
             />
@@ -63,7 +63,7 @@ export function PlaceCard({ p }: { p: Place }) {
   );
 }
 export default function Explore() {
-  const { user: r, catalog, t, spot, locate, go, askGuide } = useTrip();
+  const { user: r, catalog, t, spot, locate, go, titles, askGuide } = useTrip();
   const [query, setQuery] = useState(''),
     [filter, select] = useState<Topic | 'all'>('all'),
     [map, setMap] = useState(false),
@@ -110,52 +110,42 @@ export default function Explore() {
           : score(b) - score(a),
       );
   }, [r.topics, query, filter, picture, catalog, spot, area]);
+  const curated = !query && !area && filter === 'all' && !spot && !picture && !!filtered[0]?.image;
   return (
     <>
-      <section className="hero">
+      <header className="directory-head">
         <div>
-          <span className="kicker">
-            <MapPin size={15} />
-            {t('Thành phố Hồ Chí Minh', 'Ho Chi Minh City', '胡志明市')}
-          </span>
-          <h1>{t('Hôm nay mình đi đâu?', 'Where shall we go?', '今天去哪里？')}</h1>
-          <p>
-            {t(
-              'Để ' +
-                r.name +
-                ' lên lịch ' +
-                r.hours +
-                ' giờ khám phá Sài Gòn theo sở thích của ' +
-                r.address +
-                '.',
-              'Let ' + r.name + ' plan ' + r.hours + ' hours in Saigon around your interests.',
-              '让' + r.name + '为你安排' + r.hours + '小时的西贡之旅。',
-            )}
-          </p>
-          <button className="primary" onClick={() => go('journey')}>
+          <h1>
+            {titles.explore + (r.lang === 'zh' ? '' : ' ')}
+            <em>{titles.city}</em>
+          </h1>
+          <button className="plain" onClick={() => go('journey')}>
             {r.route.length
               ? t('Xem hành trình', 'View journey', '查看行程')
-              : t('Lên hành trình', 'Plan a journey', '规划行程')}
-            <ArrowRight size={19} />
+              : t('Lên lịch đi chơi', 'Plan a journey', '规划行程')}
+            <ArrowRight size={18} />
           </button>
         </div>
-        <button className="ask-guide" onClick={askGuide}>
-          {t('Hỏi ', 'Ask ', '问问') + r.name}
-        </button>
-        <Companion
-          profile={r}
-          home
-          pose={r.prop ? 'stand' : 'map'}
-          title={t('Hỏi ', 'Ask ', '问问') + r.name}
-          onTap={askGuide}
-        />
-      </section>
+        <div className="directory-guide">
+          <button className="plain" onClick={askGuide}>
+            {t('Hỏi ', 'Ask ', '问问') + r.name}
+          </button>
+          <Companion
+            profile={r}
+            home
+            pose={r.prop ? 'stand' : 'map'}
+            title={t('Hỏi ', 'Ask ', '问问') + r.name}
+            onTap={askGuide}
+          />
+        </div>
+      </header>
       <div className="search-bar">
         <label className="field">
           <Search size={21} />
           <input
             type="search"
-            placeholder={t('Tìm địa điểm…', 'Find places…', '搜索地点、美食、街道…')}
+            aria-label={t('Tìm địa điểm', 'Find places', '搜索地点')}
+            placeholder={t('Tìm kiếm…', 'Search…', '搜索…')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -233,7 +223,7 @@ export default function Explore() {
             ? t('Kết quả tìm kiếm', 'Search results', '搜索结果')
             : spot
               ? t('Gần bạn', 'Nearby', '附近')
-              : t('Gợi ý cho bạn', 'Picked for you', '为你推荐')}
+              : t('Điểm dừng gợi ý', 'Picked for you', '为你推荐')}
         </h2>
         <small>
           {map ? filtered.filter((p) => p.point).length : filtered.length}{' '}
@@ -243,25 +233,28 @@ export default function Explore() {
       {map ? (
         <PlacesMap rows={filtered} />
       ) : (
-        <div className="grid">
+        <div className="grid directory" data-curated={curated}>
           {filtered.slice(0, limit).map((p) => (
             <PlaceCard key={p.id} p={p} />
           ))}
         </div>
       )}
       {!filtered.length && (
-        <button
-          className="plain"
-          onClick={() => {
-            setQuery('');
-            select('all');
-            setArea('');
-            setPicture(false);
-          }}
-        >
-          <X size={16} />
-          {t('Xóa bộ lọc', 'Clear filters', '清除筛选')}
-        </button>
+        <div className="no-results" role="status">
+          <h3>{t('Chưa tìm thấy địa điểm phù hợp.', 'No matching places.', '没有匹配的地点。')}</h3>
+          <button
+            className="plain"
+            onClick={() => {
+              setQuery('');
+              select('all');
+              setArea('');
+              setPicture(false);
+            }}
+          >
+            <X size={16} />
+            {t('Xóa bộ lọc', 'Clear filters', '清除筛选')}
+          </button>
+        </div>
       )}
       {!map && filtered.length > limit && (
         <button className="secondary more" onClick={() => setLimit(limit + 12)}>

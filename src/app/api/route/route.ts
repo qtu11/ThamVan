@@ -1,8 +1,7 @@
-import { catalog } from '@/lib/catalog';
+import { currentEdition } from '@/lib/editions';
 import type { Place } from '@/lib/journey';
 import { roadRequests, parseRoad } from '@/lib/street-route';
 
-const directory = new Map(catalog.map((p) => [p.id, p]));
 const cache = new Map<string, { until: number; result: unknown }>();
 const pending = new Map<string, Promise<unknown>>();
 let nextSlot = 0;
@@ -49,6 +48,7 @@ export async function GET(req: Request) {
     new Set(ids).size !== ids.length
   )
     return invalid();
+  const directory = new Map((await currentEdition()).places.map((p) => [p.id, p]));
   const rows = ids.map((id) => directory.get(id)).filter((p): p is Place => !!p?.point);
   if (rows.length !== ids.length) return invalid();
   const [{ url, count }] = roadRequests(rows, mode === 'car' ? 2 : 0);

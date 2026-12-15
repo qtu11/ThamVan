@@ -4,53 +4,22 @@ import { Trophy, ArrowRight, Check } from 'lucide-react';
 import { imageData } from '@/lib/photo';
 import { useTrip, post } from './session';
 import { matches } from '@/lib/journey';
+import { quizItems } from '@/lib/offers';
 import Companion from './Companion';
 export default function Quest() {
-  const { catalog, user: r, account, t, login, update, show } = useTrip();
+  const { catalog, user: r, account, t, titles, text, login, update, show } = useTrip();
   const [mode, set] = useState(0),
     [msg, say] = useState(''),
     [busy, wait] = useState(false),
     [query, search] = useState(''),
     [sel, select] = useState('HCM-0049');
-  const items = [
-    [
-      'HCM-0049',
-      t(
-        'Chợ Bến Thành hiện nay khánh thành vào năm nào?',
-        'When did the current Bến Thành Market open?',
-        '如今的滨城市场哪年开业？',
-      ),
-      '1900',
-      '1914',
-      '1945',
-      '1914',
-    ],
-    [
-      'HCM-0051',
-      t(
-        'Bưu điện Trung tâm được xây dựng vào giai đoạn nào?',
-        'When was the Central Post Office built?',
-        '中央邮局是什么时候建成的？',
-      ),
-      '1886–1891',
-      '1920–1925',
-      '1964–1968',
-      '1886–1891',
-    ],
-    [
-      'HCM-0066',
-      t(
-        'Công trình nào được xây dựng từ năm 1898 đến 1900?',
-        'Which landmark was built between 1898 and 1900?',
-        '哪座建筑建于 1898 至 1900 年？',
-      ),
-      'Bến Nhà Rồng',
-      'Dinh Độc Lập',
-      'Nhà hát Thành phố',
-      'Nhà hát Thành phố',
-    ],
-  ];
+  const items = quizItems(t).map(([id, question, a, b, c, correct]) => {
+    const answers = [a, b, c].map((answer, index) => text('quiz', id + '.' + index, answer));
+    const index = Number(text('quiz', id + '.correct', String([a, b, c].indexOf(correct) + 1))) - 1;
+    return [id, text('quiz', id + '.question', question), ...answers, answers[index]];
+  });
   const quiz = items.find((x) => !r.quiz.includes(x[0]));
+  const subject = catalog.find((p) => p.id === (mode ? sel : quiz?.[0]));
   const modes = [
     t('Kiến thức', 'Quiz', '知识'),
     t('Nhiếp ảnh', 'Photo', '摄影'),
@@ -123,7 +92,7 @@ export default function Quest() {
   }
   return (
     <div className="stack">
-      <h1>{t('Thử thách Sài Gòn', 'Saigon Quest', '西贡挑战')}</h1>
+      <h1>{titles.quest}</h1>
       <div className="chips scroller">
         {modes.map((n, i) => (
           <button
@@ -138,7 +107,12 @@ export default function Quest() {
           </button>
         ))}
       </div>
-      <div className="two-col">
+      <div className="two-col challenge">
+        {subject?.image && (
+          <button type="button" className="quiz-photo" onClick={() => show(subject.id)}>
+            <img key={subject.id} src={subject.image} alt={subject.name} />
+          </button>
+        )}
         <section className="card panel">
           {!mode ? (
             quiz ? (
@@ -147,9 +121,9 @@ export default function Quest() {
                   {r.quiz.length + 1}/3 · +15 {t('Dấu Ấn', 'Saigon Marks', '印记')}
                 </span>
                 <h2>{quiz[1]}</h2>
-                {quiz.slice(2, 5).map((n) => (
+                {quiz.slice(2, 5).map((n, i) => (
                   <button
-                    className="secondary"
+                    className="secondary answer-choice"
                     onClick={() => {
                       if (n === quiz[5]) {
                         update({ quiz: [...r.quiz, quiz[0]] });
@@ -158,7 +132,8 @@ export default function Quest() {
                     }}
                     key={n}
                   >
-                    {n}
+                    <span aria-hidden="true">{'ABC'[i]}</span>
+                    <span>{n}</span>
                   </button>
                 ))}
                 <button className="plain" onClick={() => show(quiz[0])}>
