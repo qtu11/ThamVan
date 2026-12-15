@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { defaults, profileSchema, toggle } from '@/lib/journey';
 import { failure, safeRequest, signedIn } from '@/lib/supabase';
 import { service } from '@/lib/staff';

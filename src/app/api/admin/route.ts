@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { failure, safeRequest, signedIn } from '@/lib/supabase';
 import { isAdmin, owner, service } from '@/lib/staff';
 import { currentEdition, invalidateEdition, originalPlace } from '@/lib/editions';

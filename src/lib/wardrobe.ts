@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 
 // Stable indices: the first four colours, hairstyles, cheek and accessory
 // choices are also used by v2 guest profiles and Supabase user metadata.

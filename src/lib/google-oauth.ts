@@ -8,7 +8,7 @@ import {
   verify as verifySignature,
   type webcrypto,
 } from 'node:crypto';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 
 type GoogleJwk = webcrypto.JsonWebKey & { kid?: string };
 

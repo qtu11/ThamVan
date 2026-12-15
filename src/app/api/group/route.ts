@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { safeRequest, signedIn, failure } from '@/lib/supabase';
 import { currentEdition } from '@/lib/editions';
 const command = z.object({

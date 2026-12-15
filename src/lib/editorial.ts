@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { topics } from './journey';
 
 export const placeId = z.string().regex(/^HCM-[A-Za-z0-9-]{2,24}$/);

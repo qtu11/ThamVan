@@ -1,6 +1,6 @@
 import { failure, safeRequest, signedIn } from '@/lib/supabase';
 import { currentEdition } from '@/lib/editions';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { jpeg } from '@/lib/hive';
 import { createHash } from 'node:crypto';
 const form = z.object({

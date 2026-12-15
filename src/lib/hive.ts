@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { hoursById } from './hours';
 import {currentEdition} from './editions';
 import { profileSchema, plan, matches, avoidMeals } from './journey';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 type Bucket = {
   reset: number;
   used: number;

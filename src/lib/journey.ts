@@ -1,5 +1,5 @@
 import { visitWindow } from './hours';
-import { z } from 'zod';
+import { z } from '@/lib/validation';
 import { appearance, originalLook } from './wardrobe';
 import type { Locale } from './types';
 import type { Translate } from './locale-copy';
