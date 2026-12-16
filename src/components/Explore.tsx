@@ -75,7 +75,7 @@ export default function Explore() {
   const [query, setQuery] = useState(''),
     [filter, select] = useState<Topic | 'all' | 'tngo'>('all'),
     [map, setMap] = useState(false),
-    [limit, setLimit] = useState(12),
+    [limit, setLimit] = useState(28),
     [picture, setPicture] = useState(false),
     [extra, setExtra] = useState(false),
     [area, setArea] = useState(''),
@@ -177,7 +177,7 @@ export default function Explore() {
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setLimit(12);
+              setLimit(e.target.value.trim() ? 24 : 28);
             }}
           />
         </label>
@@ -228,14 +228,20 @@ export default function Explore() {
         </div>
       )}
       <div className="chips scroller">
-        <button aria-pressed={filter === 'all'} onClick={() => select('all')}>
+        <button
+          aria-pressed={filter === 'all'}
+          onClick={() => {
+            select('all');
+            setLimit(28);
+          }}
+        >
           {t('Tất cả', 'All', '全部')}
         </button>
         <button
           aria-pressed={isTngo}
           onClick={() => {
             select('tngo');
-            setLimit(24);
+            setLimit(30);
           }}
         >
           <Bike size={16} />
@@ -247,7 +253,7 @@ export default function Explore() {
             key={k}
             onClick={() => {
               select(k);
-              setLimit(12);
+              setLimit(24);
             }}
           >
             <TopicIcon name={k} />
@@ -356,6 +362,7 @@ export default function Explore() {
               if (!isTngo) select('all');
               setArea('');
               setPicture(false);
+              setLimit(isTngo ? 30 : 28);
             }}
           >
             <X size={16} />
@@ -364,7 +371,7 @@ export default function Explore() {
         </div>
       )}
       {!map && (isTngo ? filteredStations.length : filtered.length) > limit && (
-        <button className="secondary more" onClick={() => setLimit(limit + (isTngo ? 24 : 12))}>
+        <button className="secondary more" onClick={() => setLimit(limit + (isTngo ? 30 : 24))}>
           {t('Xem thêm', 'Load more', '加载更多')}
         </button>
       )}

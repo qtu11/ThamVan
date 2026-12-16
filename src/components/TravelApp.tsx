@@ -17,7 +17,7 @@ import {
   type Profile,
 } from '@/lib/journey';
 import { Compass, Route, ScanLine, Trophy, UserRound, Globe2, LoaderCircle } from 'lucide-react';
-import { Context, post, type Account, type PassOrderSummary } from './session';
+import { Context, post, type Account, type MascotQuestion, type PassOrderSummary } from './session';
 import { pageText } from '@/lib/site-copy';
 import Film from './Film';
 import Brand from './Brand';
@@ -72,7 +72,8 @@ export default function TravelApp({
     [message, notice] = useState(''),
     [sync, setSync] = useState(''),
     [detail, show] = useState(''),
-    [overlay, setOverlay] = useState<'guide' | 'wardrobe' | null>(null);
+    [overlay, setOverlay] = useState<'guide' | 'wardrobe' | null>(null),
+    [mascotQuestion, setMascotQuestion] = useState<MascotQuestion | null>(null);
   const saves = useRef(Promise.resolve());
   const flushSave = useRef<(() => void) | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -482,6 +483,7 @@ export default function TravelApp({
         save,
         toggleDone,
         recordOrder,
+        setMascotQuestion,
         add,
         back: () => go(previous.current.startsWith('auth') ? 'explore' : previous.current),
         logout,
@@ -592,6 +594,7 @@ export default function TravelApp({
             <Flight
               user={user}
               page={page}
+              question={mascotQuestion}
               tools={{
                 update,
                 ask: () => setOverlay('guide'),

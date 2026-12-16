@@ -313,9 +313,9 @@ export default function Journey() {
   const title = theme
     ? text(theme.id, 'name', say(theme.name, r.lang))
     : r.theme === 'night'
-      ? 'City Night Pass'
+      ? t('Sài Gòn về đêm', 'Saigon at night', '西贡之夜')
       : r.theme === 'history'
-        ? 'History GO'
+        ? t('Hành trình lịch sử', 'History journey', '历史之旅')
         : t('Hành trình của tôi', 'My journey', '我的行程');
   if (survey && (!r.route.length || survey === 'edit'))
     return (

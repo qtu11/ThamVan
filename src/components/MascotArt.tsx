@@ -20,7 +20,16 @@ export type Pose =
   | 'fly'
   | 'book'
   | 'happy'
-  | 'sleep';
+  | 'sleep'
+  | 'coffee'
+  | 'banhmi'
+  | 'pho'
+  | 'lotus'
+  | 'coconut'
+  | 'lantern'
+  | 'guitar'
+  | 'laptop'
+  | 'kite';
 type Paint = (part: string) => string;
 
 // The hat, face, shoulders and feet all use the same 240 × 310 space.
@@ -270,7 +279,20 @@ function Head({ r, p, pose }: { r: Profile; p: Paint; pose: Pose }) {
   const eyes =
     pose === 'sleep'
       ? 'M-8 0 Q0 10 8 0'
-      : ['jump', 'happy', 'love', 'star'].includes(pose)
+      : [
+            'jump',
+            'happy',
+            'love',
+            'star',
+            'coffee',
+            'banhmi',
+            'pho',
+            'lotus',
+            'coconut',
+            'guitar',
+            'lantern',
+            'kite',
+          ].includes(pose)
         ? 'M-9 2 Q0 -10 9 2'
         : null;
   const glasses = r.accessory === 1 || r.accessory === 4;
@@ -716,6 +738,82 @@ function Token({ pose, p }: { pose: Pose; p: Paint }) {
           <Keepsake n={5} p={p} />
         </g>
       );
+    case 'coffee':
+      return (
+        <g transform="translate(120 202)">
+          <path d="M-13 -15 L-10 20 Q0 24 10 20 L13 -15 Z" fill="#f7ead3" stroke="#6c4d39" strokeWidth="2" />
+          <path d="M-11 -3 L-10 20 Q0 24 10 20 L11 -3 Z" fill="#4f2c1b" />
+          <path d="M-10 10 L-9 20 Q0 24 9 20 L10 10 Z" fill="#efe2cc" opacity=".88" />
+          <path d="M4 -27 L1 8" stroke="#c8d8dc" strokeWidth="3.2" strokeLinecap="round" />
+        </g>
+      );
+    case 'banhmi':
+      return (
+        <g transform="translate(120 202) rotate(-14)">
+          <ellipse rx="24" ry="12" fill="#e5a75b" stroke="#96561c" strokeWidth="2" />
+          <path d="M-14 -4 Q-8 -10 -2 -4 M0 -5 Q6 -11 12 -5 M-10 4 Q0 -1 12 4" stroke="#f7d598" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <path d="M-16 0 Q0 7 16 0" stroke="#47964d" strokeWidth="3" fill="none" />
+        </g>
+      );
+    case 'pho':
+      return (
+        <g transform="translate(120 204)">
+          <path d="M-24 -6 Q0 -10 24 -6 C24 16 14 24 0 24 C-14 24 -24 16 -24 -6 Z" fill="#fdf8ee" stroke="#2c5f78" strokeWidth="2" />
+          <path d="M-19 2 Q0 8 19 2" stroke="#2c5f78" strokeWidth="2" fill="none" />
+          <ellipse cy="-6" rx="22" ry="6" fill="#d9a156" />
+          <path d="M-11 -6 Q-5 -11 0 -6 M3 -7 Q9 -11 14 -6" stroke="#3c8a47" strokeWidth="2.4" fill="none" />
+          <path d="M-8 -19 Q-11 -25 -7 -30 M5 -19 Q2 -25 6 -30" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity=".8" />
+        </g>
+      );
+    case 'lotus':
+      return (
+        <g transform="translate(120 198)">
+          <path d="M0 -6 V30" stroke="#3c7a47" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M0 -30 C-10 -20 -12 -6 0 -4 C12 -6 10 -20 0 -30 Z" fill="#f792b2" stroke="#c9547b" strokeWidth="1.5" />
+          <path d="M-16 -22 C-20 -10 -12 -3 0 -4 C-6 -12 -10 -18 -16 -22 Z" fill="#fbb6cc" stroke="#c9547b" strokeWidth="1.5" />
+          <path d="M16 -22 C20 -10 12 -3 0 -4 C6 -12 10 -18 16 -22 Z" fill="#fbb6cc" stroke="#c9547b" strokeWidth="1.5" />
+        </g>
+      );
+    case 'coconut':
+      return (
+        <g transform="translate(120 204)">
+          <circle r="19" fill="#5da045" stroke="#346625" strokeWidth="2.2" />
+          <ellipse cy="-12" rx="11" ry="4" fill="#f6f1e4" />
+          <path d="M3 -13 L13 -31" stroke="#f0d27a" strokeWidth="3.2" strokeLinecap="round" />
+        </g>
+      );
+    case 'guitar':
+      return (
+        <g transform="translate(120 203) rotate(-26)">
+          <ellipse cx="-8" cy="2" rx="17" ry="15" fill="#c77838" stroke="#703812" strokeWidth="2" />
+          <ellipse cx="7" cy="2" rx="12" ry="11" fill="#c77838" stroke="#703812" strokeWidth="2" />
+          <circle cx="-6" cy="2" r="5" fill="#4f2710" />
+          <rect x="14" y="-2" width="28" height="7" rx="2" fill="#5e3219" />
+          <path d="M-24 -22 L-24 -34 L-16 -36 L-16 -24" stroke="#184e43" strokeWidth="2.4" fill="none" />
+          <circle cx="-27" cy="-21" r="3" fill="#184e43" />
+          <circle cx="-19" cy="-23" r="3" fill="#184e43" />
+        </g>
+      );
+    case 'laptop':
+      return (
+        <g transform="translate(120 208)">
+          <rect x="-24" y="-20" width="48" height="28" rx="4" fill="#d9dfe3" stroke="#53636c" strokeWidth="2" />
+          <circle cx="0" cy="-6" r="3.5" fill="#0d5b49" />
+          <path d="M-30 9 H30 L34 16 H-34 Z" fill="#adb8bf" stroke="#53636c" strokeWidth="2" />
+        </g>
+      );
+    case 'kite':
+      return (
+        <g transform="translate(120 198)">
+          <path d="M0 10 L-10 34" stroke="#785e43" strokeWidth="2" />
+          <g transform="translate(18 -38) rotate(14)">
+            <path d="M0 -24 L18 0 L0 24 L-18 0 Z" fill="#e85d44" stroke="#9e3222" strokeWidth="2" />
+            <path d="M0 -24 L18 0 L0 0 Z" fill="#f7c845" />
+            <path d="M-18 0 L0 0 L0 24 Z" fill="#328e8a" />
+            <path d="M0 24 Q-8 38 6 48 T-2 68" stroke="#f7c845" strokeWidth="2.5" fill="none" />
+          </g>
+        </g>
+      );
   }
 }
 
@@ -733,10 +831,25 @@ function MascotArt({
   const id = useId().replace(/[^\w-]/g, '') + '-';
   const p: Paint = (k) => 'url(#' + id + k + ')';
   const moving = ['fly', 'jump', 'walk'].includes(pose);
-  const holding = ['love', 'camera', 'star', 'book', 'map', 'phone'].includes(pose);
+  const holding = [
+    'love',
+    'camera',
+    'star',
+    'book',
+    'map',
+    'phone',
+    'coffee',
+    'banhmi',
+    'pho',
+    'lotus',
+    'coconut',
+    'guitar',
+    'laptop',
+    'kite',
+  ].includes(pose);
   const busy = (side: number) => (side === 1 ? r.prop !== 0 : r.accessory === 5);
   const wide = ['jump', 'fly', 'happy'].includes(pose);
-  const prop = r.prop || (pose === 'flag' ? 4 : 0);
+  const prop = r.prop || (pose === 'flag' ? 4 : pose === 'lantern' ? 2 : 0);
   const quiet = still || r.motion === 'still' || r.motion === 'hidden';
   const legs = [-1, 1].map((side) => {
     const angle = moving ? -side * (pose === 'walk' ? 14 : side < 0 ? 24 : 9) : 0;

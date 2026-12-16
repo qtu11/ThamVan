@@ -43,7 +43,18 @@ export async function ensureProfile(
       .eq('id', user.id)
       .maybeSingle();
     if (error) return false;
-    if (data) return true;
+    if (data) {
+      const { data: itinerary, error: itError } = await db
+        .from('tv_itineraries')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (!itError && !itinerary && (profile.done.length || profile.saved.length || profile.quiz.length || profile.route.length)) {
+        await syncActivityTables(db, user.id, profile);
+      }
+      return true;
+    }
     return storeProfile(db, user, profile);
   } catch {
     return false;

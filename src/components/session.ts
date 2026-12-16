@@ -17,6 +17,10 @@ export type Account = {
   orders?: PassOrderSummary[];
   profile?: Profile;
 };
+export type MascotQuestion = {
+  text: string;
+  progress?: string;
+};
 type Session = {
   titles: import('@/lib/site-copy').PageText;
   user: Profile;
@@ -44,6 +48,7 @@ type Session = {
   save: (id: string) => void;
   toggleDone: (id: string, source?: 'map' | 'journey' | 'detail' | 'quest') => void;
   recordOrder: (order: PassOrderSummary) => void;
+  setMascotQuestion: (value: MascotQuestion | null) => void;
   add: (id: string) => void;
   back: () => void;
   logout: () => Promise<void>;

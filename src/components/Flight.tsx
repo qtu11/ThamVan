@@ -16,24 +16,70 @@ import { clamp, constrain, landing, inFlight, type Position } from '@/lib/flight
 import MascotArt, { type Pose } from './MascotArt';
 import s from './Flight.module.css';
 
+import type { MascotQuestion } from './session';
+
 type Tools = { dress: () => void; ask: () => void; update: (change: Partial<Profile>) => void };
 type Menu = { left: number; top?: number; bottom?: number; width?: number };
-const play: Pose[] = ['jump', 'love', 'wave', 'happy', 'star'];
-const idle: Pose[] = ['wave', 'walk', 'happy', 'jump', 'think', 'fly'];
+const play: Pose[] = [
+  'jump',
+  'love',
+  'wave',
+  'happy',
+  'star',
+  'coffee',
+  'lotus',
+  'guitar',
+  'camera',
+  'flag',
+];
+const idle: Pose[] = [
+  'wave',
+  'walk',
+  'happy',
+  'jump',
+  'think',
+  'fly',
+  'love',
+  'star',
+  'camera',
+  'map',
+  'book',
+  'flag',
+  'point',
+  'travel',
+  'coffee',
+  'banhmi',
+  'pho',
+  'lotus',
+  'coconut',
+  'lantern',
+  'guitar',
+  'laptop',
+  'kite',
+];
 const noOp = () => {};
+function pickRandomPose(list: readonly Pose[], avoid?: Pose | null): Pose {
+  const pool = avoid ? list.filter((p) => p !== avoid) : list;
+  const source = pool.length ? pool : list;
+  return source[Math.floor(Math.random() * source.length)];
+}
 export default function Flight({
   user: r,
   page,
+  question,
   tools,
 }: {
   user: Profile;
   page: string;
+  question?: MascotQuestion | null;
   tools?: Tools;
 }) {
   const t = translator(r.lang);
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
+    speech = useRef<HTMLDivElement>(null),
     panel = useRef<HTMLDivElement>(null);
+  const lastDraw = useRef<{ point: Position; tilt: number; width: number } | null>(null);
   const switchSide = useRef(noOp),
     dance = useRef(noOp);
   const [base, setBase] = useState<Pose>('stand'),
@@ -46,7 +92,7 @@ export default function Flight({
     if (rect.bottom > innerHeight - 8)
       setMenu({ ...menu, top: Math.max(68, innerHeight - rect.height - 10) });
   }, [menu]);
-  const count = useRef(0),
+  const lastAction = useRef<Pose | null>(null),
     dragged = useRef(false),
     lastTouch = useRef(-Infinity);
   const { size, motion } = r;
@@ -55,12 +101,16 @@ export default function Flight({
   useEffect(() => {
     const now = [r.saved.length, r.done.length, r.quiz.length, r.route.length];
     const event = now.findIndex((v, i) => v > progress.current[i]);
-    if (event >= 0) reactTo((['love', 'jump', 'star', 'flag'] as const)[event]);
+    if (event >= 0) {
+      const next = (['love', 'jump', 'star', 'flag'] as const)[event];
+      lastAction.current = next;
+      reactTo(next);
+    }
     progress.current = now;
   }, [r.saved.length, r.done.length, r.quiz.length, r.route.length]);
   useEffect(() => {
     if (!act) return;
-    const id = setTimeout(() => reactTo(null), 1500);
+    const id = setTimeout(() => reactTo(null), 4600);
     return () => clearTimeout(id);
   }, [act]);
   useEffect(() => {
@@ -113,6 +163,24 @@ export default function Flight({
     setFlying(false);
     const scenery = document.querySelector(welcome ? '.welcome' : '.travel')!;
     const active = () => !document.hidden && !document.querySelector('dialog[open]');
+    const positionSpeech = (point: Position, tilt = 0, viewWidth = box.width || innerWidth) => {
+      lastDraw.current = { point, tilt, width: viewWidth };
+      if (!speech.current) return;
+      const stageRect = home ? perch?.closest('.winter-stage')?.getBoundingClientRect() : undefined;
+      const halfW = Math.min(174, Math.max(115, (stageRect ? stageRect.width : viewWidth) * 0.44));
+      const minX = stageRect ? stageRect.left + halfW + 10 : halfW + 12;
+      const maxX = stageRect ? stageRect.right - halfW - 10 : viewWidth - halfW - 12;
+      const sx =
+        minX <= maxX
+          ? clamp(point.x, minX, maxX)
+          : stageRect
+            ? stageRect.left + stageRect.width / 2
+            : viewWidth / 2;
+      const sy = Math.max(122, point.y - point.height * 0.48);
+      const tailShift = clamp(point.x - sx, -halfW + 26, halfW - 26);
+      speech.current.style.setProperty('--tail-x', `${tailShift}px`);
+      speech.current.style.transform = `translate3d(${sx}px,${sy}px,0) translate(-50%,-100%) rotate(${clamp(tilt * 0.25, -4, 4)}deg)`;
+    };
     const draw = (point: Position, tilt = 0) => {
       current = point;
       button.style.transform =
@@ -125,6 +193,7 @@ export default function Flight({
         'deg) scale(' +
         point.height / 465 +
         ')';
+      positionSpeech(point, tilt);
     };
     function airborne(next: boolean) {
       if (mode !== next) {
@@ -441,17 +510,25 @@ export default function Flight({
                 button.matches(':focus-visible')
               )
                 return;
-              if (performance.now() - lastActivity > 32000) {
+              if (performance.now() - lastActivity > 38000) {
                 reactTo('sleep');
                 return;
               }
               if (!home && !pinned && strength === 1) {
-                level = [0.61, 0.77, 0.49, 0.84][cycle % 4];
+                level = [0.61, 0.77, 0.49, 0.84, 0.36][Math.floor(Math.random() * 5)];
+                if (Math.random() < 0.2) left = !left;
                 dock();
+              } else if (home && strength === 1 && Math.random() < 0.1) {
+                flightStart = performance.now();
+                run();
               }
-              reactTo(idle[cycle++ % idle.length]);
+              button.style.setProperty('--look-x', `${(Math.random() * 6 - 3).toFixed(1)}px`);
+              button.style.setProperty('--look-y', `${(Math.random() * 4 - 2).toFixed(1)}px`);
+              const next = pickRandomPose(idle, lastAction.current);
+              lastAction.current = next;
+              reactTo(next);
             },
-            motion === 'soft' ? 12500 : 5300,
+            motion === 'soft' ? 14000 : 8000,
           );
     window.addEventListener('resize', queueLayout);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -487,8 +564,34 @@ export default function Flight({
       button.removeEventListener('pointerleave', leave);
     };
   }, [page, welcome, motion, size]);
+  useLayoutEffect(() => {
+    if (!question || !speech.current || !lastDraw.current) return;
+    const { point, tilt, width } = lastDraw.current;
+    const viewWidth = width || document.documentElement.clientWidth;
+    const stageRect = document.querySelector('.winter-stage')?.getBoundingClientRect();
+    const withinStage =
+      stageRect &&
+      point.x >= stageRect.left - 40 &&
+      point.x <= stageRect.right + 40 &&
+      stageRect.width > 0;
+    const halfW = Math.min(174, Math.max(115, (withinStage ? stageRect.width : viewWidth) * 0.44));
+    const minX = withinStage ? stageRect.left + halfW + 10 : halfW + 12;
+    const maxX = withinStage ? stageRect.right - halfW - 10 : viewWidth - halfW - 12;
+    const sx =
+      minX <= maxX
+        ? clamp(point.x, minX, maxX)
+        : withinStage
+          ? stageRect.left + stageRect.width / 2
+          : viewWidth / 2;
+    const sy = Math.max(122, point.y - point.height * 0.48);
+    const tailShift = clamp(point.x - sx, -halfW + 26, halfW - 26);
+    speech.current.style.setProperty('--tail-x', `${tailShift}px`);
+    speech.current.style.transform = `translate3d(${sx}px,${sy}px,0) translate(-50%,-100%) rotate(${clamp(tilt * 0.25, -4, 4)}deg)`;
+  }, [question]);
   function open() {
-    reactTo(play[count.current++ % play.length]);
+    const next = pickRandomPose(play, lastAction.current);
+    lastAction.current = next;
+    reactTo(next);
     if (!tools) return;
     if (menu) {
       setMenu(null);
@@ -524,6 +627,16 @@ export default function Flight({
     : t('Chơi cùng ', 'Play with ', '互动 · ') + r.name;
   return (
     <div className={s.host} ref={root} data-flight="">
+      <div ref={speech} className={s.speechHost} hidden={!question} aria-live="polite">
+        {question && (
+          <div className={s.speechMotion}>
+            <div className={s.speechBubble} role="status">
+              {question.progress && <span className={s.speechTag}>{question.progress}</span>}
+              <p>{question.text}</p>
+            </div>
+          </div>
+        )}
+      </div>
       <button
         ref={trigger}
         className={s.traveller}

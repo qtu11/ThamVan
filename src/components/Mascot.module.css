@@ -4,10 +4,10 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  --tempo: 3.6s;
+  --tempo: 5.2s;
 }
 .art[data-soft='true'] {
-  --tempo: 6s;
+  --tempo: 7.5s;
 }
 .head,
 .spine,
@@ -34,7 +34,7 @@
   transform-origin: 120px 223px;
 }
 .wave {
-  animation: hello 0.82s ease-in-out infinite;
+  animation: hello 1.3s ease-in-out infinite;
 }
 .mist {
   animation: wisps 1.15s ease-in-out infinite alternate;
@@ -59,13 +59,63 @@
   transform: rotate(9deg) translateY(7px);
 }
 .art[data-pose='jump'] .spine {
-  animation: hop 0.95s both;
+  animation: hop 1.2s both;
+}
+.art[data-pose='happy'] .spine,
+.art[data-pose='love'] .spine,
+.art[data-pose='star'] .spine,
+.art[data-pose='lotus'] .spine,
+.art[data-pose='kite'] .spine {
+  animation: cheer 2.8s ease-in-out infinite;
+}
+.art[data-pose='camera'] .head,
+.art[data-pose='map'] .head,
+.art[data-pose='book'] .head,
+.art[data-pose='laptop'] .head,
+.art[data-pose='coffee'] .head,
+.art[data-pose='banhmi'] .head,
+.art[data-pose='pho'] .head,
+.art[data-pose='coconut'] .head {
+  animation: peek 3.8s ease-in-out infinite;
+}
+.art[data-pose='point'] .spine,
+.art[data-pose='flag'] .spine,
+.art[data-pose='guitar'] .spine,
+.art[data-pose='lantern'] .spine {
+  animation: sway 3.4s ease-in-out infinite;
 }
 .art[data-pose='walk'] .leg:nth-child(1) {
-  animation: stride 0.58s ease-in-out infinite alternate;
+  animation: stride 0.9s ease-in-out infinite alternate;
 }
 .art[data-pose='walk'] .leg:nth-child(2) {
-  animation: stride 0.58s ease-in-out infinite alternate-reverse;
+  animation: stride 0.9s ease-in-out infinite alternate-reverse;
+}
+@keyframes cheer {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+@keyframes peek {
+  0%,
+  100% {
+    transform: rotate(-3.5deg) translateY(1px);
+  }
+  50% {
+    transform: rotate(3.5deg) translateY(-1.5px);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
 }
 .art[data-quiet='true'] * {
   animation: none !important;

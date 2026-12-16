@@ -1,0 +1,138 @@
+{
+  "capturedAt": "2026-12-15T12:23:23.214Z",
+  "source": "https://tham-van.vercel.app",
+  "language": "en",
+  "viewport": {
+    "width": 400,
+    "height": 824
+  },
+  "session": "anonymous",
+  "shots": [
+    {
+      "file": "01-explore.png",
+      "full": "01-explore-full.png",
+      "title": "Explore",
+      "url": "https://tham-van.vercel.app/en/explore"
+    },
+    {
+      "file": "02-place-detail.png",
+      "full": "02-place-detail-full.png",
+      "title": "Place details",
+      "url": "https://tham-van.vercel.app/en/explore"
+    },
+    {
+      "file": "03-journey.png",
+      "full": "03-journey-full.png",
+      "title": "Journey",
+      "url": "https://tham-van.vercel.app/en/journey"
+    },
+    {
+      "file": "04-lens.png",
+      "full": "04-lens-full.png",
+      "title": "Lens AI",
+      "url": "https://tham-van.vercel.app/en/lens"
+    },
+    {
+      "file": "05-quest.png",
+      "full": "05-quest-full.png",
+      "title": "Quests",
+      "url": "https://tham-van.vercel.app/en/quest"
+    },
+    {
+      "file": "06-profile.png",
+      "full": "06-profile-full.png",
+      "title": "Profile",
+      "url": "https://tham-van.vercel.app/en/profile"
+    },
+    {
+      "file": "07-passes.png",
+      "full": "07-passes-full.png",
+      "title": "Passes",
+      "url": "https://tham-van.vercel.app/en/passes"
+    },
+    {
+      "file": "08-group.png",
+      "full": "08-group-full.png",
+      "title": "Common Ground",
+      "url": "https://tham-van.vercel.app/en/group"
+    },
+    {
+      "file": "09-auth-login.png",
+      "full": "09-auth-login-full.png",
+      "title": "Sign in",
+      "url": "https://tham-van.vercel.app/en/auth/login"
+    },
+    {
+      "file": "10-auth-register.png",
+      "full": "10-auth-register-full.png",
+      "title": "Create account",
+      "url": "https://tham-van.vercel.app/en/auth/register"
+    },
+    {
+      "file": "11-privacy.png",
+      "full": "11-privacy-full.png",
+      "title": "Privacy policy",
+      "url": "https://tham-van.vercel.app/en/privacy"
+    },
+    {
+      "file": "12-terms.png",
+      "full": "12-terms-full.png",
+      "title": "Terms of use",
+      "url": "https://tham-van.vercel.app/en/terms"
+    },
+    {
+      "file": "13-wardrobe.png",
+      "full": "13-wardrobe-full.png",
+      "title": "Dress up Mây",
+      "url": "https://tham-van.vercel.app/en/profile"
+    },
+    {
+      "file": "14-journey-question.png",
+      "full": "14-journey-question-full.png",
+      "title": "Journey questionnaire",
+      "url": "https://tham-van.vercel.app/en/journey"
+    },
+    {
+      "file": "15-welcome-1.png",
+      "full": "15-welcome-1-full.png",
+      "title": "Choose your language",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    },
+    {
+      "file": "16-welcome-2.png",
+      "full": "16-welcome-2-full.png",
+      "title": "Name your companion",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    },
+    {
+      "file": "17-welcome-3.png",
+      "full": "17-welcome-3-full.png",
+      "title": "Say hello",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    },
+    {
+      "file": "18-welcome-4.png",
+      "full": "18-welcome-4-full.png",
+      "title": "Country",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    },
+    {
+      "file": "19-welcome-5.png",
+      "full": "19-welcome-5-full.png",
+      "title": "Age and address",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    },
+    {
+      "file": "20-welcome-6.png",
+      "full": "20-welcome-6-full.png",
+      "title": "Companion wardrobe",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    },
+    {
+      "file": "21-welcome-7.png",
+      "full": "21-welcome-7-full.png",
+      "title": "Ready to explore",
+      "url": "https://tham-van.vercel.app/en/welcome"
+    }
+  ]
+}
