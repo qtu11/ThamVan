@@ -199,8 +199,8 @@ export default function Detail({ id }: { id: string }) {
             <div className="detail-pane" ref={paneRef}>
               <header className="detail-head">
                 <span className="kicker">
-                  {d.categoryGroup || topicLabels[d.topic]}
-                  {d.category ? ` · ${d.category}` : ''}
+                  {r.lang === 'vi' ? d.categoryGroup || topicLabels[d.topic] : topicLabels[d.topic]}
+                  {r.lang === 'vi' && d.category ? ` · ${d.category}` : ''}
                 </span>
                 <h2>{d.name}</h2>
                 {!!d.aliases?.length && (

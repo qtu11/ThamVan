@@ -1692,8 +1692,8 @@ dialog[open] > section {
     var(--city) center 51% / cover;
 }
 .travel .directory-guide button.plain {
-  max-width:100%;
-  overflow-wrap:anywhere;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   background: var(--paper);
   padding: 9px 12px;
   border-radius: 6px;
@@ -2352,5 +2352,21 @@ dialog[open] > section {
   }
   .travel .wrap .time-edit form input {
     font-size: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .travel .directory-guide {
+    width: auto;
+    flex: 0 0 128px;
+  }
+  .travel .directory-guide button.plain {
+    font-size: 12px;
+    padding: 8px 6px;
+    line-height: 1.32;
+  }
+}
+@media (max-width: 365px) {
+  .travel .directory-guide {
+    flex-basis: 111px;
   }
 }

@@ -139,11 +139,20 @@ export function drawMay(
     ball(head, 0, -60, -46, 268, 186, 232, hair);
     for (const d of [-1, 1]) {
       ball(head, 233 * d, -55, 0, 46, n === 2 ? 169 : 110, 107, hair);
-      if (n===4){
-          // Lower the twin buns below the brim, like the illustrated version.
-          const uncovered=r.hat===1;
-          ball(head,d*(uncovered?213:225),uncovered?-175:103,-75,uncovered?106:72,uncovered?105:76,uncovered?106:77,hair);
-        }
+      if (n === 4) {
+        // Lower the twin buns below the brim, like the illustrated version.
+        const uncovered = r.hat === 1;
+        ball(
+          head,
+          d * (uncovered ? 213 : 225),
+          uncovered ? -175 : 103,
+          -75,
+          uncovered ? 106 : 72,
+          uncovered ? 105 : 76,
+          uncovered ? 106 : 77,
+          hair,
+        );
+      }
       if ([3, 7, 8].includes(n)) {
         ball(head, d * 209, 59, -85, 70, n === 3 ? 174 : 272, 122, hair, -d * 0.14);
         if (n === 8)
@@ -154,7 +163,7 @@ export function drawMay(
         for (let j = 0; j < 6; j++)
           ball(head, d * (210 + sin(j) * 21), 50 + j * 51, -57, 55 - j * 3, 53, 53, hair);
     }
-    if (n === 5 || (n === 6 && r.hat===1))
+    if (n === 5 || (n === 6 && r.hat === 1))
       ball(head, 0, n === 5 ? -75 : -239, n === 5 ? -238 : -40, 115, n === 5 ? 192 : 95, 122, hair);
     if (n === 2)
       for (let k = -2; k <= 2; k++)

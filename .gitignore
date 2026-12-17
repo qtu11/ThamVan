@@ -5,6 +5,8 @@ node_modules/
 asset/source-utils/
 asset/character-originals/
 video/render/
+video/ThamVan-Guide.mp4
+video/ThamVan-Guide-English.mp4
 *.tsbuildinfo
 *.log
 next-env.d.ts

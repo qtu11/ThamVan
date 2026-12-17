@@ -1,0 +1,1026 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "scale": 2,
+  "chapters": [
+    "",
+    "Opening film",
+    "Welcome",
+    "Wardrobe",
+    "26 3D poses",
+    "The Footprints of Saigon",
+    "The Taste of Saigon",
+    "The Soul of Saigon Architecture",
+    "The Soul of the City",
+    "A Thousand Ways of Saigon",
+    "Edit your trip",
+    "Quiz · History",
+    "Quiz · Food & coffee",
+    "Quiz · Architecture",
+    "Quiz · Culture & life",
+    "Quiz · A bit of everything",
+    "Explore",
+    "Lens AI",
+    "Quests",
+    "Travel passport",
+    "Passes & group",
+    "Account",
+    "Legal"
+  ],
+  "shots": [
+    {
+      "file": "en/01-01-intro.png",
+      "title": "Opening scene",
+      "chapter": 1,
+      "section": 4
+    },
+    {
+      "file": "en/01-02-frame-53.png",
+      "title": "Frame 53",
+      "chapter": 1,
+      "section": 4
+    },
+    {
+      "file": "en/01-03-frame-121.png",
+      "title": "Frame 121",
+      "chapter": 1,
+      "section": 4
+    },
+    {
+      "file": "en/01-04-frame-181.png",
+      "title": "Frame 181",
+      "chapter": 1,
+      "section": 4
+    },
+    {
+      "file": "en/01-05-frame-234.png",
+      "title": "Frame 234",
+      "chapter": 1,
+      "section": 4
+    },
+    {
+      "file": "en/02-01-welcome.png",
+      "title": "Language",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-01-welcome-full.webp"
+    },
+    {
+      "file": "en/02-02-welcome.png",
+      "title": "Name your companion",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-02-welcome-full.webp"
+    },
+    {
+      "file": "en/02-03-welcome.png",
+      "title": "Meet SaiGonPass",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-03-welcome-full.webp"
+    },
+    {
+      "file": "en/02-04-welcome.png",
+      "title": "Country or region",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-04-welcome-full.webp"
+    },
+    {
+      "file": "en/02-05-welcome.png",
+      "title": "Age and greeting",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-05-welcome-full.webp"
+    },
+    {
+      "file": "en/02-06-welcome.png",
+      "title": "Customize your look",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-06-welcome-full.webp"
+    },
+    {
+      "file": "en/02-07-welcome.png",
+      "title": "Ready to explore",
+      "chapter": 2,
+      "section": 4,
+      "full": "en/02-07-welcome-full.webp"
+    },
+    {
+      "file": "en/03-01-wardrobe.png",
+      "title": "Outfits",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-02-rotation.png",
+      "title": "Rotate in 3D",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-03-hair.png",
+      "title": "Hairstyles",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-04-face.png",
+      "title": "Skin and blush",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-05-hat.png",
+      "title": "Hats",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-06-wear.png",
+      "title": "Accessories",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-07-hold.png",
+      "title": "Handheld items",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/03-08-motion.png",
+      "title": "Motion settings",
+      "chapter": 3,
+      "section": 2
+    },
+    {
+      "file": "en/04-01-stand.png",
+      "title": "Stand",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-02-wave.png",
+      "title": "Wave",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-03-jump.png",
+      "title": "Jump",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-04-love.png",
+      "title": "Love",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-05-fly.png",
+      "title": "Fly",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-06-map.png",
+      "title": "Map",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-07-walk.png",
+      "title": "Walk",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-08-camera.png",
+      "title": "Camera",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-09-star.png",
+      "title": "Star",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-10-think.png",
+      "title": "Think",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-11-happy.png",
+      "title": "Happy",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-12-pho.png",
+      "title": "Pho",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-13-coffee.png",
+      "title": "Coffee",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-14-guitar.png",
+      "title": "Guitar",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-15-lantern.png",
+      "title": "Lantern",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-16-lotus.png",
+      "title": "Lotus",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-17-coconut.png",
+      "title": "Coconut",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-18-banhmi.png",
+      "title": "Banhmi",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-19-kite.png",
+      "title": "Kite",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-20-laptop.png",
+      "title": "Laptop",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-21-flag.png",
+      "title": "Flag",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-22-point.png",
+      "title": "Point",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-23-book.png",
+      "title": "Book",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-24-phone.png",
+      "title": "Phone",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-25-travel.png",
+      "title": "Travel",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/04-26-sleep.png",
+      "title": "Sleep",
+      "chapter": 4,
+      "section": 2
+    },
+    {
+      "file": "en/05-footprints-01-cover.png",
+      "title": "Cover",
+      "chapter": 5,
+      "section": 0,
+      "full": "en/05-footprints-01-cover-full.webp"
+    },
+    {
+      "file": "en/05-footprints-02-map.png",
+      "title": "Journey map",
+      "chapter": 5,
+      "section": 0,
+      "full": "en/05-footprints-02-map-full.webp"
+    },
+    {
+      "file": "en/05-footprints-03-timeline.png",
+      "title": "Timeline",
+      "chapter": 5,
+      "section": 0,
+      "full": "en/05-footprints-03-timeline-full.webp"
+    },
+    {
+      "file": "en/05-footprints-04-tips.png",
+      "title": "Route details",
+      "chapter": 5,
+      "section": 0,
+      "full": "en/05-footprints-04-tips-full.webp"
+    },
+    {
+      "file": "en/06-taste-01-cover.png",
+      "title": "Cover",
+      "chapter": 6,
+      "section": 0,
+      "full": "en/06-taste-01-cover-full.webp"
+    },
+    {
+      "file": "en/06-taste-02-map.png",
+      "title": "Journey map",
+      "chapter": 6,
+      "section": 0,
+      "full": "en/06-taste-02-map-full.webp"
+    },
+    {
+      "file": "en/06-taste-03-timeline.png",
+      "title": "Timeline",
+      "chapter": 6,
+      "section": 0,
+      "full": "en/06-taste-03-timeline-full.webp"
+    },
+    {
+      "file": "en/06-taste-04-tips.png",
+      "title": "Route details",
+      "chapter": 6,
+      "section": 0,
+      "full": "en/06-taste-04-tips-full.webp"
+    },
+    {
+      "file": "en/07-architecture-01-cover.png",
+      "title": "Cover",
+      "chapter": 7,
+      "section": 0,
+      "full": "en/07-architecture-01-cover-full.webp"
+    },
+    {
+      "file": "en/07-architecture-02-map.png",
+      "title": "Journey map",
+      "chapter": 7,
+      "section": 0,
+      "full": "en/07-architecture-02-map-full.webp"
+    },
+    {
+      "file": "en/07-architecture-03-timeline.png",
+      "title": "Timeline",
+      "chapter": 7,
+      "section": 0,
+      "full": "en/07-architecture-03-timeline-full.webp"
+    },
+    {
+      "file": "en/07-architecture-04-tips.png",
+      "title": "Route details",
+      "chapter": 7,
+      "section": 0,
+      "full": "en/07-architecture-04-tips-full.webp"
+    },
+    {
+      "file": "en/08-soul-01-cover.png",
+      "title": "Cover",
+      "chapter": 8,
+      "section": 0,
+      "full": "en/08-soul-01-cover-full.webp"
+    },
+    {
+      "file": "en/08-soul-02-map.png",
+      "title": "Journey map",
+      "chapter": 8,
+      "section": 0,
+      "full": "en/08-soul-02-map-full.webp"
+    },
+    {
+      "file": "en/08-soul-03-timeline.png",
+      "title": "Timeline",
+      "chapter": 8,
+      "section": 0,
+      "full": "en/08-soul-03-timeline-full.webp"
+    },
+    {
+      "file": "en/08-soul-04-tips.png",
+      "title": "Route details",
+      "chapter": 8,
+      "section": 0,
+      "full": "en/08-soul-04-tips-full.webp"
+    },
+    {
+      "file": "en/09-thousand-01-cover.png",
+      "title": "Cover",
+      "chapter": 9,
+      "section": 0,
+      "full": "en/09-thousand-01-cover-full.webp"
+    },
+    {
+      "file": "en/09-thousand-02-map.png",
+      "title": "Journey map",
+      "chapter": 9,
+      "section": 0,
+      "full": "en/09-thousand-02-map-full.webp"
+    },
+    {
+      "file": "en/09-thousand-03-timeline.png",
+      "title": "Timeline",
+      "chapter": 9,
+      "section": 0,
+      "full": "en/09-thousand-03-timeline-full.webp"
+    },
+    {
+      "file": "en/09-thousand-04-tips.png",
+      "title": "Route details",
+      "chapter": 9,
+      "section": 0,
+      "full": "en/09-thousand-04-tips-full.webp"
+    },
+    {
+      "file": "en/10-01-fullmap.png",
+      "title": "Full-screen map",
+      "chapter": 10,
+      "section": 0
+    },
+    {
+      "file": "en/10-02-time.png",
+      "title": "Edit a stop time",
+      "chapter": 10,
+      "section": 0
+    },
+    {
+      "file": "en/10-03-controls.png",
+      "title": "Trip controls",
+      "chapter": 10,
+      "section": 0
+    },
+    {
+      "file": "en/10-04-preferences.png",
+      "title": "Preferences",
+      "chapter": 10,
+      "section": 0,
+      "full": "en/10-04-preferences-full.webp"
+    },
+    {
+      "file": "en/10-05-chat.png",
+      "title": "Trip assistant",
+      "chapter": 10,
+      "section": 0,
+      "full": "en/10-05-chat-full.webp"
+    },
+    {
+      "file": "en/10-06-add.png",
+      "title": "Add a stop",
+      "chapter": 10,
+      "section": 0
+    },
+    {
+      "file": "en/10-07-swap.png",
+      "title": "Swap a stop",
+      "chapter": 10,
+      "section": 0
+    },
+    {
+      "file": "en/10-08-checkin.png",
+      "title": "Check in",
+      "chapter": 10,
+      "section": 0
+    },
+    {
+      "file": "en/10-09-empty.png",
+      "title": "Start a new trip",
+      "chapter": 10,
+      "section": 0,
+      "full": "en/10-09-empty-full.webp"
+    },
+    {
+      "file": "en/11-footprints-01-answer.png",
+      "title": "Question 1 / 10 · Answered",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-01.png",
+      "title": "Question 1 / 10",
+      "chapter": 11,
+      "section": 4,
+      "full": "en/11-footprints-01-full.webp"
+    },
+    {
+      "file": "en/11-footprints-02.png",
+      "title": "Question 2 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-03.png",
+      "title": "Question 3 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-04.png",
+      "title": "Question 4 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-05.png",
+      "title": "Question 5 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-06.png",
+      "title": "Question 6 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-07.png",
+      "title": "Question 7 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-08.png",
+      "title": "Question 8 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-09.png",
+      "title": "Question 9 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/11-footprints-10.png",
+      "title": "Question 10 / 10",
+      "chapter": 11,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-01-answer.png",
+      "title": "Question 1 / 10 · Answered",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-01.png",
+      "title": "Question 1 / 10",
+      "chapter": 12,
+      "section": 4,
+      "full": "en/12-taste-01-full.webp"
+    },
+    {
+      "file": "en/12-taste-02.png",
+      "title": "Question 2 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-03.png",
+      "title": "Question 3 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-04.png",
+      "title": "Question 4 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-05.png",
+      "title": "Question 5 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-06.png",
+      "title": "Question 6 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-07.png",
+      "title": "Question 7 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-08.png",
+      "title": "Question 8 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-09.png",
+      "title": "Question 9 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/12-taste-10.png",
+      "title": "Question 10 / 10",
+      "chapter": 12,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-01-answer.png",
+      "title": "Question 1 / 10 · Answered",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-01.png",
+      "title": "Question 1 / 10",
+      "chapter": 13,
+      "section": 4,
+      "full": "en/13-architecture-01-full.webp"
+    },
+    {
+      "file": "en/13-architecture-02.png",
+      "title": "Question 2 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-03.png",
+      "title": "Question 3 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-04.png",
+      "title": "Question 4 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-05.png",
+      "title": "Question 5 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-06.png",
+      "title": "Question 6 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-07.png",
+      "title": "Question 7 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-08.png",
+      "title": "Question 8 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-09.png",
+      "title": "Question 9 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/13-architecture-10.png",
+      "title": "Question 10 / 10",
+      "chapter": 13,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-01-answer.png",
+      "title": "Question 1 / 10 · Answered",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-01.png",
+      "title": "Question 1 / 10",
+      "chapter": 14,
+      "section": 4,
+      "full": "en/14-soul-01-full.webp"
+    },
+    {
+      "file": "en/14-soul-02.png",
+      "title": "Question 2 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-03.png",
+      "title": "Question 3 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-04.png",
+      "title": "Question 4 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-05.png",
+      "title": "Question 5 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-06.png",
+      "title": "Question 6 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-07.png",
+      "title": "Question 7 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-08.png",
+      "title": "Question 8 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-09.png",
+      "title": "Question 9 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/14-soul-10.png",
+      "title": "Question 10 / 10",
+      "chapter": 14,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-01-answer.png",
+      "title": "Question 1 / 10 · Answered",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-01.png",
+      "title": "Question 1 / 10",
+      "chapter": 15,
+      "section": 4,
+      "full": "en/15-thousand-01-full.webp"
+    },
+    {
+      "file": "en/15-thousand-02.png",
+      "title": "Question 2 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-03.png",
+      "title": "Question 3 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-04.png",
+      "title": "Question 4 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-05.png",
+      "title": "Question 5 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-06.png",
+      "title": "Question 6 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-07.png",
+      "title": "Question 7 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-08.png",
+      "title": "Question 8 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-09.png",
+      "title": "Question 9 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/15-thousand-10.png",
+      "title": "Question 10 / 10",
+      "chapter": 15,
+      "section": 4
+    },
+    {
+      "file": "en/16-01-explore.png",
+      "title": "Featured places",
+      "chapter": 16,
+      "section": 1,
+      "full": "en/16-01-explore-full.webp"
+    },
+    {
+      "file": "en/16-02-filters.png",
+      "title": "Filters",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-03-bikes.png",
+      "title": "TNGo stations",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-04-search.png",
+      "title": "Search results",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-04a-cover.png",
+      "title": "Independence Palace · Overview",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-05-detail.png",
+      "title": "Story",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-06-detail.png",
+      "title": "Highlights",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-07-detail.png",
+      "title": "Visitor tips",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-08-guide.png",
+      "title": "Ask SaiGonPass",
+      "chapter": 16,
+      "section": 1
+    },
+    {
+      "file": "en/16-09-map.png",
+      "title": "Explore on the map",
+      "chapter": 16,
+      "section": 1,
+      "full": "en/16-09-map-full.webp"
+    },
+    {
+      "file": "en/17-01-lens.png",
+      "title": "Camera and scanner",
+      "chapter": 17,
+      "section": 3
+    },
+    {
+      "file": "en/17-02-qr.png",
+      "title": "Enter a QR code",
+      "chapter": 17,
+      "section": 3
+    },
+    {
+      "file": "en/18-01-quest.png",
+      "title": "Quiz",
+      "chapter": 18,
+      "section": 5,
+      "full": "en/18-01-quest-full.webp"
+    },
+    {
+      "file": "en/18-02-quest.png",
+      "title": "Photo",
+      "chapter": 18,
+      "section": 5,
+      "full": "en/18-02-quest-full.webp"
+    },
+    {
+      "file": "en/18-03-quest.png",
+      "title": "Story",
+      "chapter": 18,
+      "section": 5,
+      "full": "en/18-03-quest-full.webp"
+    },
+    {
+      "file": "en/18-04-quest.png",
+      "title": "Discovery",
+      "chapter": 18,
+      "section": 5,
+      "full": "en/18-04-quest-full.webp"
+    },
+    {
+      "file": "en/18-05-quest.png",
+      "title": "Experience",
+      "chapter": 18,
+      "section": 5,
+      "full": "en/18-05-quest-full.webp"
+    },
+    {
+      "file": "en/18-06-quest.png",
+      "title": "Community",
+      "chapter": 18,
+      "section": 5,
+      "full": "en/18-06-quest-full.webp"
+    },
+    {
+      "file": "en/19-01-profile.png",
+      "title": "My passport",
+      "chapter": 19,
+      "section": 5,
+      "full": "en/19-01-profile-full.webp"
+    },
+    {
+      "file": "en/19-02-stamps.png",
+      "title": "Journey stamps",
+      "chapter": 19,
+      "section": 5
+    },
+    {
+      "file": "en/19-03-menu.png",
+      "title": "Companion menu",
+      "chapter": 19,
+      "section": 5
+    },
+    {
+      "file": "en/20-01-passes.png",
+      "title": "Choose a pass",
+      "chapter": 20,
+      "section": 5,
+      "full": "en/20-01-passes-full.webp"
+    },
+    {
+      "file": "en/20-02-group.png",
+      "title": "Common Ground",
+      "chapter": 20,
+      "section": 5,
+      "full": "en/20-02-group-full.webp"
+    },
+    {
+      "file": "en/21-01-login.png",
+      "title": "Sign in",
+      "chapter": 21,
+      "section": 5,
+      "full": "en/21-01-login-full.webp"
+    },
+    {
+      "file": "en/21-02-register.png",
+      "title": "Create an account",
+      "chapter": 21,
+      "section": 5,
+      "full": "en/21-02-register-full.webp"
+    },
+    {
+      "file": "en/22-01-privacy.png",
+      "title": "Privacy policy",
+      "chapter": 22,
+      "section": 5,
+      "full": "en/22-01-privacy-full.webp"
+    },
+    {
+      "file": "en/22-02-terms.png",
+      "title": "Terms of use",
+      "chapter": 22,
+      "section": 5,
+      "full": "en/22-02-terms-full.webp"
+    }
+  ]
+}

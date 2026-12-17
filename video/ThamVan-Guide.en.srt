@@ -1,0 +1,168 @@
+1
+00:00:00,000 --> 00:00:03,920
+Hey, explorer! I'm Thám Văn.
+
+2
+00:00:04,000 --> 00:00:07,920
+Ready to see Saigon together?
+
+3
+00:00:08,000 --> 00:00:11,920
+Ever walked past a building a hundred times,
+
+4
+00:00:12,000 --> 00:00:15,920
+and wondered what went on inside?
+
+5
+00:00:16,000 --> 00:00:19,920
+Let's find out. Open the app.
+
+6
+00:00:20,000 --> 00:00:22,920
+What should you call me?
+
+7
+00:00:23,000 --> 00:00:25,920
+Pick a name and tap Continue.
+
+8
+00:00:26,000 --> 00:00:28,920
+Now, choose a color.
+
+9
+00:00:29,000 --> 00:00:33,920
+Try a new hairstyle, a conical hat, or even glasses.
+
+10
+00:00:34,000 --> 00:00:37,920
+Tap Save Changes. We're a team!
+
+11
+00:00:38,000 --> 00:00:41,920
+So, how would you like to explore Saigon?
+
+12
+00:00:42,000 --> 00:00:45,920
+You could step back in time, taste the local food,
+
+13
+00:00:46,000 --> 00:00:49,920
+look up at the architecture, meet the locals,
+
+14
+00:00:50,000 --> 00:00:53,920
+or try a little of everything.
+
+15
+00:00:54,000 --> 00:00:57,920
+Let's pick The Footprints of Saigon. Tap Personalize.
+
+16
+00:00:58,000 --> 00:01:01,920
+Ten quick questions will help me plan your trip.
+
+17
+00:01:02,000 --> 00:01:05,920
+Which era of Saigon would you visit?
+
+18
+00:01:06,000 --> 00:01:09,920
+Tap your favorite, then hit Continue.
+
+19
+00:01:10,000 --> 00:01:13,920
+Choose what fits your interests and your schedule.
+
+20
+00:01:14,000 --> 00:01:17,920
+Not sure? Just skip that one.
+
+21
+00:01:18,000 --> 00:01:22,920
+Anywhere else you'd love to go? Add it, then tap View Trip.
+
+22
+00:01:23,000 --> 00:01:28,920
+Here we go! See how the stops connect on your map?
+
+23
+00:01:29,000 --> 00:01:32,920
+Tap a pin to explore a stop.
+
+24
+00:01:33,000 --> 00:01:36,920
+Open Schedule to see what's next.
+
+25
+00:01:37,000 --> 00:01:41,920
+You'll find opening hours and travel times between stops.
+
+26
+00:01:42,000 --> 00:01:46,920
+Check the estimated cost, and adjust your start time.
+
+27
+00:01:47,000 --> 00:01:52,920
+Want to go somewhere else? Tap Swap and pick a new stop.
+
+28
+00:01:53,000 --> 00:01:58,920
+When you arrive, tap Visited to save your check-in.
+
+29
+00:01:59,000 --> 00:02:03,920
+It's almost lunchtime. How about something local?
+
+30
+00:02:04,000 --> 00:02:09,919
+Here's a preview of how a lunchtime suggestion could look.
+
+31
+00:02:10,000 --> 00:02:14,920
+If a place is closed, just swap it out on the map.
+
+32
+00:02:15,000 --> 00:02:18,920
+Spot a landmark you don't recognize?
+
+33
+00:02:19,000 --> 00:02:23,920
+Open Lens AI, tap the camera, and allow access.
+
+34
+00:02:24,000 --> 00:02:27,920
+Center the detail you'd like to explore.
+
+35
+00:02:28,000 --> 00:02:31,920
+Lens can suggest a name and a few facts.
+
+36
+00:02:32,000 --> 00:02:34,920
+Check the sign to make sure.
+
+37
+00:02:35,000 --> 00:02:37,920
+Open Quests for a quiz,
+
+38
+00:02:38,000 --> 00:02:41,920
+snap a photo, or share your story.
+
+39
+00:02:42,000 --> 00:02:45,920
+Correct answers earn you Saigon Marks.
+
+40
+00:02:46,000 --> 00:02:51,920
+Coins and vouchers are still a concept. You can't redeem them yet.
+
+41
+00:02:52,000 --> 00:02:55,920
+Saigon's full of stories. Let's go find yours!
+
+42
+00:02:56,000 --> 00:02:59,920
+Thám Văn. Your Saigon, your story!
+

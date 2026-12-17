@@ -84,11 +84,10 @@ function collectSources(p: HcmPlace, v?: VerificationEntry): PlaceSource[] {
 export function describe(p: HcmPlace, lang: Locale): Detail {
   const base = brief(p);
   const tr = p.translations[lang] || p.translations.vi;
-  const rawStory =
-    tr.story && !tr.story.startsWith('Không có tư liệu') ? tr.story.trim() : '';
+  const rawStory = tr.story && !tr.story.startsWith('Không có tư liệu') ? tr.story.trim() : '';
   const story = rawStory && rawStory !== tr.summary ? rawStory : '';
   const rawHistory =
-    p.history && !p.history.startsWith('Không có tư liệu') ? p.history.trim() : '';
+    lang === 'vi' && p.history && !p.history.startsWith('Không có tư liệu') ? p.history.trim() : '';
   const history =
     rawHistory && rawHistory !== story && rawHistory !== tr.summary ? rawHistory : undefined;
 
@@ -149,7 +148,16 @@ export function describe(p: HcmPlace, lang: Locale): Detail {
     ...(extra.highlights?.length ? { highlights: extra.highlights } : {}),
     ...(extra.tips.length ? { tips: extra.tips } : {}),
     sources: collectSources(p, v),
-    ...(v?.note ? { verificationNote: v.note } : {}),
+    ...(v?.note
+      ? {
+          verificationNote:
+            lang === 'vi'
+              ? v.note
+              : lang === 'en'
+                ? 'See the sources below for verification details.'
+                : '请参阅下方来源了解核实信息。',
+        }
+      : {}),
     ...(v?.checkedAt ? { checkedAt: v.checkedAt } : {}),
     ...(nearby.length ? { nearby } : {}),
     ...(tngoStations.length ? { tngoStations } : {}),
