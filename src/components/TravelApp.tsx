@@ -5,7 +5,7 @@ import SiteFooter from './SiteFooter';
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { Locale } from '@/lib/types';
-import { brand, translator } from '@/lib/locale-copy';
+import { brand, companionName, translator } from '@/lib/locale-copy';
 import { authDestination } from '@/lib/auth-return';
 import {
   defaults,
@@ -16,8 +16,17 @@ import {
   type Place,
   type Profile,
 } from '@/lib/journey';
-import { Compass, Route, ScanLine, Trophy, UserRound, Globe2, LoaderCircle } from 'lucide-react';
-import { Context, post, type Account, type MascotQuestion, type PassOrderSummary } from './session';
+import {
+  Compass,
+  Route,
+  ScanLine,
+  Trophy,
+  UserRound,
+  Globe2,
+  Shirt,
+  LoaderCircle,
+} from 'lucide-react';
+import { Context, post, type Account, type PassOrderSummary } from './session';
 import { pageText } from '@/lib/site-copy';
 import Film from './Film';
 import Brand from './Brand';
@@ -47,6 +56,14 @@ const valid = [
   'group',
 ];
 const key = 'tv:guest:2';
+function localizedProfile(profile: Profile, lang: Locale): Profile {
+  return {
+    ...profile,
+    lang,
+    name: companionName(profile.name, profile.lang, lang),
+    address: profile.address === greet(profile.lang) ? greet(lang) : profile.address,
+  };
+}
 const read = () => {
   try {
     return profileSchema.safeParse(JSON.parse(localStorage.getItem(key) || 'null')).data;
@@ -72,8 +89,7 @@ export default function TravelApp({
     [message, notice] = useState(''),
     [sync, setSync] = useState(''),
     [detail, show] = useState(''),
-    [overlay, setOverlay] = useState<'guide' | 'wardrobe' | null>(null),
-    [mascotQuestion, setMascotQuestion] = useState<MascotQuestion | null>(null);
+    [overlay, setOverlay] = useState<'guide' | 'wardrobe' | null>(null);
   const saves = useRef(Promise.resolve());
   const flushSave = useRef<(() => void) | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -122,7 +138,7 @@ export default function TravelApp({
     const path = initial.path,
       fromLink = location.pathname.length > 1;
     const local = guest
-      ? { ...guest, lang: fromLink ? initial.lang : guest.lang }
+      ? localizedProfile(guest, fromLink ? initial.lang : guest.lang)
       : defaults(initial.lang);
     setUser(local);
     const begin = (r: Profile) => {
@@ -159,7 +175,7 @@ export default function TravelApp({
         if (!live) return;
         const r =
           a.email && a.profile
-            ? { ...a.profile, lang: fromLink ? initial.lang : a.profile.lang }
+            ? localizedProfile(a.profile, fromLink ? initial.lang : a.profile.lang)
             : local;
         if (a.email) {
           savedProfile.current = JSON.stringify(a.profile);
@@ -272,8 +288,12 @@ export default function TravelApp({
   }, [user, account, ready, onboarding]);
   useEffect(() => {
     const flushOnLeave = () => {
-      const { user: currentUser, account: currentAccount, ready: isReady, onboarding: inIntro } =
-        latestState.current;
+      const {
+        user: currentUser,
+        account: currentAccount,
+        ready: isReady,
+        onboarding: inIntro,
+      } = latestState.current;
       if (!isReady || !currentAccount || inIntro) return;
       if (!currentUser.name.trim() || !currentUser.address.trim()) return;
       const snapshot = JSON.stringify(currentUser);
@@ -359,7 +379,11 @@ export default function TravelApp({
       }
       notice(
         nextVisited
-          ? t('Đã lưu dấu đã ghé trên thiết bị.', 'Saved check-in on this device.', '已保存打卡记录。')
+          ? t(
+              'Đã lưu dấu đã ghé trên thiết bị.',
+              'Saved check-in on this device.',
+              '已保存打卡记录。',
+            )
           : t('Đã bỏ đánh dấu đã ghé.', 'Removed check-in.', '已取消打卡。'),
       );
       return;
@@ -383,7 +407,10 @@ export default function TravelApp({
       })
       .catch(() => {
         setSync('failed');
-        setUser((u) => ({ ...u, done: wasVisited ? [...u.done, id] : u.done.filter((x) => x !== id) }));
+        setUser((u) => ({
+          ...u,
+          done: wasVisited ? [...u.done, id] : u.done.filter((x) => x !== id),
+        }));
         notice(
           t(
             'Chưa lưu được đánh dấu lên máy chủ.',
@@ -406,7 +433,7 @@ export default function TravelApp({
       savedProfile.current = undefined;
       gps.clearLocation();
       setAccount(null);
-      setUser(read() || defaults(user.lang));
+      setUser(localizedProfile(read() || defaults(user.lang), user.lang));
       setSync('');
       go('explore');
     } catch {
@@ -483,7 +510,6 @@ export default function TravelApp({
         save,
         toggleDone,
         recordOrder,
-        setMascotQuestion,
         add,
         back: () => go(previous.current.startsWith('auth') ? 'explore' : previous.current),
         logout,
@@ -511,6 +537,18 @@ export default function TravelApp({
               ))}
             </nav>
             <div className="tools">
+              {!protectedPage && !authPage && (
+                <button
+                  type="button"
+                  className="closet-shortcut"
+                  onClick={() => setOverlay('wardrobe')}
+                  title={t('Tủ đồ của ', 'Dress up ', '衣橱 · ') + user.name}
+                  aria-label={t('Tủ đồ của ', 'Dress up ', '衣橱 · ') + user.name}
+                >
+                  <Shirt size={19} />
+                  <span>{t('Tủ đồ', 'Wardrobe', '衣橱')}</span>
+                </button>
+              )}
               <label className="language-switch">
                 <Globe2 size={18} />
                 {user.lang.toUpperCase()}
@@ -519,10 +557,7 @@ export default function TravelApp({
                   value={user.lang}
                   onChange={(e) => {
                     const lang = e.target.value as Locale;
-                    update({
-                      lang,
-                      address: user.address === greet(user.lang) ? greet(lang) : user.address,
-                    });
+                    update(localizedProfile(user, lang));
                     history.replaceState(
                       { page },
                       '',
@@ -547,7 +582,7 @@ export default function TravelApp({
             </div>
           </div>
         </header>
-        <main className="wrap">
+        <main className="wrap" key={page}>
           {protectedPage && (!account || (page === 'admin' && !account.admin)) ? (
             <div className="stack">
               <h1>
@@ -594,7 +629,6 @@ export default function TravelApp({
             <Flight
               user={user}
               page={page}
-              question={mascotQuestion}
               tools={{
                 update,
                 ask: () => setOverlay('guide'),

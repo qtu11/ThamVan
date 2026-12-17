@@ -5,6 +5,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Shirt,
+  Undo2,
+  Rotate3D,
+  Sparkles,
   Shuffle,
   Smile,
   Scissors,
@@ -25,6 +28,7 @@ import {
   type LookKey,
 } from '@/lib/wardrobe';
 import MascotArt, { type Pose } from './MascotArt';
+import May3D from './May3D';
 import s from './Wardrobe.module.css';
 
 type Props = { user: Profile; update: (change: Partial<Profile>) => void };
@@ -127,8 +131,56 @@ const poses: Pose[] = [
   'star',
   'think',
   'happy',
+  'pho',
+  'coffee',
+  'guitar',
+  'lantern',
+  'lotus',
+  'coconut',
+  'banhmi',
+  'kite',
+  'laptop',
+  'flag',
+  'point',
+  'book',
+  'phone',
+  'travel',
+  'sleep',
 ];
-export default function Wardrobe({ user: r, update }: Props) {
+const looks = [
+  { outfit: 0, coat: 0, hat: 0, prop: 0, accessory: 3, label: ['Du khảo', 'Explorer', '探险家'] },
+  { outfit: 7, coat: 1, hat: 0, prop: 2, accessory: 0, label: ['Hội đèn', 'Lanterns', '灯会'] },
+  { outfit: 5, coat: 8, hat: 2, prop: 5, accessory: 1, label: ['Nhiếp ảnh', 'Camera', '摄影师'] },
+  { outfit: 3, coat: 4, hat: 1, prop: 1, accessory: 2, label: ['Gấm hoa', 'Silk', '锦花'] },
+  { outfit: 9, coat: 6, hat: 3, prop: 0, accessory: 5, label: ['Dạo phố', 'Stroll', '散步'] },
+] as const;
+type Snapshot = Pick<Profile, LookKey | 'motion' | 'size'>;
+function snapshot(r: Profile) {
+  return Object.fromEntries(
+    [...Object.keys(originalLook), 'motion', 'size'].map((k) => [k, r[k as keyof Snapshot]]),
+  ) as Snapshot;
+}
+export default function Wardrobe({ user: r, update: apply }: Props) {
+  const [past, remember] = useState<Snapshot[]>([]);
+  const [angle, rotate] = useState(0);
+  const [three, available] = useState(false);
+  const drag = useRef<{ x: number; start: number; slid: boolean } | null>(null);
+  const options = useRef<HTMLDivElement>(null);
+  function update(change: Partial<Profile>) {
+    remember((h) => [...h.slice(-19), snapshot(r)]);
+    apply(change);
+  }
+  function resetPose() {
+    show(0);
+    rotate(0);
+  }
+  function undo() {
+    const last = past.at(-1);
+    if (!last) return;
+    remember(past.slice(0, -1));
+    apply(last);
+    resetPose();
+  }
   const [tab, select] = useState(0),
     [pose, show] = useState(0),
     [gear, setGear] = useState<'hat' | 'accessory' | 'prop'>('hat');
@@ -150,7 +202,7 @@ export default function Wardrobe({ user: r, update }: Props) {
       extra.hat = 1;
     }
     update({ ...extra, [k]: i });
-    show(0);
+    resetPose();
   }
   function swatches(k: 'coat' | 'skin' | 'face' | 'dye', label: string) {
     const palette = { coat: cloth, skin, face: cheeks, dye: hairDye }[k];
@@ -207,6 +259,34 @@ export default function Wardrobe({ user: r, update }: Props) {
       </div>
     );
   }
+  const poseNames = [
+    t('Đứng', 'Stand', '站立'),
+    t('Vẫy tay', 'Wave', '挥手'),
+    t('Nhảy', 'Jump', '跳跃'),
+    t('Thả tim', 'Love', '爱心'),
+    t('Bay', 'Fly', '飞行'),
+    t('Bản đồ', 'Map', '地图'),
+    t('Đi bộ', 'Walk', '步行'),
+    t('Chụp ảnh', 'Photo', '拍照'),
+    t('Ngôi sao', 'Star', '星星'),
+    t('Suy nghĩ', 'Think', '思考'),
+    t('Vui vẻ', 'Cheer', '开心'),
+    t('Ăn phở', 'Phở', '河粉'),
+    t('Cà phê', 'Coffee', '咖啡'),
+    t('Gảy đàn', 'Guitar', '吉他'),
+    t('Đèn lồng', 'Lantern', '灯笼'),
+    t('Hoa sen', 'Lotus', '莲花'),
+    t('Dừa tươi', 'Coconut', '椰子'),
+    t('Bánh mì', 'Bánh mì', '面包'),
+    t('Thả diều', 'Kite', '放风筝'),
+    t('Laptop', 'Laptop', '电脑'),
+    t('Cờ nhỏ', 'Flag', '旗子'),
+    t('Chỉ lối', 'Point', '指路'),
+    t('Đọc sách', 'Read', '阅读'),
+    t('Điện thoại', 'Phone', '手机'),
+    t('Du lịch', 'Travel', '旅行'),
+    t('Ngủ', 'Sleep', '睡觉'),
+  ];
   const motions = [
     [
       'lively',
@@ -244,18 +324,70 @@ export default function Wardrobe({ user: r, update }: Props) {
   return (
     <div className={s.studio} data-wardrobe="">
       <div className={s.stage}>
-        <div className={s.stamp}>{brand(r.lang)}</div>
+        <div className={s.stamp}>
+          {brand(r.lang)} · {three ? '3D' : '2D'}
+        </div>
+        {three && (
+          <button
+            className={s.reset}
+            type="button"
+            onClick={() => rotate(0)}
+            aria-label={t('Nhìn thẳng', 'Face forward', '正面')}
+          >
+            <Rotate3D size={19} />
+            360°
+          </button>
+        )}
         <button
           type="button"
           className={s.preview}
           data-motion={tab === 4 ? r.motion : undefined}
           data-size={tab === 4 ? r.size : undefined}
           aria-label={t('Thử dáng khác', 'Try another pose', '试试其他姿势')}
-          onClick={() => show((pose + 1) % poses.length)}
+          onPointerDown={(e) => {
+            if (!three || !e.isPrimary || e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = { x: e.clientX, start: angle, slid: false };
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const dx = e.clientX - drag.current.x;
+            if (Math.abs(dx) > 4) drag.current.slid = true;
+            if (drag.current.slid)
+              rotate(drag.current.start + (dx * 360) / e.currentTarget.clientWidth);
+          }}
+          onPointerCancel={() => {
+            drag.current = null;
+          }}
+          onKeyDown={(e) => {
+            if (three && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+              e.preventDefault();
+              rotate(angle + (e.key === 'ArrowRight' ? 30 : -30));
+            }
+          }}
+          onClick={(e) => {
+            if (!e.detail || !drag.current?.slid) show((pose + 1) % poses.length);
+            drag.current = null;
+          }}
         >
-          <MascotArt profile={r} pose={poses[pose]} />
+          <May3D profile={r} pose={poses[pose]} angle={angle} studio onReady={available} />
         </button>
-        <div className={s.poses}>
+        {three && (
+          <label className={s.turn}>
+            <span>{t('Kéo để xoay', 'Drag to turn', '拖动旋转')}</span>
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              value={Math.round(
+                Math.abs(angle) <= 180 ? angle : (((angle % 360) + 540) % 360) - 180,
+              )}
+              onChange={(e) => rotate(+e.target.value)}
+              aria-label={t('Góc xoay', 'Rotation', '旋转角度')}
+            />
+          </label>
+        )}
+        <div className={s.poses} data-pose-controls="">
           <button
             type="button"
             aria-label={t('Dáng trước', 'Previous pose', '上一个姿势')}
@@ -264,7 +396,7 @@ export default function Wardrobe({ user: r, update }: Props) {
             <ChevronLeft size={17} />
           </button>
           <span>
-            {t('Thử dáng', 'Pose', '姿势')} {pose + 1}/{poses.length}
+            {poseNames[pose]} · {pose + 1}/{poses.length}
           </span>
           <button
             type="button"
@@ -276,19 +408,53 @@ export default function Wardrobe({ user: r, update }: Props) {
         </div>
       </div>
       <div className={s.picker}>
-        <div className={s.tabs} role="group" aria-label={t('Tùy chỉnh', 'Customize', '自定义')}>
+        <div
+          className={s.tabs}
+          data-look-tabs=""
+          role="group"
+          aria-label={t('Tùy chỉnh', 'Customize', '自定义')}
+        >
           {tabs.map(([Icon, label], i) => (
-            <button type="button" key={label} onClick={() => select(i)} aria-pressed={tab === i}>
+            <button
+              type="button"
+              key={label}
+              onClick={() => {
+                select(i);
+                options.current?.scrollTo(0, 0);
+              }}
+              aria-pressed={tab === i}
+            >
               <Icon size={19} />
               {label}
             </button>
           ))}
         </div>
-        <div className={s.options}>
+        <div className={s.options} ref={options}>
           {tab === 0 && (
             <>
               {swatches('coat', t('Màu áo', 'Fabric', '衣服颜色'))}
               {tiles('outfit')}
+              <div className={s.collection}>
+                <b>
+                  <Sparkles size={14} /> {t('Bộ phối sẵn', 'Complete looks', '精选搭配')}
+                </b>
+                <div>
+                  {looks.map(({ label, ...preset }, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-pressed={Object.entries(preset).every(([k, v]) => r[k as LookKey] === v)}
+                      onClick={() => {
+                        update(preset);
+                        resetPose();
+                      }}
+                    >
+                      <MascotArt profile={{ ...r, ...preset }} still />
+                      <small>{label[{ vi: 0, en: 1, zh: 2 }[r.lang]]}</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </>
           )}
           {tab === 1 && (
@@ -325,7 +491,7 @@ export default function Wardrobe({ user: r, update }: Props) {
           )}
           {tab === 3 && (
             <>
-              <div className={s.pills}>
+              <div className={s.pills} data-gear-tabs="">
                 {(
                   [
                     ['hat', t('Nón', 'Hats', '帽子')],
@@ -396,11 +562,15 @@ export default function Wardrobe({ user: r, update }: Props) {
           )}
         </div>
         <div className={s.tools}>
+          <button type="button" disabled={!past.length} onClick={undo}>
+            <Undo2 size={16} />
+            {t('Hoàn tác', 'Undo', '撤销')}
+          </button>
           <button
             type="button"
             onClick={() => {
               update(shuffleLook());
-              show(0);
+              resetPose();
             }}
           >
             <Shuffle size={16} />
@@ -410,7 +580,7 @@ export default function Wardrobe({ user: r, update }: Props) {
             type="button"
             onClick={() => {
               update(originalLook);
-              show(0);
+              resetPose();
             }}
           >
             <RotateCcw size={15} />

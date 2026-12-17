@@ -9,7 +9,20 @@ import {
   useState,
 } from 'react';
 import type { Map as VectorMap } from 'maplibre-gl';
-import { Check, LocateFixed, Maximize2, Minimize2, Plus, Minus, Scan, RefreshCw, X, LoaderCircle, MapPin, MapPinned } from 'lucide-react';
+import {
+  Check,
+  LocateFixed,
+  Maximize2,
+  Minimize2,
+  Plus,
+  Minus,
+  Scan,
+  RefreshCw,
+  X,
+  LoaderCircle,
+  MapPin,
+  MapPinned,
+} from 'lucide-react';
 import { type Place, type Point, centre, distance } from '@/lib/journey';
 import {
   type View,
@@ -32,15 +45,17 @@ import s from './PlacesMap.module.css';
 
 type Props = {
   rows: Place[];
+  planner?: boolean;
   route?: boolean;
   allowNoImage?: boolean;
   append?: (id: string) => void;
   paths?: Point[][];
-  target?: { id: string };
+  target?: { id: string; ride?: boolean };
   replace?: (id: string) => void;
 };
 export default function PlacesMap({
   rows,
+  planner = false,
   route = false,
   allowNoImage = false,
   target,
@@ -64,6 +79,7 @@ export default function PlacesMap({
   const [suggesting, suggest] = useState(false);
   const [anchor, pin] = useState<Point>(centre);
   const [limit, more] = useState(40);
+  const [autoRide, setAutoRide] = useState<{ id: string; seq: number } | null>(null);
   useEffect(() => more(40), [cluster]);
   const overview = useRef(true);
   const following = useRef(true);
@@ -135,7 +151,7 @@ export default function PlacesMap({
     [view, size, points, selected, route, append, filter],
   );
   const extras = useMemo(() => {
-    if (!route || !append) return [];
+    if (!route || !append || (planner && !full)) return [];
     const spots: { p: Place; x: number; y: number }[] = [];
     const busy = markers.map(([m]) => m);
     const options = candidates.flatMap((p) => {
@@ -168,7 +184,7 @@ export default function PlacesMap({
       if (spots.length >= Math.max(7, Math.round((size.width * size.height) / 24000))) break;
     }
     return spots;
-  }, [route, append, candidates, size, markers, view, place, selected, reserve]);
+  }, [route, append, candidates, size, markers, view, place, selected, reserve, planner, full]);
   function browse(value: Filter) {
     overview.current = false;
     category(value);
@@ -216,13 +232,18 @@ export default function PlacesMap({
   }, []);
 
   const routeBounds = () => [...points.map((m) => m.point), ...(paths?.flat() ?? [])];
+  // Keep the right edge clear for the zoom controls and photo badges.
+  function fitRoute(bounds: Point[], reserved = 0) {
+    if (!planner || size.width < 320) return fit(bounds, size, reserved);
+    return shift(fit(bounds, { ...size, width: size.width - 24 }, reserved), 12, 0);
+  }
   function reset(animate = true) {
     overview.current = true;
     suggest(false);
     group([]);
     select('');
     followDevice(false);
-    move(fit(routeBounds(), size), animate);
+    move(fitRoute(routeBounds()), animate);
   }
   function choose(p: Place) {
     overview.current = false;
@@ -242,7 +263,8 @@ export default function PlacesMap({
     suggest(false);
     const first = route ? places[0] : (points[0]?.p ?? places[0]);
     const nearDevice = !!spot && following.current && !!closest;
-    const showFirst = first && (!nearDevice || (first.point && distance(first.point, spot) < 1.8));
+    const showFirst =
+      !planner && first && (!nearDevice || (first.point && distance(first.point, spot) < 1.8));
     select(showFirst ? first.id : '');
     if (nearDevice && closest && !route) {
       move(centerOn(spot, 15.5, showFirst ? reserve / 2 : 0), false);
@@ -254,7 +276,7 @@ export default function PlacesMap({
     const nearby = bounds.filter((p) => distance(p, origin) < 2);
     move(
       limited
-        ? fit(bounds, size, showFirst ? reserve : 0)
+        ? fitRoute(bounds, showFirst ? reserve : 0)
         : fit(nearby.length > 1 ? nearby : [origin], size, showFirst ? reserve : 0),
       false,
     );
@@ -266,20 +288,21 @@ export default function PlacesMap({
   }, [signature, route, measured]);
   const fitRoad = useEffectEvent(() => {
     if (route && overview.current && !(spot && following.current) && !suggesting)
-      move(fit(routeBounds(), size, place ? reserve : 0));
+      move(fitRoute(routeBounds(), place ? reserve : 0));
   });
   useEffect(() => {
     if (measured && paths?.length) fitRoad();
   }, [measured, paths]);
-  const jump = useEffectEvent((id: string) => {
+  const jump = useEffectEvent((id: string, ride?: boolean) => {
     const point = rows.find((p) => p.id === id);
     if (point) {
       choose(point);
+      if (ride) setAutoRide((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
       shell.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
   });
   useEffect(() => {
-    if (measured && target) jump(target.id);
+    if (measured && target) jump(target.id, target.ride);
   }, [target, measured]);
   const track = useEffectEvent((fix: Point) => {
     if (!following.current) return;
@@ -320,14 +343,7 @@ export default function PlacesMap({
   const frame = useEffectEvent(() => {
     if (spot && following.current) move(centerOn(spot, view.zoom, place ? reserve / 2 : 0), false);
     else if (place?.point) move(centerOn(place.point, view.zoom, reserve / 2), false);
-    else if (route)
-      move(
-        fit(
-          points.map((m) => m.point),
-          size,
-        ),
-        false,
-      );
+    else if (route) move(fitRoute(routeBounds()), false);
   });
   useEffect(() => {
     if (previousSize.current.width && measured) frame();
@@ -389,13 +405,14 @@ export default function PlacesMap({
     : t('Định vị tôi', 'Locate me', '定位');
   return (
     <>
-      {append && !full && (
+      {append && !full && !planner && (
         <MapFilters active={filter} choose={browse} show={() => browse(filter)} />
       )}
       <section
         ref={shell}
         className={s.map}
         data-place-map=""
+        data-route={route}
         data-expanded={full}
         aria-label={t('Bản đồ địa điểm', 'Place map', '地点地图')}
         tabIndex={0}
@@ -465,8 +482,8 @@ export default function PlacesMap({
             {streets.map((d, i) => (
               <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round">
                 <path d={d} stroke="#ffffff" strokeWidth={9} />
-                <path d={d} stroke="#075b78" strokeWidth={6} />
-                <path d={d} stroke="#1692ae" strokeWidth={3} />
+                <path d={d} stroke="#124b3c" strokeWidth={6} />
+                <path d={d} stroke="#24846b" strokeWidth={3} />
               </g>
             ))}
           </svg>
@@ -694,7 +711,8 @@ export default function PlacesMap({
         {!suggesting && place && (
           <div className={s.bottom} data-map-tools="">
             <MapCard
-              key={place.id}
+              key={place.id + (autoRide && autoRide.id === place.id ? ':ride:' + autoRide.seq : '')}
+              initialRide={!!(autoRide && autoRide.id === place.id)}
               browse={() => browse(filter)}
               place={place}
               index={index}

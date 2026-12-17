@@ -94,7 +94,16 @@ export default function Quest() {
   }
   return (
     <div className="stack">
-      <h1>{titles.quest}</h1>
+      <header className="edition-head">
+        <em>
+          {t(
+            'Bạn hiểu thành phố đến đâu?',
+            'How well do you know the city?',
+            '你有多了解这座城市？',
+          )}
+        </em>
+        <h1>{titles.quest}</h1>
+      </header>
       <div className="chips scroller">
         {modes.map((n, i) => (
           <button
@@ -113,6 +122,10 @@ export default function Quest() {
         {subject?.image && (
           <button type="button" className="quiz-photo" onClick={() => show(subject.id)}>
             <img key={subject.id} src={subject.image} alt={subject.name} />
+            <span className="quiz-caption">
+              {subject.name}
+              <ArrowRight size={17} />
+            </span>
           </button>
         )}
         <section className="card panel">
@@ -120,8 +133,17 @@ export default function Quest() {
             quiz ? (
               <>
                 <span className="kicker">
-                  {r.quiz.length + 1}/3 · +15 {t('Dấu Ấn', 'Saigon Marks', '印记')}
+                  {r.quiz.length + 1}/{items.length} · +15 {t('Dấu Ấn', 'Saigon Marks', '印记')}
                 </span>
+                <div className="quiz-progress" aria-hidden="true">
+                  {items.map(([id]) => (
+                    <span
+                      key={id}
+                      data-complete={r.quiz.includes(id)}
+                      data-current={quiz[0] === id}
+                    />
+                  ))}
+                </div>
                 <h2>{quiz[1]}</h2>
                 {quiz.slice(2, 5).map((n, i) => (
                   <button
@@ -172,7 +194,7 @@ export default function Quest() {
                   select(
                     (nextQuery
                       ? catalog.find((p) => matches(p, nextQuery))
-                      : catalog.find((p) => p.id === sel) ?? catalog[0]
+                      : (catalog.find((p) => p.id === sel) ?? catalog[0])
                     )?.id || '',
                   );
                 }}

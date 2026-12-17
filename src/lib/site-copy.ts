@@ -2,7 +2,7 @@ import type { Translate } from './locale-copy';
 export function welcomeText(t: Translate, name = '{name}', edits?: Record<string, string>) {
   const headings = [
     t('Chọn ngôn ngữ', 'Choose your language', '选择语言'),
-    t('Đặt tên cho mình nhé!', 'Name your companion', '给我起个名字吧'),
+    t('Bạn muốn gọi mình là gì?', 'What will you call me?', '你想怎么称呼我？'),
     t('Xin chào, mình là ' + name + '!', 'Hi, I’m ' + name + '!', '你好，我是' + name + '！'),
     t('Bạn đến từ đâu?', 'Where are you from?', '你来自哪里？'),
     t('Mình gọi bạn là gì?', 'What should I call you?', '怎么称呼你？'),
@@ -16,9 +16,9 @@ export function welcomeText(t: Translate, name = '{name}', edits?: Record<string
       '你想用哪种语言和我聊天？',
     ),
     t(
-      'Cứ gọi mình là Mây, hoặc đặt cho mình một cái tên mới.',
-      'Pick a name for your new travel companion.',
-      '给你的旅行伙伴起个亲切的名字。',
+      'Mình là Thám Văn. Bạn có thể đặt biệt danh cho mình nếu thích.',
+      'I’m SaiGonPass. You can give me a nickname if you like.',
+      '我是 SaiGonPass。你也可以给我取个昵称。',
     ),
     t(
       'Rất vui được đồng hành cùng bạn. Mình sẽ tìm những góc Sài Gòn hợp gu bạn nhất.',

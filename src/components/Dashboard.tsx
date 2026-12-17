@@ -70,7 +70,7 @@ export default function Dashboard() {
       </div>
       <section className="survey-desk">
         <h2>
-          {t('Chân dung của Mây', 'Mây’s portrait', 'Mây 的画像')} <em>{answered}/50</em>
+          {t('Sở thích của bạn', 'Your travel preferences', '你的旅行偏好')} <em>{answered}/50</em>
         </h2>
         {answered ? (
           <>
@@ -89,7 +89,7 @@ export default function Dashboard() {
               })}
             </div>
             <p>
-              {t('Mây đã hiểu gu của bạn', 'Mây picked up your taste', 'Mây 读懂了你的偏好')}
+              {r.name+t(' đã ghi nhớ sở thích của bạn', ' knows what you like', ' 了解了你的偏好')}
               {r.topics.length ? ': ' + r.topics.map((k) => kinds[k]).join(' · ') : ''} ·{' '}
               {r.hours} {t('giờ mỗi ngày', 'hours a day', '小时/天')}
             </p>
@@ -115,9 +115,9 @@ export default function Dashboard() {
           <>
             <p>
               {t(
-                'Bạn chưa trả lời khảo sát sở thích. Mười phút trò chuyện sẽ giúp Mây xếp lịch đúng gu hơn.',
-                'You have not taken the taste survey yet. Ten minutes with Mây makes the plan fit you.',
-                '你还没有完成偏好问答。花十分钟，Mây 的计划会更合你心意。',
+                `Trả lời 10 câu hỏi để ${r.name} gợi ý hành trình hợp gu bạn.`,
+                `Answer 10 questions so ${r.name} can plan a trip around your interests.`,
+                `回答 10 个问题，让 ${r.name} 根据你的喜好安排行程。`,
               )}
             </p>
             <button className="primary" onClick={() => go('journey')}>

@@ -1,7 +1,7 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { ArrowRight, Search, X, MapPin } from 'lucide-react';
-import Companion from './Companion';
+import May3D from './May3D';
 import { useTrip, post } from './session';
 import { distance, labels, topics, fold, matches, type Place } from '@/lib/journey';
 export default function Guide({ close }: { close: () => void }) {
@@ -87,12 +87,21 @@ export default function Guide({ close }: { close: () => void }) {
           <X size={18} />
         </button>
         <div className="guide-heading">
-          <Companion
-            profile={r}
-            pose={
-              state === 'ask' ? 'wave' : state === 'wait' ? 'think' : list.length ? 'point' : 'map'
-            }
-          />
+          <div className="guide-may">
+            <May3D
+              studio
+              profile={r}
+              pose={
+                state === 'ask'
+                  ? 'wave'
+                  : state === 'wait'
+                    ? 'think'
+                    : list.length
+                      ? 'point'
+                      : 'map'
+              }
+            />
+          </div>
           <div>
             <b>{r.name}</b>
             <h3>{t('Bạn muốn đi đâu nhỉ?', 'What are you curious about?', '想探索什么？')}</h3>

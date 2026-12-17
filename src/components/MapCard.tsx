@@ -58,6 +58,7 @@ type Props = {
   browse: () => void;
   append?: (id: string) => void;
   collapse: () => void;
+  initialRide?: boolean;
 };
 export default function MapCard({
   place: p,
@@ -69,12 +70,16 @@ export default function MapCard({
   collapse,
   browse,
   append,
+  initialRide = false,
 }: Props) {
   const { spot, t, show, user, add, save, toggleDone } = useTrip();
-  const [ride, openRide] = useState('');
+  const [ride, openRide] = useState(initialRide ? p.id : '');
   const [rideMode, setRideMode] = useState<'grab' | 'transit'>('grab');
   const [traffic, setTraffic] = useState<'smooth' | 'busy'>('smooth');
-  const [openedAt, setOpenedAt] = useState(540);
+  const [openedAt, setOpenedAt] = useState(() => {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  });
   const [copied, copy] = useState(false);
   const km = p.point && spot ? distance(spot, p.point) : null;
   const originPoint = spot ?? centre;

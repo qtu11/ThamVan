@@ -96,8 +96,8 @@ export function groupsFor(marks: Mark[], selected: string, route: boolean) {
   }
   return result;
 }
-export function localTiles(view: View, size: Size) {
-  const z = clamp(Math.floor(view.zoom), 3, 19),
+export function localTiles(view: View, size: Size, maxZoom = 19) {
+  const z = clamp(Math.floor(view.zoom), 3, maxZoom),
     tile = 256 * 2 ** (view.zoom - z),
     max = 2 ** z;
   const c = world(view, z),

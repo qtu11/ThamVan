@@ -439,3 +439,347 @@
     position: relative;
   }
 }
+
+.dialog {
+  width: min(1100px, 96vw);
+  border-radius: 16px;
+  border: 1px solid #14483a;
+  background: var(--paper);
+  box-shadow: 0 18px 90px #0b2d2666;
+}
+.dialog section {
+  padding: 20px 25px;
+}
+.dialog header {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 13px;
+  margin-bottom: 16px;
+}
+.dialog h2 {
+  font: 900 clamp(20px, 2.1vw, 30px)/1.2 var(--display);
+  letter-spacing: -0.045em;
+}
+.dialog footer {
+  padding-top: 13px;
+  border-top: 1px solid var(--rule);
+  margin-top: 13px;
+}
+.studio {
+  gap: 22px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(420px, 1.12fr);
+}
+.stage {
+  border-radius: 11px;
+  background: var(--pale);
+  isolation: isolate;
+  min-height: 380px;
+}
+.stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--city) 18% bottom/auto 100%;
+  opacity: 0.5;
+  mask-image: linear-gradient(to bottom, #0006 8%, #000 67%, #0002);
+}
+.stage:before {
+  z-index: -1;
+  bottom: 19%;
+  opacity: 0.45;
+}
+.preview,
+.preview:active:not(:disabled) {
+  width: 90%;
+  height: 72%;
+  top: 7%;
+  cursor: grab;
+  touch-action: pan-y;
+  transform: none;
+  user-select: none;
+  filter: drop-shadow(1px 5px 3px #47230839);
+}
+.preview:active:not(:disabled) {
+  cursor: grabbing;
+}
+.stamp {
+  font: 700 12px/1.3 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  left: 14px;
+  top: 14px;
+  z-index: 1;
+}
+.reset,
+.turn,
+.poses {
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 12px;
+}
+.reset {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--paper);
+  z-index: 1;
+}
+.turn {
+  position: absolute;
+  bottom: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.turn input {
+  width: 126px;
+  accent-color: var(--jade);
+  margin: 0;
+  height: 30px;
+  cursor: ew-resize;
+}
+.poses {
+  bottom: 11px;
+  min-width: 215px;
+  border-radius: 9px;
+  padding: 2px;
+}
+.poses button {
+  width: 42px;
+  height: 39px;
+}
+.tabs {
+  gap: 3px;
+  background: #f1ead8;
+  border: 0;
+  padding: 4px;
+  border-radius: 10px;
+}
+.tabs button {
+  gap: 4px;
+  border-radius: 7px;
+  border: 0;
+  padding: 8px 1px;
+  font-weight: 600;
+}
+.tabs [aria-pressed='true'] {
+  background: var(--jade);
+  color: var(--paper);
+  box-shadow: 0 2px #bdab76;
+}
+.grid button,
+.faces button,
+.motions button,
+.collection button {
+  background: #fbf6e8;
+  border: 1px solid #ddd6be;
+  border-radius: 8px;
+}
+.grid button:hover > span,
+.collection button:hover svg {
+  scale: 1.06;
+}
+.grid button > span,
+.collection button svg {
+  transition: scale 0.22s;
+}
+.grid button > span {
+  height: 61px;
+}
+.options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  gap: 11px;
+  padding: 12px 2px;
+}
+.options button[aria-pressed='true']:not(.dots button) {
+  background: #f6e9c8;
+  border-color: var(--jade);
+}
+.collection > b {
+  display: flex;
+  gap: 6px;
+  color: var(--red);
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.collection > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.collection button {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  padding: 4px 0;
+}
+.collection button svg {
+  height: 67px;
+  width: 100%;
+}
+.collection small {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.tools {
+  gap: 5px;
+}
+.tools button {
+  min-height: 41px;
+}
+.dialog .studio {
+  height: clamp(380px, calc(100dvh - 220px), 565px);
+}
+.dialog .picker {
+  min-height: 0;
+}
+@media (max-width: 810px) {
+  .dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+  .dialog section {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: max(10px, env(safe-area-inset-top)) 13px max(5px, env(safe-area-inset-bottom));
+  }
+  .dialog header {
+    padding-bottom: 6px;
+    margin-bottom: 9px;
+  }
+  .dialog .studio {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+    grid-template-rows: clamp(170px, 32dvh, 330px) minmax(0, 1fr);
+  }
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .stage {
+    min-height: 0;
+    height: clamp(175px, 32dvh, 330px);
+    background: #f8f1de;
+  }
+  .stage:after {
+    background-size: cover;
+  }
+  .stamp {
+    font-size: 10px;
+    top: 12px;
+    left: 10px;
+    max-width: 27%;
+  }
+  .preview {
+    height: 91%;
+    top: 0;
+    width: 67%;
+  }
+  .turn {
+    bottom: 0;
+    gap: 3px;
+    font-size: 10px;
+  }
+  .turn input {
+    width: 81px;
+  }
+  .poses {
+    min-width: 0;
+    flex-direction: column;
+    bottom: 15%;
+    right: 6px;
+    left: auto;
+    transform: none;
+  }
+  .poses span {
+    max-width: 53px;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+  .poses button {
+    width: 39px;
+    height: 34px;
+  }
+  .reset {
+    font-size: 11px;
+    gap: 3px;
+    padding: 4px;
+    min-height: 32px;
+  }
+  .tools button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .tabs button {
+    font-size: 11px;
+  }
+  .options {
+    gap: 9px;
+  }
+  .grid button > span {
+    height: 51px;
+  }
+  .collection small,
+  .grid small {
+    font-size: 10px;
+  }
+  .collection button svg {
+    height: 54px;
+  }
+  .dialog footer {
+    padding: 8px 0 4px;
+    margin: 0;
+    gap: 18px;
+  }
+  .dialog footer button.primary {
+    flex: 1;
+    justify-content: center;
+  }
+  .dialog footer .plain {
+    min-width: 76px;
+  }
+}
+@media (max-height: 560px) {
+  .dialog section {
+    height: auto;
+  }
+  .dialog .studio {
+    display: grid;
+    grid-template-rows: auto;
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: 260px;
+  }
+  .options {
+    overflow: visible;
+  }
+}
+@media (max-width: 365px) {
+  .tools button {
+    font-size: 11px;
+  }
+  .tools button svg {
+    display: none;
+  }
+  .grid[data-kind='hair'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

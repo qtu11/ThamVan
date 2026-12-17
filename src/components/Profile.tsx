@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { post, useTrip } from './session';
 import { PlaceCard } from './Explore';
+import { PlaceImage } from './MapCard';
 import { commonGround, matches } from '@/lib/journey';
 import { useRoom } from './Room';
 import { brand } from '@/lib/locale-copy';
@@ -238,7 +239,10 @@ function Passes() {
   }
   return (
     <div className="stack">
-      <h1>{titles.passes}</h1>
+      <header className="edition-head">
+        <em>Thám Văn · SaiGonPass</em>
+        <h1>{titles.passes}</h1>
+      </header>
       <p>
         {t(
           'Đăng ký gói được lưu trực tiếp vào hồ sơ tài khoản của bạn.',
@@ -357,7 +361,10 @@ function Group() {
   return (
     <div className="stack">
       <div className="row group-title">
-        <h1>{titles.group}</h1>
+        <header className="edition-head">
+          <em>{t('Hẹn nhau ở Sài Gòn', 'Meet in Saigon', '相约西贡')}</em>
+          <h1>{titles.group}</h1>
+        </header>
         <Companion profile={r} home pose="map" />
       </div>
       {controls}
@@ -471,6 +478,8 @@ export default function Profile() {
   if (page.startsWith('auth/')) return <SignIn />;
   if (page === 'passes') return <Passes />;
   if (page === 'group') return <Group />;
+  const stops = r.route.flatMap((id) => catalog.find((p) => p.id === id) ?? []);
+  const checked = stops.filter((p) => r.done.includes(p.id)).length;
   return (
     <div className="stack">
       {account && (
@@ -485,7 +494,10 @@ export default function Profile() {
           )}
         </div>
       )}
-      <h1>{titles.passport}</h1>
+      <header className="edition-head">
+        <em>{t('Sổ tay của bạn', 'Your travel diary', '你的旅行日志')}</em>
+        <h1>{titles.passport}</h1>
+      </header>
       <div className="two-col">
         <div className="card panel passport">
           <Postmark />
@@ -493,9 +505,7 @@ export default function Profile() {
             {r.country} <ArrowRight size={18} /> SGN
           </div>
           <Companion profile={r} home />
-          <h2>
-            {r.name} · {brand(r.lang)}
-          </h2>
+          <h2>{r.name === brand(r.lang) ? r.name : r.name + ' · ' + brand(r.lang)}</h2>
           <p>
             {new Intl.DisplayNames([r.lang], { type: 'region' }).of(r.country)} ·{' '}
             {account?.email || t('Khách', 'Guest', '访客')}
@@ -554,6 +564,39 @@ export default function Profile() {
           </section>
         </div>
       </div>
+      {stops.length > 0 && (
+        <section className="stamp-book">
+          <header>
+            <h2>
+              {t('Dấu chân trên hành trình', 'Journey stamps', '旅途印章')}{' '}
+              <span>
+                {checked}/{stops.length}
+              </span>
+            </h2>
+            <button className="plain" onClick={() => go('journey')}>
+              {t('Xem hành trình', 'View journey', '查看行程')} <ArrowRight size={17} />
+            </button>
+          </header>
+          <ol>
+            {stops.map((p, i) => (
+              <li key={p.id} data-visited={r.done.includes(p.id)}>
+                <PlaceImage place={p} />
+                <span>
+                  {r.done.includes(p.id) ? (
+                    <>
+                      <Check size={14} />
+                      {t('Đã ghé', 'Visited', '已到访')}
+                    </>
+                  ) : (
+                    String(i + 1).padStart(2, '0')
+                  )}
+                </span>
+                <strong>{p.name}</strong>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <h2>
         <Bookmark /> {t('Địa điểm đã lưu', 'Saved places', '收藏地点')}
       </h2>

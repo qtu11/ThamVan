@@ -18,6 +18,7 @@ import {
   MessageCircle,
   SlidersHorizontal,
   CalendarClock,
+  CarFront,
   Lock,
   Map as MapIcon,
 } from 'lucide-react';
@@ -29,16 +30,30 @@ import {
   timetable,
   distance,
   labels,
+  modes,
+  topics,
   type Place,
   type Profile,
+  type Topic,
 } from '@/lib/journey';
+import {
+  buildGoodToKnow,
+  buildStorySteps,
+  estimateBudgetVnd,
+  mascotSummary,
+  spotlightLegs,
+  themeBanner,
+} from '@/lib/journey-editorial';
 import { clock, fromClock, hoursById } from '@/lib/hours';
 import { useStreetRoute } from './useStreetRoute';
 import { Preferences } from './Welcome';
-import { post, useTrip } from './session';
+import { useTrip, post } from './session';
+import Brand from './Brand';
+import { PlaceImage } from './MapCard';
 import Companion from './Companion';
 import Discovery from './Discovery';
 import RouteChat from './RouteChat';
+import LegMap from './LegMap';
 import { themes, say } from '@/data/discovery';
 const PlacesMap = dynamic(() => import('./PlacesMap'), { ssr: false });
 function Timing({
@@ -68,8 +83,11 @@ function Timing({
       }}
     >
       <summary>
-        <Clock size={15} /> {clock(begin)} – {clock(finish)}
-        {finish >= 1440 ? ' +1' : ''}
+        <strong>{clock(begin)}</strong>
+        <span>
+          {clock(finish)}
+          {finish >= 1440 ? ' +1' : ''}
+        </span>
       </summary>
       <form
         onSubmit={(e) => {
@@ -146,16 +164,25 @@ export default function Journey() {
     [chat, setChat] = useState(false),
     [query, search] = useState(''),
     [replace, swap] = useState(''),
+    [topicFilter, setTopicFilter] = useState<Topic | 'all'>('all'),
+    [browseAdd, setBrowseAdd] = useState(false),
     [busy, wait] = useState(false),
     [source, setSource] = useState('');
+  const [pane, setPane] = useState<'map' | 'schedule' | 'tips'>('map');
+  const [controls, setControls] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const rows = r.route.map((id) => catalog.find((p) => p.id === id)).filter((p): p is Place => !!p);
-  const [target, focusPoint] = useState<{ id: string }>();
+  const [target, setTarget] = useState<{ id: string; ride?: boolean }>();
   const origin =
     spot && catalog.some((p) => p.point && distance(p.point, spot) < 20) ? spot : centre;
+  function focusPoint(next: { id: string; ride?: boolean }) {
+    setPane('map');
+    setTarget(next);
+  }
   function swapStop(id: string) {
+    setPane('map');
     swap(id);
     search('');
     field.current?.scrollIntoView({ block: 'center' });
@@ -164,7 +191,12 @@ export default function Journey() {
   const route = rows.map((p) => p.id);
   const road = useStreetRoute(rows, r.transport);
   const carPreview = r.transport === 1 || r.transport === 3;
-  const schedule = timetable(rows, r, origin, carPreview ? undefined : road.legs),
+  const schedule = timetable(
+      rows,
+      r,
+      spot && origin === spot ? spot : undefined,
+      carPreview ? undefined : road.legs,
+    ),
     last = schedule.at(-1),
     end = r.startMinute + Math.round(r.hours * 60);
   const changes = 3 - r.changes;
@@ -185,15 +217,21 @@ export default function Journey() {
   const replaceIndex = route.indexOf(replace);
   const near = rows[replaceIndex - 1]?.point ?? (replace ? origin : (rows.at(-1)?.point ?? origin));
   const results =
-    query.trim() || replace
+    query.trim() || replace || browseAdd || topicFilter !== 'all'
       ? catalog
-          .filter((p) => !route.includes(p.id) && (query.trim() ? matches(p, query) : true))
+          .filter(
+            (p) =>
+              !route.includes(p.id) &&
+              (topicFilter === 'all' || p.topic === topicFilter) &&
+              (query.trim() ? matches(p, query) : !!p.image),
+          )
           .map((p) => ({
             p,
             score:
               (p.point ? distance(near, p.point) : 8) +
               (replace && p.topic !== rows[replaceIndex]?.topic ? 5 : 0) -
               (p.verified ? 1 : 0) -
+              (p.image ? 1.5 : 0) -
               (matches({ ...p, area: '', address: '' }, query) ? 3 : 0),
           }))
           .sort((a, b) => a.score - b.score)
@@ -202,18 +240,20 @@ export default function Journey() {
   function closeSearch() {
     search('');
     swap('');
+    setBrowseAdd(false);
+    setTopicFilter('all');
   }
   function change(ids: string[], patch: Partial<Profile> = {}, append = false) {
     if (
-      ids.length > 14 ||
+      ids.length > 20 ||
       new Set(ids).size !== ids.length ||
       ids.some((id) => !catalog.some((p) => p.id === id))
     ) {
       notice(
         t(
-          'Kiểm tra địa điểm trùng hoặc giới hạn 14 điểm.',
-          'Check duplicates or the 14-stop limit.',
-          '请检查重复或超出14个地点。',
+          'Kiểm tra địa điểm trùng hoặc giới hạn 20 điểm.',
+          'Check duplicates or the 20-stop limit.',
+          '请检查重复或超出20个地点。',
         ),
       );
       return false;
@@ -300,27 +340,76 @@ export default function Journey() {
         ),
       );
       if (!r.route.length) update(patch);
+      setControls(true);
       setEdit(true);
     } else if (change(next, { ...patch, slots: {} })) {
       setSource(status);
       setEdit(false);
       setChat(false);
     }
+    setPane('map');
+    setTarget(undefined);
     setSurvey(null);
     window.scrollTo(0, 0);
   }
   const theme = themes.find((x) => x.id === r.theme);
-  const title = theme
-    ? text(theme.id, 'name', say(theme.name, r.lang))
-    : r.theme === 'night'
-      ? t('Sài Gòn về đêm', 'Saigon at night', '西贡之夜')
-      : r.theme === 'history'
-        ? t('Hành trình lịch sử', 'History journey', '历史之旅')
-        : t('Hành trình của tôi', 'My journey', '我的行程');
+  const banner = themeBanner(r.theme, r.hours, t, r.startMinute);
+  if (!r.theme) {
+    banner.topicBadge = t('TỰ CHỌN', 'CUSTOM TRIP', '自定义行程');
+    banner.title = rows.length
+      ? t('Hành trình của tôi', 'My itinerary', '我的行程')
+      : t('Bản đồ Sài Gòn', 'Map of Saigon', '西贡地图');
+    banner.subtitle = rows.length
+      ? t(
+          'Chạm vào một điểm dừng để xem trên bản đồ.',
+          'Select a stop to see it on the map.',
+          '点击站点以查看地图。',
+        )
+      : t(
+          'Tìm địa điểm để thêm vào lịch hoặc chọn một chủ đề.',
+          'Search for a stop or pick a theme to begin.',
+          '搜索地点或选择主题开始行程。',
+        );
+    banner.pageNum = 'SGN';
+  }
+  const title = theme ? text(theme.id, 'name', say(theme.name, r.lang)) : banner.title;
+  const topicWords = labels(t);
+  const transportName = modes(t)[r.transport];
+  const totalKm = schedule.reduce((sum, item, idx) => {
+    if (idx === 0) return sum;
+    const legKm = !carPreview && road.legs[idx] ? road.legs[idx].km : (item.km ?? 0);
+    return sum + legKm;
+  }, 0);
+  const hasRealLegs = rows.length > 1 && !carPreview && !road.partial;
+  const budgetVnd = estimateBudgetVnd(r, rows);
+  const adviceQuote = mascotSummary(r, rows, t);
+  const highlights = spotlightLegs(rows, schedule, r, carPreview ? {} : road.legs, t);
+  const tips = buildGoodToKnow(rows, schedule, r, t);
+  const stories = buildStorySteps(rows, schedule, t);
+  const searchOpen = !!(query.trim() || replace || browseAdd || topicFilter !== 'all');
   if (survey && (!r.route.length || survey === 'edit'))
     return (
       <>
-        <Discovery done={(patch) => build(patch, !!account)} cancel={() => setSurvey(null)} />
+        <Discovery
+          openCard={({ patch, stops }) => {
+            if (
+              change(
+                stops.map((p) => p.id),
+                patch,
+              )
+            ) {
+              setPane('map');
+              setTarget(undefined);
+              setSurvey(null);
+              setEdit(false);
+              setChat(false);
+              setControls(false);
+              window.scrollTo(0, 0);
+            }
+          }}
+          done={(patch) => build(patch, !!account)}
+          cancel={() => setSurvey(null)}
+        />
         {busy && (
           <div className="planning" role="status">
             {r.name} · {t('Đang xếp lịch với AI…', 'Planning with AI…', 'AI 正在规划…')}{' '}
@@ -350,28 +439,237 @@ export default function Journey() {
         ),
       );
   }
+  const renderStopCard = (idx: number) => {
+    const item = schedule[idx];
+    if (!item) return null;
+    const { p, begin, finish, conflict, delayed } = item;
+    const rule = hoursById[p.id];
+    const visited = r.done.includes(p.id);
+    return (
+      <article
+        className="editorial-stop-card"
+        data-highlight={target?.id === p.id}
+        data-visited={visited ? 'true' : undefined}
+        key={p.id}
+      >
+        <div className="editorial-stop-photo">
+          <button
+            type="button"
+            className="editorial-stop-thumb"
+            onClick={() => show(p.id)}
+            aria-label={p.name}
+          >
+            <PlaceImage place={p} />
+          </button>
+          <div className="editorial-stop-order" aria-label={t('Thứ tự', 'Order', '顺序')}>
+            <button
+              type="button"
+              disabled={!idx || !changes}
+              aria-label={t('Lên', 'Up', '上移')}
+              onClick={() => arrange(idx, idx - 1)}
+            >
+              <ChevronUp size={13} />
+            </button>
+            <button
+              type="button"
+              disabled={idx === rows.length - 1 || !changes}
+              aria-label={t('Xuống', 'Down', '下移')}
+              onClick={() => arrange(idx, idx + 1)}
+            >
+              <ChevronDown size={13} />
+            </button>
+            <button
+              type="button"
+              disabled={!changes}
+              aria-label={t('Bỏ điểm', 'Remove', '移除')}
+              onClick={() => change(route.filter((id) => id !== p.id))}
+            >
+              <Trash2 size={12} />
+            </button>
+          </div>
+        </div>
+        <div className="editorial-stop-body">
+          <div className="editorial-stop-info">
+            <div className="editorial-stop-head">
+              <button
+                type="button"
+                className="stop-num-badge"
+                aria-label={t('Trên bản đồ', 'On map', '在地图上') + ' · ' + p.name}
+                onClick={() => focusPoint({ id: p.id })}
+              >
+                {idx + 1}
+              </button>
+              <button type="button" className="editorial-stop-name" onClick={() => show(p.id)}>
+                {p.name}
+              </button>
+            </div>
+            <small className="editorial-stop-meta">
+              {topicWords[p.topic]} · {p.area || t('TP.HCM', 'HCMC', '胡志明市')}
+            </small>
+            <p className="editorial-stop-addr" title={p.address}>
+              <MapPin size={12} />
+              <span>{p.address}</span>
+            </p>
+            <small className="editorial-stop-hours">
+              <Clock size={12} />
+              {rule
+                ? rule.windows.map(([a, b]) => clock(a) + '–' + clock(b)).join(' · ')
+                : `${clock(begin)}–${clock(finish)}`}
+            </small>
+            {(conflict || delayed) && (
+              <small className="time-warning editorial-stop-warn">
+                {conflict
+                  ? t('Ngoài giờ tham quan', 'Outside open hours', '非开放时段')
+                  : `${t('Giờ khả thi', 'Feasible', '可行')} ${clock(begin)}–${clock(finish)}`}
+              </small>
+            )}
+          </div>
+          <div className="editorial-stop-btns">
+            <a
+              className="stop-pill-btn"
+              target="_blank"
+              rel="noreferrer"
+              href={
+                'https://www.google.com/maps/dir/?api=1&destination=' +
+                encodeURIComponent(destination(p))
+              }
+            >
+              <Navigation size={12} />
+              {t('Chỉ đường', 'Navigate', '导航')}
+            </a>
+            <button
+              type="button"
+              className="stop-pill-btn"
+              aria-pressed={visited}
+              onClick={() => toggleDone(p.id, 'journey')}
+            >
+              <Check size={12} />
+              {visited ? t('Đã ghé', 'Visited', '已到访') : t('Ghi dấu', 'Check in', '打卡')}
+            </button>
+            <button
+              type="button"
+              className="stop-pill-btn"
+              onClick={() => focusPoint({ id: p.id, ride: true })}
+            >
+              <CarFront size={12} />
+              {t('Đặt xe', 'Book ride', '打车')}
+            </button>
+            <button
+              type="button"
+              className="stop-pill-btn solid"
+              disabled={!changes}
+              onClick={() => swapStop(p.id)}
+            >
+              <ArrowLeftRight size={12} />
+              {t('Đổi điểm', 'Swap', '替换')}
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
-    <section className="planner">
-      <div className="trip-title">
-        <div>
-          <small>
-            {t('TP. Hồ Chí Minh', 'Ho Chi Minh City', '胡志明市')} ·{' '}
-            {t('Giờ địa phương', 'Local time', '当地时间')}
-          </small>
+    <section className="planner journey-sheet" data-pane={pane} data-empty={!rows.length}>
+      <header className="journey-hero">
+        <div className="journey-hero-copy">
+          <div className="journey-kicker-row">
+            <em className="journey-script">
+              {t('Hành trình của bạn', 'Your journey', '你的行程')}
+            </em>
+            <span className="journey-tag-pill">{banner.topicBadge}</span>
+            <span className="journey-tag-pill">{banner.dayBadge}</span>
+          </div>
           <h1>{title}</h1>
+          <p className="journey-subtitle">{banner.subtitle}</p>
         </div>
-        <div className="actions">
-          <button className="secondary" onClick={() => setSurvey('edit')}>
-            <CalendarClock size={17} />
-            {t('Chủ đề', 'Themes', '主题')}
-          </button>
-          <button className="secondary" onClick={() => go('group')}>
-            <Users size={17} />
-            {t('Nhóm', 'Group', '小组')}
-          </button>
+
+        <div
+          className="journey-stats-strip"
+          aria-label={t('Thống kê hành trình', 'Trip summary', '行程概览')}
+        >
+          <div className="journey-stat-box">
+            <strong>{rows.length}</strong>
+            <small>{t('ĐIỂM DỪNG', 'STOPS', '站')}</small>
+          </div>
+          <div className="journey-stat-box">
+            <strong>
+              {clock(r.startMinute)}–{clock(last?.finish ?? end)}
+            </strong>
+            <small>{banner.dayBadge}</small>
+          </div>
+          <div className="journey-stat-box">
+            <strong>
+              {rows.length < 2 || schedule.slice(1).some((s) => s.km === null)
+                ? '—'
+                : totalKm.toFixed(1) + ' KM'}
+            </strong>
+            <small>
+              {hasRealLegs
+                ? t('TRÊN ĐƯỜNG PHỐ', 'ON REAL STREETS', '实际路网')
+                : t('QUÃNG ĐƯỜNG', 'ESTIMATED', '预计里程')}
+            </small>
+          </div>
+          <div className="journey-stat-box">
+            <strong>{rows.length ? '~' + budgetVnd + 'K' : '—'}</strong>
+            <small>{t('ĂN + VÉ · VND', 'MEALS + FEES · VND', '餐饮与门票 · VND')}</small>
+          </div>
         </div>
+
+        <div className="journey-hero-mascot">
+          <div className="journey-quote-bubble">
+            <p>{adviceQuote}</p>
+            <span>{r.name}</span>
+          </div>
+          <Companion
+            home
+            profile={r}
+            pose={
+              busy
+                ? 'think'
+                : chat
+                  ? 'happy'
+                  : r.theme === 'taste'
+                    ? 'pho'
+                    : r.theme === 'architecture'
+                      ? 'camera'
+                      : r.theme === 'soul'
+                        ? 'wave'
+                        : r.theme === 'thousand'
+                          ? 'lantern'
+                          : 'map'
+            }
+          />
+        </div>
+      </header>
+
+      <div className="journey-switch">
+        <button aria-pressed={pane === 'map'} onClick={() => setPane('map')}>
+          <MapIcon size={16} />
+          {t('Bản đồ', 'Map', '地图')}
+        </button>
+        <button aria-pressed={pane === 'schedule'} onClick={() => setPane('schedule')}>
+          <Clock size={16} />
+          {t('Lịch trình', 'Schedule', '时间表')}
+        </button>
+        <button aria-pressed={pane === 'tips'} onClick={() => setPane('tips')}>
+          {t('Ghi chú', 'Tips', '提示')}
+        </button>
+        <button
+          aria-label={t('Chỉnh hành trình', 'Edit trip', '编辑行程')}
+          aria-expanded={controls}
+          onClick={() => {
+            setControls(!controls);
+            if (controls) {
+              setEdit(false);
+              setChat(false);
+            }
+          }}
+        >
+          <SlidersHorizontal size={18} />
+        </button>
       </div>
-      <div className="trip-controls">
+      <div className="trip-controls" data-open={controls}>
         <label>
           {t('Bắt đầu', 'Start', '开始')}
           <input
@@ -395,9 +693,21 @@ export default function Journey() {
             onChange={(e) => hours(e.target.value)}
           />
         </label>
+        <button className="plain" onClick={() => setSurvey('edit')}>
+          <CalendarClock size={16} />
+          {t('Chủ đề', 'Themes', '主题')}
+        </button>
+        <button className="plain" onClick={() => go('group')}>
+          <Users size={16} />
+          {t('Nhóm', 'Group', '小组')}
+        </button>
         <button className="plain" aria-expanded={edit} onClick={() => setEdit(!edit)}>
-          <SlidersHorizontal size={17} />
+          <SlidersHorizontal size={16} />
           {t('Sở thích', 'Preferences', '偏好')}
+        </button>
+        <button className="plain" aria-expanded={chat} onClick={() => setChat(!chat)}>
+          <MessageCircle size={16} />
+          {chat ? t('Đóng chat', 'Close chat', '关闭聊天') : t('Hỏi ', 'Ask ', '问') + r.name}
         </button>
         <button
           className="secondary"
@@ -423,8 +733,9 @@ export default function Journey() {
           {!account && <Lock size={15} aria-hidden="true" />}
         </button>
       </div>
+
       {edit && (
-        <div className="panel card">
+        <div className="panel card journey-drawer-panel">
           <Preferences
             user={r}
             update={(patch) =>
@@ -438,315 +749,409 @@ export default function Journey() {
           />
         </div>
       )}
-      <div className="workbench">
-        <div className="atlas">
-          <div className="trip-search">
-            <label className="field">
-              <Search size={20} />
-              <input
-                ref={field}
-                type="search"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') closeSearch();
-                }}
-                placeholder={
-                  replace
-                    ? t('Tìm điểm thay thế', 'Find a replacement', '搜索替代地点')
-                    : t(
-                        'Tìm địa điểm, quán ăn, đường phố…',
-                        'Search for a stop to add',
-                        '搜索添加地点',
-                      )
-                }
-              />
-            </label>
-            {(query.trim() || replace) && (
-              <div className="search-results">
-                <div className="row">
-                  <b>
-                    {replace
-                      ? t('Đổi ', 'Replace ', '替换') + rows[replaceIndex]?.name
-                      : t('Thêm địa điểm', 'Add a stop', '添加地点')}
-                  </b>
-                  <button aria-label={t('Đóng', 'Close', '关闭')} onClick={closeSearch}>
-                    <X size={18} />
-                  </button>
-                </div>
-                {results.map(({ p }) => (
-                  <button className="result" key={p.id} onClick={() => choosePlace(p.id)}>
-                    <span>
-                      {p.name}
-                      <small>
-                        {p.address}
-                        {!p.point && ' · ' + t('Chưa có tọa độ', 'No coordinates', '无坐标')}
-                      </small>
-                    </span>
-                    {replace ? <ArrowLeftRight size={18} /> : <Plus size={18} />}
-                  </button>
-                ))}
-                {!results.length && (
-                  <p>{t('Không tìm thấy điểm mới.', 'No new matches.', '无新结果。')}</p>
-                )}
-              </div>
-            )}
-          </div>
-          <PlacesMap
-            rows={
-              rows.length
-                ? rows
-                : catalog
-                    .filter((p) => !!p.point)
-                    .sort(
-                      (a, b) =>
-                        distance(a.point!, origin) +
-                        (a.image ? 0 : 0.65) -
-                        (distance(b.point!, origin) + (b.image ? 0 : 0.65)),
-                    )
-            }
-            route={!!rows.length}
-            target={target}
-            append={appendStop}
-            paths={road.paths}
-            replace={rows.length ? swapStop : undefined}
-          />
-          <div className="origin">
-            <button className="plain" onClick={locate}>
-              <Navigation size={15} />
-              {origin === spot
-                ? t('Vị trí của tôi', 'My location', '我的位置')
-                : t('Mốc Bến Thành · Định vị', 'Bến Thành · Locate me', '滨城市场 · 定位')}
-            </button>
-            {rows.length > 1 && (
-              <small className="road-summary" role="status">
-                {road.loading ? (
-                  t('Đang tìm đường…', 'Finding route…', '正在规划路线…')
-                ) : road.failed ? (
-                  <>
-                    {' '}
-                    <button className="plain" onClick={road.retry}>
-                      {t('Thử lại', 'Retry route', '重新加载路线')}
-                    </button>
-                    {directions && (
-                      <a href={directions} target="_blank" rel="noreferrer">
-                        Google Maps ↗
-                      </a>
-                    )}
-                  </>
-                ) : road.partial ? (
-                  t('Thiếu tọa độ ở một số chặng', 'Missing stop coordinates', '部分地点缺少坐标')
-                ) : (
-                  <>
-                    <strong>
-                      {Object.values(road.legs)
-                        .reduce((sum, l) => sum + l.km, 0)
-                        .toFixed(1)}{' '}
-                      km
-                    </strong>{' '}
-                    ·{' '}
-                    {carPreview
-                      ? t('Tham khảo đường ô tô', 'Car route preview', '驾车路线参考')
-                      : r.transport === 0
-                        ? t('Đi bộ giữa các điểm', 'Walk between stops', '站间步行')
-                        : t('Ô tô giữa các điểm', 'Drive between stops', '站间驾车')}
-                  </>
-                )}
-              </small>
-            )}
-          </div>
-          {spot && origin !== spot && (
-            <small>
-              {t(
-                'Bạn ở ngoài vùng dữ liệu. Lịch ở TP.HCM tính từ Bến Thành.',
-                'Outside the city centre. Starting at Bến Thành.',
-                '距离较远，从滨城市场出发。',
-              )}
-            </small>
-          )}
+
+      {chat && (
+        <div className="card panel journey-drawer-panel">
+          <RouteChat rows={rows} apply={change} />
         </div>
-        <div className="itinerary">
-          <div className="route-friend">
-            <Companion home profile={r} pose={busy ? 'think' : chat ? 'happy' : 'walk'} />
-            <div>
-              <h2>
-                {rows.length
-                  ? rows.length + t(' điểm dừng', ' stops', ' 站')
-                  : t('Đi đâu trước?', 'Where to first?', '先去哪？')}
-              </h2>
-              <small>
-                {last
-                  ? clock(r.startMinute) +
-                    ' – ' +
-                    clock(last.finish) +
-                    ' · ' +
-                    changes +
-                    t(' lượt sửa', ' edits left', ' 次修改')
-                  : t(
-                      'Tìm một điểm hoặc nhờ mình xếp lịch.',
-                      'Search or ask me to plan.',
-                      '搜索或让我规划。',
-                    )}
-              </small>
-              <button className="plain" onClick={() => setChat(!chat)}>
-                <MessageCircle size={16} />
-                {chat
-                  ? t('Đóng chat', 'Close chat', '关闭聊天')
-                  : t('Trò chuyện với ', 'Chat with ', '联系') + r.name}
-              </button>
+      )}
+
+      {avoidMeals(r) && (
+        <p className="time-warning">
+          {t(
+            'Chưa xác minh thành phần món ăn. Lịch tự động đã bỏ qua quán ăn và cà phê.',
+            'Ingredients are unverified. Auto-planning omits restaurants and cafés.',
+            '食材未核实，自动行程已跳过餐饮。',
+          )}
+        </p>
+      )}
+      {source && (
+        <p role="status" className="route-note">
+          {source}
+        </p>
+      )}
+      {!!rows.length && !changes && (
+        <div className="journey-limit-banner">
+          <button className="secondary" onClick={() => go('passes')}>
+            {t('Hết lượt sửa · Xem gói mở rộng', 'Edit limit reached · View passes', '查看套餐')}
+          </button>
+        </div>
+      )}
+      {last && last.finish > end && (
+        <p role="alert" className="time-warning">
+          {t('Vượt giờ kết thúc', 'Over time', '超时')} · {last.finish - end}{' '}
+          {t('phút', 'min', '分钟')}
+        </p>
+      )}
+
+      <div className="journey-editorial-grid">
+        <div className="atlas-showcase">
+          <div className="atlas-showcase-bar">
+            <div className="trip-search">
+              <label className="field">
+                <Search size={18} />
+                <input
+                  aria-label={
+                    replace
+                      ? t('Tìm điểm thay thế', 'Find a replacement', '搜索替代地点')
+                      : t('Tìm địa điểm', 'Find places', '搜索地点')
+                  }
+                  ref={field}
+                  type="search"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') closeSearch();
+                  }}
+                  placeholder={
+                    replace
+                      ? t('Tìm điểm thay thế…', 'Find a replacement…', '搜索替代地点…')
+                      : t(
+                          'Tìm địa điểm, quán ăn, đường phố…',
+                          'Search places, food spots, streets…',
+                          '搜索添加地点、美食…',
+                        )
+                  }
+                />
+              </label>
+              <div className="atlas-filter-row">
+                <div
+                  className="atlas-topic-chips"
+                  role="group"
+                  aria-label={t('Chủ đề', 'Topics', '主题')}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={topicFilter === 'all'}
+                    onClick={() => setTopicFilter('all')}
+                  >
+                    {t('Tất cả', 'All', '全部')}
+                  </button>
+                  {topics.map((k) => (
+                    <button
+                      type="button"
+                      key={k}
+                      aria-pressed={topicFilter === k}
+                      onClick={() => {
+                        setTopicFilter(topicFilter === k ? 'all' : k);
+                        setBrowseAdd(true);
+                      }}
+                    >
+                      {k === 'culture' ? t('Văn hóa', 'Culture', '文化') : topicWords[k]}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="primary atlas-add-btn"
+                  onClick={() => {
+                    setBrowseAdd((v) => !v);
+                    swap('');
+                    field.current?.focus();
+                  }}
+                >
+                  <Plus size={14} />
+                  {t('Thêm điểm', 'Add stop', '添加地点')}
+                </button>
+              </div>
+              {searchOpen && (
+                <div className="search-results">
+                  <div className="row">
+                    <b>
+                      {replace
+                        ? t('Đổi ', 'Replace ', '替换') + rows[replaceIndex]?.name
+                        : t('Thêm địa điểm vào hành trình', 'Add a stop to your route', '添加地点')}
+                    </b>
+                    <button aria-label={t('Đóng', 'Close', '关闭')} onClick={closeSearch}>
+                      <X size={18} />
+                    </button>
+                  </div>
+                  {results.map(({ p }) => (
+                    <button className="result" key={p.id} onClick={() => choosePlace(p.id)}>
+                      <span>
+                        {p.name}
+                        <small>
+                          {topicWords[p.topic]} · {p.address}
+                          {!p.point && ' · ' + t('Chưa có tọa độ', 'No coordinates', '无坐标')}
+                        </small>
+                      </span>
+                      {replace ? <ArrowLeftRight size={17} /> : <Plus size={17} />}
+                    </button>
+                  ))}
+                  {!results.length && (
+                    <p>{t('Không tìm thấy điểm mới.', 'No new matches.', '无新结果。')}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-          {chat && (
-            <div className="card panel">
-              <RouteChat rows={rows} apply={change} />
-            </div>
-          )}
-          {avoidMeals(r) && (
-            <p className="time-warning">
-              {t(
-                'Chưa xác minh thành phần món ăn. Lịch tự động đã bỏ qua quán ăn và cà phê.',
-                'Ingredients are unverified. Auto-planning omits restaurants and cafés.',
-                '食材未核实，自动行程已跳过餐饮。',
-              )}
-            </p>
-          )}
-          {source && (
-            <p role="status" className="route-note">
-              {source}
-            </p>
-          )}
-          {!!rows.length && !changes && (
-            <button className="secondary" onClick={() => go('passes')}>
-              {t('Hết lượt sửa · Xem gói', 'Edit limit · Passes', '查看套餐')}
-            </button>
-          )}
-          {last && last.finish > end && (
-            <p role="alert" className="time-warning">
-              {t('Vượt giờ kết thúc', 'Over time', '超时')} · {last.finish - end}{' '}
-              {t('phút', 'min', '分钟')}
-            </p>
-          )}
-          {schedule.map(({ p, begin, finish, minutes, km, delayed, wait: gap, conflict }, i) => {
-            const rule = hoursById[p.id],
-              slot = r.slots[p.id];
-            return (
-              <div className="stop" key={p.id}>
-                <small>
-                  <MapPin size={13} />{' '}
-                  {km !== null
-                    ? (carPreview || !road.legs[i] ? '≈ ' : '') + km.toFixed(1) + ' km'
-                    : t('Chưa có tọa độ', 'Unknown coordinates', '无坐标')}{' '}
-                  · {minutes} {t('phút', 'min', '分钟')}
-                  {gap > 0 && ' · ' + t('Chờ ', 'Wait ', '等待') + gap + '′'}
-                </small>
-                <article className="card">
-                  <Timing
-                    key={slot?.join('-') || 'auto'}
-                    p={p}
-                    begin={slot?.[0] ?? begin}
-                    finish={slot?.[1] ?? finish}
-                    locked={!!slot}
-                    save={(s) => update({ slots: { ...r.slots, [p.id]: s } })}
-                    reset={() => {
-                      const slots = { ...r.slots };
-                      delete slots[p.id];
-                      update({ slots });
-                    }}
-                  />
-                  <button className="stop-main" onClick={() => show(p.id)}>
-                    {p.image ? <img src={p.image} alt="" /> : <MapIcon />}
-                    <span>
-                      <small>
-                        {i + 1} · {labels(t)[p.topic]}
-                      </small>
-                      <h3>{p.name}</h3>
-                      <p>{p.address}</p>
-                    </span>
+
+          <div
+            className="atlas-showcase-body"
+            data-has-stops={rows.length > 0 ? 'true' : undefined}
+          >
+            <div className="atlas-map-stage">
+              <PlacesMap
+                planner
+                allowNoImage
+                rows={
+                  rows.length
+                    ? rows
+                    : catalog
+                        .filter((p) => !!p.point && !!p.image)
+                        .sort((a, b) => distance(a.point!, origin) - distance(b.point!, origin))
+                }
+                route={!!rows.length}
+                target={target}
+                append={appendStop}
+                paths={road.paths}
+                replace={rows.length ? swapStop : undefined}
+              />
+              <div className="atlas-legend">
+                <div className="origin">
+                  <button className="plain" onClick={locate}>
+                    <Navigation size={14} />
+                    {origin === spot
+                      ? t('Vị trí của tôi', 'My location', '我的位置')
+                      : t('Mốc Bến Thành · Định vị', 'Bến Thành · Locate me', '滨城市场 · 定位')}
                   </button>
-                  <div className="venue-hours">
-                    {rule ? (
-                      <a href={rule.url} rel="noreferrer" target="_blank">
-                        {t('Giờ tham khảo', 'Typical hours', '参考时间')}{' '}
-                        {rule.windows.map(([a, b]) => clock(a) + '–' + clock(b)).join(' / ')}
-                        {rule.lastEntry
-                          ? ' · ' +
-                            t('Đón khách đến ', 'Last entry ', '最晚入场') +
-                            clock(rule.lastEntry)
-                          : ''}{' '}
-                        ↗
-                      </a>
-                    ) : (
-                      t('Chưa xác minh giờ đóng cửa', 'Closing time unverified', '关门时间未核实')
-                    )}
-                  </div>
-                  {conflict && (
-                    <small className="time-warning">
-                      {t(
-                        'Ngoài giờ tham quan. Hãy đổi điểm hoặc sửa giờ.',
-                        'Outside visiting hours. Replace or reschedule.',
-                        '非开放时段，请调整。',
+                  {rows.length > 1 && (
+                    <small className="road-summary" role="status">
+                      {road.loading ? (
+                        t('Đang tìm đường…', 'Finding route…', '正在规划路线…')
+                      ) : road.failed ? (
+                        <>
+                          <button className="plain" onClick={road.retry}>
+                            {t('Thử lại', 'Retry', '重试')}
+                          </button>
+                          {directions && (
+                            <a href={directions} target="_blank" rel="noreferrer">
+                              Google Maps ↗
+                            </a>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <span className="legend-dot" />
+                          {t('Điểm dừng', 'Your stops', '行程站点')} ·{' '}
+                          <span className="legend-line" />
+                          {carPreview
+                            ? t('Ô tô / Công cộng', 'Ride preview', '乘车路线')
+                            : r.transport === 0
+                              ? t('Đi bộ', 'Walk', '步行')
+                              : t('Đường thực tế', 'Real streets', '实际路网')}
+                        </>
                       )}
                     </small>
                   )}
-                  {delayed && (
-                    <small className="time-warning">
-                      {t('Giờ khả thi', 'Feasible visit', '可行时间')} {clock(begin)}–
-                      {clock(finish)}
-                    </small>
-                  )}
-                  {p.point && (
-                    <button className="plain see-on-map" onClick={() => focusPoint({ id: p.id })}>
-                      <MapIcon size={15} />
-                      {t('Xem trên bản đồ', 'Show on map', '在地图上查看')}
-                    </button>
-                  )}
-                  <div className="stop-actions">
-                    <button
-                      className="plain replace-stop"
-                      disabled={!changes}
-                      onClick={() => swapStop(p.id)}
-                    >
-                      <ArrowLeftRight size={15} />
-                      {t('Đổi điểm', 'Replace', '替换')}
-                    </button>
-                    <button
-                      className="plain"
-                      aria-pressed={r.done.includes(p.id)}
-                      onClick={() => toggleDone(p.id, 'journey')}
-                    >
-                      <Check size={15} />
-                      {r.done.includes(p.id)
-                        ? t('Đã ghé', 'Visited', '已到访')
-                        : t('Đánh dấu', 'Check in', '打卡')}
-                    </button>
-                    <button
-                      disabled={!i || !changes}
-                      aria-label={t('Lên', 'Up', '上移')}
-                      onClick={() => arrange(i, i - 1)}
-                    >
-                      <ChevronUp size={18} />
-                    </button>
-                    <button
-                      disabled={i === rows.length - 1 || !changes}
-                      aria-label={t('Xuống', 'Down', '下移')}
-                      onClick={() => arrange(i, i + 1)}
-                    >
-                      <ChevronDown size={18} />
-                    </button>
-                    <button
-                      disabled={!changes}
-                      aria-label={t('Bỏ điểm', 'Remove', '移除')}
-                      onClick={() => change(route.filter((id) => id !== p.id))}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </article>
+                </div>
+                {directions && (
+                  <a
+                    className="plain atlas-gmaps-link"
+                    href={directions}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Google Maps ↗
+                  </a>
+                )}
               </div>
-            );
-          })}
+              {spot && origin !== spot && (
+                <small className="atlas-outside-note">
+                  {t(
+                    'Bạn ở ngoài vùng dữ liệu. Lịch ở TP.HCM tính từ Bến Thành.',
+                    'Outside the city centre. Starting at Bến Thành.',
+                    '距离较远，从滨城市场出发。',
+                  )}
+                </small>
+              )}
+            </div>
+
+            {rows.length > 0 && (
+              <div className="atlas-stops-col" key={route.join(',')}>
+                {schedule.map((_, idx) => renderStopCard(idx))}
+              </div>
+            )}
+          </div>
         </div>
+
+        <aside className="journey-step-rail">
+          <div className="rail-head">
+            <em className="journey-script">{t('Từng chặng', 'Step by step', '逐站时间表')}</em>
+            <span>
+              {clock(r.startMinute)}–{clock(last?.finish ?? end)} · {changes}{' '}
+              {t('lượt sửa', 'edits', '次修改')}
+            </span>
+          </div>
+          {!rows.length ? (
+            <p className="rail-empty">
+              {t(
+                'Chọn một địa điểm trên bản đồ hoặc nhấn Xếp lịch để tạo lộ trình theo giờ.',
+                'Pick places on the map or tap Plan to generate a timed itinerary.',
+                '在地图选择地点或点击规划以生成时间表。',
+              )}
+            </p>
+          ) : (
+            <div className="step-timeline">
+              {schedule.map(
+                ({ p, begin, finish, minutes, km, delayed, wait: gap, conflict }, i) => {
+                  const rule = hoursById[p.id];
+                  const slot = r.slots[p.id];
+                  const legKm = !carPreview && road.legs[i] ? road.legs[i].km : km;
+                  const legMin = !carPreview && road.legs[i] ? road.legs[i].minutes : minutes;
+                  return (
+                    <div className="step-timeline-group" key={p.id}>
+                      {i > 0 && (
+                        <div className="step-connector">
+                          <span
+                            className="step-mode-badge"
+                            data-mode={r.transport === 0 ? 'walk' : 'ride'}
+                          >
+                            {transportName}
+                          </span>
+                          <small>
+                            {legMin} {t('phút', 'min', '分钟')}
+                            {legKm !== null &&
+                              ` · ${legKm < 1 ? Math.round(legKm * 1000) + ' m' : legKm.toFixed(1) + ' km'}`}
+                            {gap > 0 && ` · ${t('Chờ', 'Wait', '等')} ${gap}′`}
+                          </small>
+                        </div>
+                      )}
+                      <div className="step-row" data-highlight={target?.id === p.id}>
+                        <div className="step-time-col">
+                          <Timing
+                            key={slot?.join('-') || 'auto'}
+                            p={p}
+                            begin={slot?.[0] ?? begin}
+                            finish={slot?.[1] ?? finish}
+                            locked={!!slot}
+                            save={(s) => update({ slots: { ...r.slots, [p.id]: s } })}
+                            reset={() => {
+                              const slots = { ...r.slots };
+                              delete slots[p.id];
+                              update({ slots });
+                            }}
+                          />
+                        </div>
+                        <button
+                          className="step-num-dot"
+                          type="button"
+                          onClick={() => show(p.id)}
+                          aria-label={p.name}
+                        >
+                          {i + 1}
+                        </button>
+                        <div className="step-info-col">
+                          <small className="step-kind">{topicWords[p.topic]}</small>
+                          <button
+                            type="button"
+                            className="step-place-title"
+                            onClick={() => focusPoint({ id: p.id })}
+                          >
+                            {p.name}
+                          </button>
+                          <p className="step-address">{p.address}</p>
+                          <small className="step-hours">
+                            {rule
+                              ? rule.windows.map(([a, b]) => clock(a) + '–' + clock(b)).join(' / ')
+                              : t('Chưa rõ giờ mở cửa', 'Hours unconfirmed', '开放时间未确认')}
+                          </small>
+                          {conflict && (
+                            <small className="time-warning">
+                              {t('Ngoài giờ tham quan.', 'Outside open hours.', '非开放时段。')}
+                            </small>
+                          )}
+                          {delayed && (
+                            <small className="time-warning">
+                              {t('Giờ khả thi', 'Feasible', '可行')} {clock(begin)}–{clock(finish)}
+                            </small>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                },
+              )}
+            </div>
+          )}
+        </aside>
+
+        <aside className="journey-side-rail">
+          {highlights.map((leg) => (
+            <div className="spotlight-card" key={`${leg.from.id}-${leg.to.id}`}>
+              <div className="spotlight-head">
+                <span className="step-mode-badge" data-mode={r.transport === 0 ? 'walk' : 'ride'}>
+                  {transportName}
+                </span>
+                <b>
+                  {!road.legs[leg.fromIndex] || carPreview ? '≈ ' : ''}
+                  {t('CHẶNG', 'STOP', '第')} {leg.fromIndex} → {leg.toIndex} · {leg.minutes}{' '}
+                  {t('PHÚT', 'MIN', '分')} · {leg.km.toFixed(1)} KM
+                </b>
+              </div>
+              <LegMap
+                leg={leg}
+                path={carPreview ? undefined : road.segments[leg.fromIndex]}
+                focus={() => focusPoint({ id: leg.to.id })}
+              />
+              <p>{leg.hint}</p>
+              <button
+                type="button"
+                className="plain spotlight-btn"
+                onClick={() => focusPoint({ id: leg.to.id, ride: r.transport !== 0 })}
+              >
+                <MapIcon size={14} />
+                {t('Xem chặng trên bản đồ', 'View leg on map', '在地图查看')}
+              </button>
+            </div>
+          ))}
+
+          <div className="good-to-know-card">
+            <h3>{t('CẦN BIẾT', 'GOOD TO KNOW', '实用贴士')}</h3>
+            <ul>
+              {tips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </div>
+        </aside>
       </div>
+
+      {stories.length > 0 && (
+        <section className="journey-story-band">
+          <div className="story-band-lead">
+            <Companion profile={r} pose="guitar" />
+            <div>
+              <em className="journey-script">
+                {t('Câu chuyện hành trình', 'The story of your day', '今日路线故事')}
+              </em>
+              <h3>{title}</h3>
+            </div>
+          </div>
+          <div className="story-band-steps">
+            {stories.map((st) => (
+              <div className="story-step-item" key={`${st.from}-${st.to}`}>
+                <span className="story-step-badge">
+                  {st.from} → {st.to}
+                </span>
+                <p>{st.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer className="journey-postcard-foot">
+        <Brand lang={r.lang} />
+        <small>
+          {t(
+            'Thời gian, quãng đường và chi phí là ước tính. Kiểm tra giờ mở cửa trước khi đi.',
+            'Times, distances and costs are estimates. Check opening hours before you go.',
+            '时间、距离和费用仅供参考。请在出发前确认开放时间。',
+          )}
+        </small>
+        <strong>{banner.pageNum}</strong>
+      </footer>
     </section>
   );
 }

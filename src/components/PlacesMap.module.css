@@ -332,6 +332,11 @@
 .marker[data-topic='local'] {
   --tone: #226f84;
 }
+.map[data-route=true] .marker:not([data-visited=true]) .photo{border-color:#c33327;box-shadow:0 0 0 2px #fff7ed}
+.map[data-route=true] .marker:before {background:#c33327}
+.map[data-route=true] .number {border-radius:50%;background:#104f3e;left:auto;right:-8px}
+.map[data-route=true] .count {right:auto;left:-12px}
+.map[data-route=true] .visitedMark{right:0;top:22px}
 .marker:before {
   content: '';
   position: absolute;

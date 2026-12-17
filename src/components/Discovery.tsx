@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { derive, fill, say, themes, type Theme } from '@/data/discovery';
 import { themeTopics, type Profile, type ItineraryTheme } from '@/lib/journey';
+import { postcard } from '@/lib/postcards';
+import { clock } from '@/lib/hours';
 import { brand } from '@/lib/locale-copy';
 import { imageData } from '@/lib/photo';
 import { useTrip } from './session';
@@ -58,8 +60,10 @@ async function svgNodeToImage(svg: SVGSVGElement, width: number, height: number,
 }
 export default function Discovery({
   done,
+  openCard,
   cancel,
 }: {
+  openCard: (trip: ReturnType<typeof postcard>) => void;
   done: (patch: Partial<Profile>) => void;
   cancel: () => void;
 }) {
@@ -68,22 +72,22 @@ export default function Discovery({
     catalog,
     t,
     dress,
-    account,
-    titles,
+
     text: field,
     notice,
-    setMascotQuestion,
   } = useTrip();
-  const [slide, setSlide] = useState(0);
-  const [dragX, setDragX] = useState(0);
-  const [dragging, setDragging] = useState(false);
+  const [slide, setSlide] = useState(() =>
+    Math.max(
+      0,
+      themes.findIndex((th) => th.id === r.theme),
+    ),
+  );
   const [customPhoto, setCustomPhoto] = useState<string | null>(null);
   const [savingCard, setSavingCard] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mascotArtRef = useRef<HTMLDivElement>(null);
-  const dragOrigin = useRef<{ x: number; moved: boolean } | null>(null);
-  const wheelLock = useRef(0);
+  const dragOrigin = useRef<number | null>(null);
   const [theme, choose] = useState<Theme | null>(null),
     [index, move] = useState(0);
   const [answers, setAnswers] = useState<Profile['answers']>({});
@@ -105,18 +109,40 @@ export default function Discovery({
   ];
   const count = themes.length;
   const stepSlide = (delta: number) => setSlide((prev) => (prev + delta + count) % count);
-  const askText = theme && q ? sayTo(q.ask, q.id + '.ask') : null;
+  const indexRail = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!askText || !q) {
-      setMascotQuestion(null);
-      return;
-    }
-    setMascotQuestion({ text: askText, progress: `${index + 1} / 10` });
-    return () => setMascotQuestion(null);
-  }, [askText, index, q, setMascotQuestion]);
+    const rail = indexRail.current;
+    const tab = rail?.children[slide];
+    if (!rail || !(tab instanceof HTMLElement) || rail.scrollWidth <= rail.clientWidth) return;
+    const offset = tab.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+    rail.scrollBy({
+      left: offset + (tab.offsetWidth - rail.clientWidth) / 2,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }, [slide, theme]);
+  const askText = theme && q ? sayTo(q.ask, q.id + '.ask') : null;
   const stagePhoto = customPhoto || cover?.image || '/images/themes/01-footprints.jpg';
-  const promptPoses = ['think', 'point', 'book', 'camera', 'map', 'wave', 'coffee', 'laptop'] as const;
-  const replyPoses = ['happy', 'love', 'star', 'jump', 'flag', 'lotus', 'guitar', 'kite', 'banhmi'] as const;
+  const promptPoses = [
+    'think',
+    'point',
+    'book',
+    'camera',
+    'map',
+    'wave',
+    'coffee',
+    'laptop',
+  ] as const;
+  const replyPoses = [
+    'happy',
+    'love',
+    'star',
+    'jump',
+    'flag',
+    'lotus',
+    'guitar',
+    'kite',
+    'banhmi',
+  ] as const;
   const mascotPose = picked.length
     ? replyPoses[(index + picked.length) % replyPoses.length]
     : q
@@ -130,9 +156,17 @@ export default function Discovery({
     try {
       const cropped = await imageData(file);
       setCustomPhoto(cropped.toDataURL('image/jpeg', 0.92));
-      notice(t('Đã tải ảnh của bạn lên khung hình.', 'Uploaded your photo to the card.', '已上传你的照片。'));
+      notice(
+        t(
+          'Đã tải ảnh của bạn lên khung hình.',
+          'Uploaded your photo to the card.',
+          '已上传你的照片。',
+        ),
+      );
     } catch {
-      notice(t('Không thể đọc ảnh đã chọn.', 'Could not read the selected image.', '无法读取所选图片。'));
+      notice(
+        t('Không thể đọc ảnh đã chọn.', 'Could not read the selected image.', '无法读取所选图片。'),
+      );
     }
   }
 
@@ -318,198 +352,136 @@ export default function Discovery({
     }
   }
   if (!theme || !q) {
-    const activeTheme = themes[slide];
+    const active = themes[slide];
+    const trip = postcard(active.id, catalog, r);
+    const title = field(active.id, 'name', sayTo(active.name));
+    const poses = ['map', 'pho', 'camera', 'wave', 'lantern'] as const;
+    const start = trip.patch.startMinute!;
+    const end = start + trip.patch.hours! * 60;
+    const personalize = () => {
+      choose(active);
+      window.scrollTo(0, 0);
+    };
     return (
       <section
-        className="discovery discovery-carousel"
-        tabIndex={0}
+        className="discovery album"
+        aria-label={t('Chọn hành trình', 'Choose a journey', '选择行程')}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             e.preventDefault();
-            stepSlide(-1);
-          } else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            stepSlide(1);
+            stepSlide(e.key === 'ArrowLeft' ? -1 : 1);
           }
         }}
       >
-        <div className="carousel-top">
-          <div className="carousel-lead">
-            <Companion profile={r} home pose="wave" onTap={dress} />
-            <div>
-              <div className="carousel-brand-row">
-                <Brand lang={r.lang} />
-                <span className="carousel-kicker">0{slide + 1} / 0{count}</span>
-              </div>
-              <h1>
-                {t('Đi đâu cùng ', 'Where to with ', '和')}
-                <em>{r.name}</em>
-                {t('?', '?', '去哪儿？')}
-              </h1>
-              <p>
-                {titles.journey}
-                {account ? (
-                  <span className="carousel-ai-note">
-                    {' '}
-                    {t(
-                      'AI gợi ý điểm dừng theo sở thích và thời gian bạn có.',
-                      'AI uses preferences and trip duration to suggest stops.',
-                      'AI 会根据偏好和游玩时间推荐地点。',
-                    )}
-                  </span>
-                ) : null}
-              </p>
-            </div>
-          </div>
-          <div className="carousel-tools">
-            <button type="button" className="plain" onClick={cancel}>
-              <Map size={16} />
-              {t('Mở bản đồ', 'Open map', '打开地图')}
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="carousel-stage"
-          data-dragging={dragging ? 'true' : undefined}
-          onWheel={(e) => {
-            const absX = Math.abs(e.deltaX);
-            const absY = Math.abs(e.deltaY);
-            if (absX > 18 || (e.shiftKey && absY > 18)) {
-              const now = Date.now();
-              if (now - wheelLock.current < 280) return;
-              wheelLock.current = now;
-              const dir = (absX >= absY ? e.deltaX : e.deltaY) > 0 ? 1 : -1;
-              stepSlide(dir);
-            }
-          }}
-          onPointerDown={(e) => {
-            if (e.button !== 0 && e.pointerType === 'mouse') return;
-            dragOrigin.current = { x: e.clientX, moved: false };
-            setDragging(true);
-            setDragX(0);
-          }}
-          onPointerMove={(e) => {
-            if (!dragOrigin.current) return;
-            const delta = e.clientX - dragOrigin.current.x;
-            if (Math.abs(delta) > 6) dragOrigin.current.moved = true;
-            setDragX(Math.max(-160, Math.min(160, delta)));
-          }}
-          onPointerUp={() => {
-            if (!dragOrigin.current) return;
-            if (dragX < -46) stepSlide(1);
-            else if (dragX > 46) stepSlide(-1);
-            setDragging(false);
-            setDragX(0);
-            window.setTimeout(() => {
+        <header className="album-top">
+          <span className="script">
+            {t('Sài Gòn qua từng trang', 'Saigon, page by page', '一页一页看西贡')}
+          </span>
+          <span>THÁM VĂN · SAIGONPASS</span>
+          <button className="plain" onClick={cancel}>
+            <Map size={17} />
+            {r.route.length
+              ? t('Về lịch trình', 'Back to trip', '返回行程')
+              : t('Mở bản đồ', 'Open map', '打开地图')}
+          </button>
+        </header>
+        <div className="feature-spread">
+          <div
+            className="plate"
+            onPointerDown={(e) => {
+              if (e.isPrimary) {
+                dragOrigin.current = e.clientX;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }
+            }}
+            onPointerUp={(e) => {
+              if (dragOrigin.current !== null && Math.abs(e.clientX - dragOrigin.current) > 40)
+                stepSlide(e.clientX < dragOrigin.current ? 1 : -1);
               dragOrigin.current = null;
-            }, 0);
-          }}
-          onPointerCancel={() => {
-            dragOrigin.current = null;
-            setDragging(false);
-            setDragX(0);
-          }}
-        >
-          <div className="carousel-track">
-            {themes.map((th, i) => {
-              const diff =
-                ((i - slide + count + Math.floor(count / 2)) % count) - Math.floor(count / 2);
-              const isCenter = diff === 0;
-              const isSide = Math.abs(diff) === 1;
-              const titleText = field(th.id, 'name', sayTo(th.name));
-              const tx = diff * 92 + dragX / 4;
-              const sc = isCenter ? 1 : isSide ? 0.84 : 0.72;
-              return (
-                <article
-                  key={th.id}
-                  className="theme-slide"
-                  data-pos={diff}
-                  data-active={isCenter ? 'true' : undefined}
-                  aria-hidden={!isCenter && !isSide}
-                  style={{
-                    transform: `translate3d(${tx}%, 0, 0) scale(${sc})`,
-                    opacity: isCenter ? 1 : isSide ? 0.78 : 0,
-                    zIndex: isCenter ? 4 : isSide ? 2 : 1,
-                    pointerEvents: isCenter || isSide ? 'auto' : 'none',
-                  }}
-                  onClick={() => {
-                    if (dragOrigin.current?.moved) return;
-                    if (!isCenter) {
-                      setSlide(i);
-                      return;
-                    }
-                    choose(th);
-                    window.scrollTo(0, 0);
-                  }}
-                >
-                  <img src={watercolorArtwork[i]} alt={titleText} draggable={false} />
-                  {isCenter && (
-                    <button
-                      type="button"
-                      className="theme-slide-more"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        choose(th);
-                        window.scrollTo(0, 0);
-                      }}
-                    >
-                      {t('Tìm hiểu thêm', 'Learn more', '了解更多')}
-                    </button>
-                  )}
-                </article>
-              );
-            })}
+            }}
+            onPointerCancel={() => {
+              dragOrigin.current = null;
+            }}
+          >
+            <img key={active.id} src={watercolorArtwork[slide]} alt={title} draggable={false} />
+            <Postmark />
+            <Companion home profile={r} pose={poses[slide]} onTap={dress} />
+          </div>
+          <div className="plate-copy">
+            <div className="folio">
+              <b>0{slide + 1}</b> / 0{count}
+              <span>{subtitles[slide]}</span>
+            </div>
+            <div key={active.id} className="plate-words" aria-live="polite">
+              <h1>{title}</h1>
+              <p>{field(active.id, 'intro', sayTo(active.intro))}</p>
+            </div>
+            <div className="plate-meta">
+              <strong>
+                {trip.stops.length} {t('điểm dừng', 'stops', '站')}
+              </strong>
+              <span>
+                {clock(start)} – {clock(end)}
+              </span>
+            </div>
+            <div className="quick-trip">
+              <button
+                className="primary"
+                disabled={!trip.stops.length}
+                onClick={() => openCard(trip)}
+              >
+                {r.route.length
+                  ? t('Dùng lịch mẫu', 'Use itinerary', '应用路线')
+                  : t('Mở hành trình', 'View itinerary', '查看行程')}
+                <ArrowRight size={18} />
+              </button>
+              <button className="secondary theme-slide-more" onClick={personalize}>
+                {t('Tự chọn · 10 câu hỏi', 'Personalize · 10 questions', '定制 · 10个问题')}
+              </button>
+            </div>
+            {r.route.length > 0 && (
+              <small>
+                {t(
+                  'Dùng lịch mẫu sẽ thay thế lịch hiện tại.',
+                  'Using this itinerary replaces your current trip.',
+                  '应用路线会替换当前行程。',
+                )}
+              </small>
+            )}
           </div>
         </div>
-
-        <div className="carousel-nav">
+        <div className="album-line">
+          <h2>{t('Năm góc Sài Gòn', 'Five sides of Saigon', '西贡的五个侧面')}</h2>
           <button
-            type="button"
-            className="circle carousel-arrow"
+            className="circle"
             aria-label={t('Chủ đề trước', 'Previous theme', '上一个主题')}
             onClick={() => stepSlide(-1)}
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={18} />
           </button>
-          <div className="carousel-caption" aria-live="polite">
-            <h2>{field(activeTheme.id, 'name', sayTo(activeTheme.name))}</h2>
-            <p>{subtitles[slide]}</p>
-            <div
-              className="carousel-dots"
-              role="tablist"
-              aria-label={t('Chọn chủ đề', 'Themes', '主题')}
-            >
-              {themes.map((th, i) => (
-                <button
-                  key={th.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={slide === i}
-                  aria-label={field(th.id, 'name', sayTo(th.name))}
-                  onClick={() => setSlide(i)}
-                />
-              ))}
-            </div>
-          </div>
           <button
-            type="button"
-            className="circle carousel-arrow"
+            className="circle"
             aria-label={t('Chủ đề tiếp theo', 'Next theme', '下一个主题')}
             onClick={() => stepSlide(1)}
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </button>
         </div>
-
-        <div className="quick-trip carousel-actions">
-          <button type="button" className="primary" onClick={() => complete('thousand', {})}>
-            <ArrowRight size={16} />
-            {t('Bắt đầu hành trình', 'Start journey', '开始行程')}
-          </button>
-          <button type="button" className="secondary" onClick={cancel}>
-            {t('Bỏ qua', 'Skip', '跳过')}
-          </button>
+        <div ref={indexRail} className="album-index">
+          {themes.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={i === slide}
+              onClick={() => setSlide(i)}
+            >
+              <img src={watercolorArtwork[i]} alt="" />
+              <span>
+                <small>0{i + 1}</small>
+                {subtitles[i]}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
     );
@@ -527,12 +499,7 @@ export default function Discovery({
           {stagePhoto && <img key={stagePhoto} src={stagePhoto} alt={cover?.name || 'Sài Gòn'} />}
         </div>
         <Postmark />
-        <Companion
-          profile={r}
-          home
-          pose={mascotPose}
-          onTap={dress}
-        />
+        <Companion profile={r} home pose={mascotPose} onTap={dress} />
         <div className="winter-stage-actions">
           <input
             ref={fileInputRef}
@@ -547,7 +514,7 @@ export default function Discovery({
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload size={15} />
-            {t('Upload ảnh', 'Upload photo', '上传照片')}
+            {t('Chọn ảnh', 'Upload photo', '上传照片')}
           </button>
           {customPhoto && (
             <button
@@ -589,11 +556,14 @@ export default function Discovery({
         </div>
         <div key={q.id} className="dialogue">
           <progress max={10} value={index + 1} />
-          {r.motion === 'hidden' && <h2>{askText}</h2>}
+          <div className="prompt-row">
+            <h2 className="question-title" aria-live="polite">
+              {askText}
+            </h2>
+            <Companion profile={r} home pose={mascotPose} />
+          </div>
           {q.kind === 'many' && (
-            <small>
-              {t('Có thể chọn nhiều đáp án.', 'Select all that apply.', '可以多选。')}
-            </small>
+            <small>{t('Có thể chọn nhiều đáp án.', 'Select all that apply.', '可以多选。')}</small>
           )}
           <div className="answers">
             {q.options?.map((o) => (
@@ -642,11 +612,7 @@ export default function Discovery({
             ) : (
               <small>{t('Cần trả lời', 'Required', '必答')}</small>
             )}
-            <button
-              className="primary advance"
-              disabled={!values.length}
-              onClick={() => advance()}
-            >
+            <button className="primary advance" disabled={!values.length} onClick={() => advance()}>
               {index === 9
                 ? t('Xem hành trình', 'View trip', '查看行程')
                 : t('Tiếp tục', 'Continue', '继续')}

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Place, Point } from '@/lib/journey';
-import { roadRequests, parseRoad, type Road, type RoadLeg } from '@/lib/street-route';
+import { roadRequests, splitLegs, parseRoad, type Road, type RoadLeg } from '@/lib/street-route';
 
 const cache = new Map<string, Road>();
 let lastRequest = 0;
@@ -24,7 +24,13 @@ async function fetchRoad(url: string, count: number, signal: AbortSignal) {
   cache.set(url, road);
   return road;
 }
-type RouteData = { key: string; paths: Point[][]; legs: Record<number, RoadLeg>; failed: boolean };
+type RouteData = {
+  key: string;
+  paths: Point[][];
+  segments: Record<number, Point[]>;
+  legs: Record<number, RoadLeg>;
+  failed: boolean;
+};
 export function useStreetRoute(rows: Place[], mode: number) {
   const [retry, refresh] = useState(0);
   const key = JSON.stringify(roadRequests(rows, mode));
@@ -34,12 +40,14 @@ export function useStreetRoute(rows: Place[], mode: number) {
     if (!requests.length) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      const next: RouteData = { key, paths: [], legs: {}, failed: false };
+      const next: RouteData = { key, paths: [], segments: {}, legs: {}, failed: false };
       for (const request of requests) {
         try {
           const road = await fetchRoad(request.api, request.count, controller.signal);
           next.paths.push(road.path);
+          const segments = splitLegs(road);
           road.legs.forEach((leg, j) => {
+            next.segments[request.index + j + 1] = segments[j];
             next.legs[request.index + j + 1] = leg;
           });
         } catch {
@@ -58,6 +66,7 @@ export function useStreetRoute(rows: Place[], mode: number) {
   const legs = active?.legs ?? {};
   return {
     paths: active?.paths ?? [],
+    segments: active?.segments ?? {},
     legs,
     failed: active?.failed,
     loading: key !== '[]' && !active,

@@ -84,6 +84,7 @@ export default function MapSurface(props: Props) {
         map.on('sourcedata', (e) => {
           if (e.tile?.state === 'loaded') {
             usable = true;
+            if (node.current) node.current.dataset.loaded = 'true';
             clearTimeout(timer);
             clearTimeout(trial);
           }
@@ -93,7 +94,17 @@ export default function MapSurface(props: Props) {
           if (!('sourceId' in e) && !e.error.message.includes('fetch')) return;
           trial = setTimeout(fail, relay ? 5500 : 1600);
         });
-        timer = setTimeout(fail, 10500);
+        // A slow external tile host must not leave a blank planner while the
+        // built-in city tile cache is reachable.
+        const local =
+          !relay &&
+          !process.env.NEXT_PUBLIC_MAP_STYLE_URL &&
+          first.zoom >= 10 &&
+          first.lat > 9.5 &&
+          first.lat < 12 &&
+          first.lng > 105.5 &&
+          first.lng < 108;
+        timer = setTimeout(fail, local ? 2600 : 10500);
       })
       .catch(fail);
     return () => {
@@ -101,6 +112,7 @@ export default function MapSurface(props: Props) {
       clearTimeout(timer);
       clearTimeout(trial);
       const map = engine.current;
+      if (map) delete map.getContainer().dataset.loaded;
       engine.current = null;
       map?.remove();
     };

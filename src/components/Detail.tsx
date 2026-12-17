@@ -36,6 +36,7 @@ function extractHeritageYear(d: Info): string | null {
 export default function Detail({ id }: { id: string }) {
   const { user: r, show, t, spot, tracking, locate, add, save, toggleDone, notice } = useTrip(),
     [d, set] = useState<Info>(),
+    [brokenImage, hideImage] = useState<string>(),
     [error, failed] = useState(false),
     [copied, setCopied] = useState<'addr' | 'link' | 'gps' | null>(null),
     [tab, setTab] = useState<TabKey>('story'),
@@ -161,9 +162,20 @@ export default function Detail({ id }: { id: string }) {
 
         {d ? (
           <div className="detail-split">
-            <aside className={d.image ? 'detail-visual has-cover' : 'detail-visual no-cover'}>
-              {d.image ? (
-                <img className="detail-visual-img" src={d.image} alt={d.name} />
+            <aside
+              className={
+                d.image && brokenImage !== d.image
+                  ? 'detail-visual has-cover'
+                  : 'detail-visual no-cover'
+              }
+            >
+              {d.image && brokenImage !== d.image ? (
+                <img
+                  className="detail-visual-img"
+                  onError={() => hideImage(d.image ?? undefined)}
+                  src={d.image}
+                  alt={d.name}
+                />
               ) : (
                 <div className="detail-visual-placeholder" aria-hidden="true">
                   <span>{topicLabels[d.topic]}</span>
@@ -171,9 +183,7 @@ export default function Detail({ id }: { id: string }) {
                 </div>
               )}
 
-              {openBadge && (
-                <span className={'detail-status-glass ' + openState}>{openBadge}</span>
-              )}
+              {openBadge && <span className={'detail-status-glass ' + openState}>{openBadge}</span>}
 
               <figcaption className="detail-era-caption">
                 <span>{heroCaption}</span>
@@ -212,17 +222,16 @@ export default function Detail({ id }: { id: string }) {
                       onClick={() => copyText('addr', d.address)}
                     >
                       {copied === 'addr' ? <Check size={12} /> : <Copy size={12} />}
-                      {copied === 'addr' ? t('Đã chép', 'Copied', '已复制') : t('Chép', 'Copy', '复制')}
+                      {copied === 'addr'
+                        ? t('Đã chép', 'Copied', '已复制')
+                        : t('Chép', 'Copy', '复制')}
                     </button>
                     {d.point && (
                       <button
                         type="button"
                         className="detail-inline-btn mono"
                         onClick={() =>
-                          copyText(
-                            'gps',
-                            `${d.point!.lat.toFixed(6)}, ${d.point!.lng.toFixed(6)}`,
-                          )
+                          copyText('gps', `${d.point!.lat.toFixed(6)}, ${d.point!.lng.toFixed(6)}`)
                         }
                       >
                         {copied === 'gps' ? <Check size={12} /> : null}
@@ -367,7 +376,11 @@ export default function Detail({ id }: { id: string }) {
                         )}
                         {tracking
                           ? t('Đang xác định vị trí…', 'Locating…', '定位中…')
-                          : t('Tính từ vị trí của tôi', 'Estimate from my location', '从我的位置估算')}
+                          : t(
+                              'Tính từ vị trí của tôi',
+                              'Estimate from my location',
+                              '从我的位置估算',
+                            )}
                       </button>
                     ) : (
                       <span className="ledger-sub">
@@ -437,7 +450,11 @@ export default function Detail({ id }: { id: string }) {
                           <Bike size={14} />
                           {isTngo
                             ? t('Trạm TNGo lân cận', 'Nearby TNGo stations', '附近 TNGo 单车站')
-                            : t('Trạm xe đạp TNGo gần nhất', 'Nearest TNGo stations', '最近 TNGo 单车站')}
+                            : t(
+                                'Trạm xe đạp TNGo gần nhất',
+                                'Nearest TNGo stations',
+                                '最近 TNGo 单车站',
+                              )}
                         </h4>
                         <div className="detail-tngo-list">
                           {d.tngoStations.map((st) => (
@@ -501,8 +518,8 @@ export default function Detail({ id }: { id: string }) {
                               <span className="detail-nearby-meta">
                                 <strong>{n.name}</strong>
                                 <small>
-                                  {topicLabels[n.topic]} ·{' '}
-                                  {n.km < 0.1 ? '< 0.1' : n.km.toFixed(1)} km
+                                  {topicLabels[n.topic]} · {n.km < 0.1 ? '< 0.1' : n.km.toFixed(1)}{' '}
+                                  km
                                 </small>
                               </span>
                             </button>

@@ -2,7 +2,7 @@ import { visitWindow } from './hours';
 import { z } from '@/lib/validation';
 import { appearance, originalLook } from './wardrobe';
 import type { Locale } from './types';
-import type { Translate } from './locale-copy';
+import { brand,type Translate } from './locale-copy';
 export const languages = [
   ['vi', 'Tiếng Việt', 'VN'],
   ['en', 'English', 'GB'],
@@ -86,7 +86,7 @@ export type Profile = z.infer<typeof profileSchema>;
 export const greet = (lang: Locale) => ({ vi: 'bạn', en: 'friend', zh: '朋友' })[lang];
 export const defaults = (lang: Locale): Profile => ({
   lang,
-  name: 'Mây',
+  name: brand(lang),
   country: 'VN',
   age: 1,
   address: greet(lang),

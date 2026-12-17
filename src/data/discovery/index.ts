@@ -1,3 +1,4 @@
+import {brand} from '@/lib/locale-copy';
 import type { Profile, Topic } from '@/lib/journey';
 import { say, type L10n, type Question, type Theme } from './types';
 import { footprints } from './footprints';
@@ -14,7 +15,7 @@ export const questions: Question[] = themes.flatMap((theme) => theme.questions);
 
 /** Replace the script placeholders with what the user has set up so far. */
 export function fill(line: string, r: Profile) {
-  return line.replaceAll('{name}', r.name || 'Mây').replaceAll('{you}', r.address || 'bạn');
+  return line.replaceAll('{name}', r.name || brand(r.lang)).replaceAll('{you}', r.address || 'bạn');
 }
 
 const median = (values: number[]) => {

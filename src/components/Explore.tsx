@@ -4,6 +4,8 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import {
   Bookmark,
+  Plus,
+  Route,
   ArrowRight,
   Search,
   Map,
@@ -18,28 +20,26 @@ import {
   Navigation,
 } from 'lucide-react';
 import { distance, labels, matches, topics, type Topic, type Place } from '@/lib/journey';
-import {
-  matchesTngoStation,
-  tngoAsPlace,
-  tngoCityCounts,
-  tngoStations,
-} from '@/lib/tngo';
+import { matchesTngoStation, tngoAsPlace, tngoCityCounts, tngoStations } from '@/lib/tngo';
 import { useTrip } from './session';
 import { TopicIcon } from './Welcome';
 import Companion from './Companion';
 const PlacesMap = dynamic(() => import('./PlacesMap'), { ssr: false });
 export function PlaceCard({ p }: { p: Place }) {
-  const { user, t, spot, show, save } = useTrip();
+  const { user, t, spot, show, save, add } = useTrip();
+  const index = user.route.indexOf(p.id);
+  const [broken, setBroken] = useState('');
   const marked = user.saved.includes(p.id);
   return (
     <article className="place card">
       <button className="place-btn" onClick={() => show(p.id)}>
         <div className="photo">
-          {p.image ? (
+          {p.image && broken !== p.image ? (
             <Image
               fill
               sizes="(max-width: 580px) 92vw, (max-width: 1024px) 46vw, 36vw"
               src={p.image}
+              onError={() => setBroken(p.image!)}
               alt={p.name}
             />
           ) : (
@@ -67,6 +67,33 @@ export function PlaceCard({ p }: { p: Place }) {
       >
         <Bookmark size={18} fill={marked ? 'currentColor' : 'none'} />
       </button>
+      <button
+        className="place-route"
+        type="button"
+        data-added={index >= 0}
+        aria-label={
+          (index >= 0
+            ? t('Xem hành trình', 'View journey', '查看行程')
+            : t('Thêm vào hành trình', 'Add to journey', '添加到行程')) +
+          ' · ' +
+          p.name
+        }
+        title={
+          index >= 0
+            ? t('Xem hành trình', 'View journey', '查看行程')
+            : t('Thêm vào hành trình', 'Add to journey', '添加到行程')
+        }
+        onClick={() => add(p.id)}
+      >
+        {index >= 0 ? (
+          <>
+            <Route size={15} />
+            {index + 1}
+          </>
+        ) : (
+          <Plus size={19} />
+        )}
+      </button>
     </article>
   );
 }
@@ -91,10 +118,7 @@ export default function Explore() {
   const filteredStations = useMemo(() => {
     if (!isTngo) return [];
     return tngoStations
-      .filter(
-        (s) =>
-          (!tngoCity || s.city === tngoCity) && (!query || matchesTngoStation(s, query)),
-      )
+      .filter((s) => (!tngoCity || s.city === tngoCity) && (!query || matchesTngoStation(s, query)))
       .sort((a, b) =>
         spot
           ? distance(spot, { lat: a.lat, lng: a.lng }) - distance(spot, { lat: b.lat, lng: b.lng })

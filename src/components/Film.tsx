@@ -1,7 +1,7 @@
 'use client';
 import CityPaper from './CityPaper';
 import { useEffect, useRef } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { Locale } from '@/lib/types';
 import { brand, translator } from '@/lib/locale-copy';
 export default function Film({
@@ -16,6 +16,7 @@ export default function Film({
   const title = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const progress = useRef<HTMLElement>(null);
+  const frameNumber = useRef<HTMLSpanElement>(null);
   const finish = useRef(end);
   const t = translator(lang);
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function Film({
       if (title.current!.style.opacity !== String(fade))
         title.current!.style.opacity = String(fade);
       el.dataset.frame = String(n);
+      if (frameNumber.current) frameNumber.current.textContent = String(n + 1).padStart(3, '0');
     }
     function load(n: number, priority = false) {
       if (
@@ -229,6 +231,15 @@ export default function Film({
       <div className="scroll-scene">
         <canvas ref={canvas} />
         <CityPaper />
+        <header className="film-controls">
+          <span aria-hidden="true">
+            <span ref={frameNumber}>001</span> / 240
+          </span>
+          <button onClick={end} type="button">
+            {t('Bỏ qua mở đầu', 'Skip intro', '跳过片头')}
+            <ArrowRight size={16} />
+          </button>
+        </header>
         <div className="scroll-title" ref={title}>
           <h1>{brand(lang)}</h1>
           <span>{titles.intro}</span>

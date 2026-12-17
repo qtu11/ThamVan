@@ -8,7 +8,7 @@ async function check(browser, width, height, lang) {
   page.setDefaultTimeout(9000);
   page.on('pageerror', (e) => errors.push(e.message));
   const button = page.locator('[data-flight]>button');
-  const pose = button.locator('svg[data-pose]');
+  const pose = button.locator('[data-renderer][data-pose]');
   const menu = page.locator('[data-flight] [role=group]');
   const studio = page.locator('[data-wardrobe]');
   const get = (vi, en, zh) => page.getByText({ vi, en, zh }[lang], { exact: true }).first();
@@ -39,7 +39,7 @@ async function check(browser, width, height, lang) {
     await page.waitForTimeout(400);
     const home = await button.boundingBox();
     await page.evaluate(() => window.scrollTo(0, 800));
-    await page.locator('[data-flight] svg[data-pose=fly]').waitFor();
+    await page.locator('[data-flight] [data-renderer][data-pose=fly]').waitFor();
     await page.waitForTimeout(1200);
     const edge = await button.boundingBox();
     assert.ok(edge.height < home.height && edge.y > home.y, 'leaves the hero and scales down');

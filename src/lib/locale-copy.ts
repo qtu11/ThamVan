@@ -9,3 +9,9 @@ export function translator(lang: Locale): Translate {
 export function brand(lang: Locale) {
   return lang === 'vi' ? 'Thám Văn' : 'SaiGonPass';
 }
+
+// Older saves used a single default across locales. Preserve custom nicknames.
+export function companionName(name: string, from: Locale, to: Locale) {
+  const previous = name.trim();
+  return !previous || previous === 'Mây' || previous === brand(from) ? brand(to) : previous;
+}

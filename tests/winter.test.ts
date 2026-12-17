@@ -3,6 +3,15 @@ import { plan, defaults, timetable, profileSchema, themeTopics, centre } from '@
 import { visitWindow } from '@/lib/hours';
 import { derive } from '@/data/discovery';
 import { catalog } from '@/lib/catalog';
+import { translator } from '@/lib/locale-copy';
+import {
+  themeBanner,
+  estimateBudgetVnd,
+  mascotSummary,
+  spotlightLegs,
+  buildGoodToKnow,
+  buildStorySteps,
+} from '@/lib/journey-editorial';
 vi.mock('server-only', () => ({}));
 const user = defaults('vi');
 const stop = (id: string) => catalog.find((p) => p.id === id)!;
@@ -79,5 +88,41 @@ describe('Winter planner', () => {
     const rows = timetable(stops, r, centre);
     expect(rows.some((x) => x.p.topic === 'food' && x.begin >= 655 && x.begin < 780)).toBe(true);
     expect(rows.some((x) => x.p.topic === 'food' && x.begin >= 1015 && x.begin < 1140)).toBe(true);
+  });
+  it('accepts up to 20 route stops in profileSchema and builds editorial postcard data', () => {
+    const twenty = catalog.slice(0, 20).map((p) => p.id);
+    expect(profileSchema.safeParse({ ...user, route: twenty }).success).toBe(true);
+    expect(
+      profileSchema.safeParse({ ...user, route: [...twenty, catalog[20].id] }).success,
+    ).toBe(false);
+
+    const tVi = translator('vi');
+    const tEn = translator('en');
+    const footprints = themeBanner('footprints', 10, tVi);
+    expect(footprints.pageNum).toBe('01/05');
+    expect(footprints.title).toContain('DẤU CHÂN SÀI THÀNH');
+    expect(themeBanner(null, 5, tEn).pageNum).toBe('05/05');
+    expect(themeBanner('history', 8, tEn).pageNum).toBe('01/05');
+
+    const r = { ...user, theme: 'night' as const, topics: themeTopics.night, hours: 6 };
+    const stops = plan(catalog, r).map(stop);
+    const schedule = timetable(stops, r, centre);
+    expect(estimateBudgetVnd(r, stops)).toBeGreaterThanOrEqual(80);
+    expect(estimateBudgetVnd(r, [])).toBe(80);
+    expect(mascotSummary(r, stops, tVi)).toContain(String(stops.length));
+    expect(mascotSummary(r, [], tEn).length).toBeGreaterThan(10);
+
+    const legs = spotlightLegs(stops, schedule, r, {}, tVi);
+    expect(legs.length).toBeLessThanOrEqual(2);
+    expect(legs.length).toBe(Math.min(2, Math.max(0, stops.length - 1)));
+    expect(spotlightLegs([], [], r, {}, tVi)).toEqual([]);
+
+    const tips = buildGoodToKnow(stops, schedule, r, tVi);
+    expect(tips.length).toBeGreaterThanOrEqual(1);
+    expect(tips.length).toBeLessThanOrEqual(4);
+
+    const stories = buildStorySteps(stops, schedule, tVi);
+    expect(stories.length).toBe(Math.max(0, stops.length - 1));
+    expect(buildStorySteps([], [], tVi)).toEqual([]);
   });
 });

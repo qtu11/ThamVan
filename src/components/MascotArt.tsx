@@ -606,6 +606,15 @@ function Body({ r, p }: { r: Profile; p: Paint }) {
   );
 }
 
+// Isolate the existing embroidery for use as a material on the WebGL tunic.
+export function Garment({profile:r}:{profile:Profile}){
+  const id=useId().replace(/[^\w-]/g,'')+'-silk-';
+  const short=[1,5,6].includes(r.outfit);
+  return <svg aria-hidden width="320" height="448" viewBox={short?'84 139 72 85':'77 139 86 129'} preserveAspectRatio="none">
+      <Materials id={id} r={r}/>
+      <Body r={r} p={k=>'url(#'+id+k+')'}/>
+    </svg>
+}
 function Keepsake({ p, n }: { p: Paint; n: number }) {
   // Attach at the wrist in the hand's local coordinate frame.
   const gold = p('gold');

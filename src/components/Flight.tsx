@@ -13,10 +13,9 @@ import {
 import type { Profile } from '@/lib/journey';
 import { translator } from '@/lib/locale-copy';
 import { clamp, constrain, landing, inFlight, type Position } from '@/lib/flight';
-import MascotArt, { type Pose } from './MascotArt';
+import May3D from './May3D';
+import { type Pose } from './MascotArt';
 import s from './Flight.module.css';
-
-import type { MascotQuestion } from './session';
 
 type Tools = { dress: () => void; ask: () => void; update: (change: Partial<Profile>) => void };
 type Menu = { left: number; top?: number; bottom?: number; width?: number };
@@ -66,20 +65,16 @@ function pickRandomPose(list: readonly Pose[], avoid?: Pose | null): Pose {
 export default function Flight({
   user: r,
   page,
-  question,
   tools,
 }: {
   user: Profile;
   page: string;
-  question?: MascotQuestion | null;
   tools?: Tools;
 }) {
   const t = translator(r.lang);
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
-    speech = useRef<HTMLDivElement>(null),
     panel = useRef<HTMLDivElement>(null);
-  const lastDraw = useRef<{ point: Position; tilt: number; width: number } | null>(null);
   const switchSide = useRef(noOp),
     dance = useRef(noOp);
   const [base, setBase] = useState<Pose>('stand'),
@@ -110,7 +105,7 @@ export default function Flight({
   }, [r.saved.length, r.done.length, r.quiz.length, r.route.length]);
   useEffect(() => {
     if (!act) return;
-    const id = setTimeout(() => reactTo(null), 4600);
+    const id = setTimeout(() => reactTo(null), 2100);
     return () => clearTimeout(id);
   }, [act]);
   useEffect(() => {
@@ -163,24 +158,6 @@ export default function Flight({
     setFlying(false);
     const scenery = document.querySelector(welcome ? '.welcome' : '.travel')!;
     const active = () => !document.hidden && !document.querySelector('dialog[open]');
-    const positionSpeech = (point: Position, tilt = 0, viewWidth = box.width || innerWidth) => {
-      lastDraw.current = { point, tilt, width: viewWidth };
-      if (!speech.current) return;
-      const stageRect = home ? perch?.closest('.winter-stage')?.getBoundingClientRect() : undefined;
-      const halfW = Math.min(174, Math.max(115, (stageRect ? stageRect.width : viewWidth) * 0.44));
-      const minX = stageRect ? stageRect.left + halfW + 10 : halfW + 12;
-      const maxX = stageRect ? stageRect.right - halfW - 10 : viewWidth - halfW - 12;
-      const sx =
-        minX <= maxX
-          ? clamp(point.x, minX, maxX)
-          : stageRect
-            ? stageRect.left + stageRect.width / 2
-            : viewWidth / 2;
-      const sy = Math.max(122, point.y - point.height * 0.48);
-      const tailShift = clamp(point.x - sx, -halfW + 26, halfW - 26);
-      speech.current.style.setProperty('--tail-x', `${tailShift}px`);
-      speech.current.style.transform = `translate3d(${sx}px,${sy}px,0) translate(-50%,-100%) rotate(${clamp(tilt * 0.25, -4, 4)}deg)`;
-    };
     const draw = (point: Position, tilt = 0) => {
       current = point;
       button.style.transform =
@@ -193,7 +170,6 @@ export default function Flight({
         'deg) scale(' +
         point.height / 465 +
         ')';
-      positionSpeech(point, tilt);
     };
     function airborne(next: boolean) {
       if (mode !== next) {
@@ -282,8 +258,11 @@ export default function Flight({
           run();
           return;
         }
-        const mapTools = Array.from(document.querySelectorAll('[data-map-tools]'), (item) =>
-          item.getBoundingClientRect(),
+        const mapTools = Array.from(
+          document.querySelectorAll(
+            '[data-map-tools], .question-title, .answer-choice, .challenge h2, .survey-actions, .dialogue textarea, .answers, .leg-preview',
+          ),
+          (item) => item.getBoundingClientRect(),
         );
         const blocked = (at: Position) =>
           mapTools.some(
@@ -342,7 +321,10 @@ export default function Flight({
     };
     const observer = new ResizeObserver(queueLayout);
     function findHome() {
-      const next = scenery.querySelector<HTMLElement>('[data-perch]');
+      const next =
+        Array.from(scenery.querySelectorAll<HTMLElement>('[data-perch]')).find(
+          (node) => node.getClientRects().length,
+        ) ?? null;
       if (next !== perch) {
         if (perch) observer.unobserve(perch);
         perch = next;
@@ -514,14 +496,7 @@ export default function Flight({
                 reactTo('sleep');
                 return;
               }
-              if (!home && !pinned && strength === 1) {
-                level = [0.61, 0.77, 0.49, 0.84, 0.36][Math.floor(Math.random() * 5)];
-                if (Math.random() < 0.2) left = !left;
-                dock();
-              } else if (home && strength === 1 && Math.random() < 0.1) {
-                flightStart = performance.now();
-                run();
-              }
+              // Only navigation, scrolling, dragging or an explicit lap moves the traveller.
               button.style.setProperty('--look-x', `${(Math.random() * 6 - 3).toFixed(1)}px`);
               button.style.setProperty('--look-y', `${(Math.random() * 4 - 2).toFixed(1)}px`);
               const next = pickRandomPose(idle, lastAction.current);
@@ -564,32 +539,8 @@ export default function Flight({
       button.removeEventListener('pointerleave', leave);
     };
   }, [page, welcome, motion, size]);
-  useLayoutEffect(() => {
-    if (!question || !speech.current || !lastDraw.current) return;
-    const { point, tilt, width } = lastDraw.current;
-    const viewWidth = width || document.documentElement.clientWidth;
-    const stageRect = document.querySelector('.winter-stage')?.getBoundingClientRect();
-    const withinStage =
-      stageRect &&
-      point.x >= stageRect.left - 40 &&
-      point.x <= stageRect.right + 40 &&
-      stageRect.width > 0;
-    const halfW = Math.min(174, Math.max(115, (withinStage ? stageRect.width : viewWidth) * 0.44));
-    const minX = withinStage ? stageRect.left + halfW + 10 : halfW + 12;
-    const maxX = withinStage ? stageRect.right - halfW - 10 : viewWidth - halfW - 12;
-    const sx =
-      minX <= maxX
-        ? clamp(point.x, minX, maxX)
-        : withinStage
-          ? stageRect.left + stageRect.width / 2
-          : viewWidth / 2;
-    const sy = Math.max(122, point.y - point.height * 0.48);
-    const tailShift = clamp(point.x - sx, -halfW + 26, halfW - 26);
-    speech.current.style.setProperty('--tail-x', `${tailShift}px`);
-    speech.current.style.transform = `translate3d(${sx}px,${sy}px,0) translate(-50%,-100%) rotate(${clamp(tilt * 0.25, -4, 4)}deg)`;
-  }, [question]);
   function open() {
-    const next = pickRandomPose(play, lastAction.current);
+    const next = welcome ? 'jump' : pickRandomPose(play, lastAction.current);
     lastAction.current = next;
     reactTo(next);
     if (!tools) return;
@@ -627,16 +578,6 @@ export default function Flight({
     : t('Chơi cùng ', 'Play with ', '互动 · ') + r.name;
   return (
     <div className={s.host} ref={root} data-flight="">
-      <div ref={speech} className={s.speechHost} hidden={!question} aria-live="polite">
-        {question && (
-          <div className={s.speechMotion}>
-            <div className={s.speechBubble} role="status">
-              {question.progress && <span className={s.speechTag}>{question.progress}</span>}
-              <p>{question.text}</p>
-            </div>
-          </div>
-        )}
-      </div>
       <button
         ref={trigger}
         className={s.traveller}
@@ -656,7 +597,7 @@ export default function Flight({
         }}
       >
         <span className={s.breeze}>
-          <MascotArt profile={r} pose={flying ? 'fly' : act || base} />
+          <May3D profile={r} pose={flying ? 'fly' : act || base} />
         </span>
       </button>
       {menu && tools && (

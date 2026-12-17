@@ -19,7 +19,7 @@ import {
 import type { Profile, Topic } from '@/lib/journey';
 import { languages, labels, pickers, toggle, topics, greet, defaults } from '@/lib/journey';
 import { welcomeText } from '@/lib/site-copy';
-import { translator } from '@/lib/locale-copy';
+import { brand, companionName, translator } from '@/lib/locale-copy';
 import Companion, { type Pose } from './Companion';
 import Brand from './Brand';
 import Flight from './Flight';
@@ -110,7 +110,7 @@ export default function Welcome({
     [pose, setPose] = useState<Pose | null>(null);
   const lang = r.lang,
     t = translator(lang),
-    name = r.name.trim() || 'Mây';
+    name = r.name.trim() || brand(lang);
   const { headings, hints, bubbles } = welcomeText(t, name, edits);
   const poses: Pose[] = ['wave', 'think', 'jump', 'map', 'love', 'stand', 'travel'];
   const defaultAddress = [
@@ -227,7 +227,11 @@ export default function Welcome({
                   key={code}
                   aria-pressed={code === lang}
                   onClick={() => {
-                    update({ lang: code, address: greet(code) });
+                    update({
+                      lang: code,
+                      name: companionName(r.name, lang, code),
+                      address: r.address === greet(lang) ? greet(code) : r.address,
+                    });
                     setPose('happy');
                   }}
                 >
@@ -252,7 +256,7 @@ export default function Welcome({
                 <small>{r.name.length}/24</small>
               </label>
               <div className="chips">
-                {['Mây', 'Nón', 'Bắp', 'Sa Sa'].map((n) => (
+                {['Thám Văn', 'SaiGonPass'].map((n) => (
                   <button
                     key={n}
                     type="button"

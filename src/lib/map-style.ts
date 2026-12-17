@@ -16,34 +16,34 @@ export function cityMap(origin: string, relay = false): StyleSpecification {
       },
     },
     layers: [
-      { id: 'paper', type: 'background', paint: { 'background-color': '#edf1f3' } },
+      { id: 'paper', type: 'background', paint: { 'background-color': '#efe5cf' } },
       {
         id: 'park',
         type: 'fill',
         source: 'city',
         'source-layer': 'park',
-        paint: { 'fill-color': '#bfdfd1' },
+        paint: { 'fill-color': '#c8dba3' },
       },
       {
         id: 'greenery',
         type: 'fill',
         source: 'city',
         'source-layer': 'landcover',
-        paint: { 'fill-color': '#d6eadc' },
+        paint: { 'fill-color': '#deebbf' },
       },
       {
         id: 'water',
         type: 'fill',
         source: 'city',
         'source-layer': 'water',
-        paint: { 'fill-color': '#a3d5eb' },
+        paint: { 'fill-color': '#9dccd7' },
       },
       {
         id: 'canals',
         type: 'line',
         source: 'city',
         'source-layer': 'waterway',
-        paint: { 'line-color': '#a3d5eb', 'line-width': 2.8 },
+        paint: { 'line-color': '#9dccd7', 'line-width': 2.8 },
       },
       {
         id: 'block',
@@ -51,7 +51,7 @@ export function cityMap(origin: string, relay = false): StyleSpecification {
         minzoom: 14,
         source: 'city',
         'source-layer': 'building',
-        paint: { 'fill-color': '#dfe6ea', 'fill-outline-color': '#d6dfe4' },
+        paint: { 'fill-color': '#e7d9bb', 'fill-outline-color': '#e4d1ae' },
       },
       {
         id: 'road-borders',
@@ -61,7 +61,7 @@ export function cityMap(origin: string, relay = false): StyleSpecification {
         filter: ['!in', 'class', 'path', 'rail', 'transit', 'service', 'track'],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': '#d8e0e4',
+          'line-color': '#e1ceae',
           'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 13, 3.5, 16, 9, 18, 20],
         },
       },
@@ -95,7 +95,7 @@ export function cityMap(origin: string, relay = false): StyleSpecification {
         'source-layer': 'transportation',
         filter: ['in', 'class', 'primary', 'secondary', 'motorway', 'trunk'],
         paint: {
-          'line-color': '#ffe2ab',
+          'line-color': '#f9d78b',
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 13, 3.3, 16, 9, 18, 18],
         },
       },
@@ -124,7 +124,7 @@ export function cityMap(origin: string, relay = false): StyleSpecification {
           'symbol-placement': 'line',
           'text-size': 12,
         },
-        paint: { 'text-color': '#577080', 'text-halo-color': '#fffdfa', 'text-halo-width': 1.7 },
+        paint: { 'text-color': '#725d4c', 'text-halo-color': '#fffdfa', 'text-halo-width': 1.7 },
       },
       {
         id: 'neighborhoods',
