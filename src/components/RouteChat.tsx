@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { avoidMeals, fold, type Place, type Topic } from '@/lib/journey';
 import { post, useTrip } from './session';
@@ -67,22 +67,35 @@ export default function RouteChat({
   ]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  const routeKey = rows.map((p) => p.id).join(',');
+  useEffect(() => {
+    return () => {
+      pending.current?.abort();
+      pending.current = null;
+    };
+  }, [routeKey, r.theme, r.hours, r.startMinute, r.transport]);
   async function send() {
     const q = text.trim();
-    if (!q || busy) return;
+    if (!q || busy || pending.current) return;
     setText('');
     setLines((l) => [...l, { who: 'me', text: q }]);
     const current = rows.map((p) => p.id);
     let ids: string[] | null = null;
     if (account) {
+      const controller = new AbortController();
+      pending.current = controller;
       setBusy(true);
       try {
-        const out = await post('companion', { profile: r, question: q, route: current });
-        if (Array.isArray(out.ids) && out.ids.length) ids = out.ids;
+        const out = await post('companion', { profile: r, question: q, route: current }, controller.signal);
+        if (Array.isArray(out.ids)) ids = out.ids;
       } catch {
         /* Fall back to the local intent parser. */
+      } finally {
+        if (pending.current === controller) pending.current = null;
+        setBusy(false);
       }
-      setBusy(false);
+      if (controller.signal.aborted) return;
     }
     ids ??= local(
       q,

@@ -2577,6 +2577,50 @@ h1 em {
 .journey-sheet .trip-controls > .secondary {
   margin-left: auto;
 }
+.journey-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.journey-map-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.journey-map-actions .secondary[aria-pressed='true'] {
+  border-color: var(--jade);
+  background: #e9e6d0;
+}
+.atlas-map-key {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.atlas-key-stop, .atlas-key-nearby {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  background: #104f3e;
+}
+.atlas-key-nearby {
+  margin-left: 6px;
+  color: #10655a;
+  background: #f8f6e9;
+  border: 1px solid #10655a;
+}
 .journey-drawer-panel {
   margin-bottom: 4px;
 }

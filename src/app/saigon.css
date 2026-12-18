@@ -2208,11 +2208,10 @@ dialog[open] > section {
   inset: max(18px, env(safe-area-inset-top)) 4% auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   z-index: 2;
   pointer-events: none;
 }
-.film-controls > span,
 .film-controls button,
 .film .scroll-cue {
   color: var(--ink);
@@ -2222,15 +2221,6 @@ dialog[open] > section {
   padding: 11px 14px;
   border: 1px solid #24433149;
   border-radius: 7px;
-}
-.film-controls > span {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-}
-.film-controls > span span {
-  color: var(--red);
-  font-weight: 900;
 }
 .film-controls button {
   display: flex;
@@ -2345,7 +2335,6 @@ dialog[open] > section {
   .travel .details {
     border-radius: 10px;
   }
-  .film-controls > span,
   .film-controls button {
     font-size: 12px;
     padding: 9px 11px;

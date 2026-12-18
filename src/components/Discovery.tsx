@@ -14,8 +14,6 @@ import {
 } from 'lucide-react';
 import { derive, fill, say, themes, type Theme } from '@/data/discovery';
 import { themeTopics, type Profile, type ItineraryTheme } from '@/lib/journey';
-import { postcard } from '@/lib/postcards';
-import { clock } from '@/lib/hours';
 import { brand } from '@/lib/locale-copy';
 import { imageData } from '@/lib/photo';
 import { useTrip } from './session';
@@ -60,10 +58,8 @@ async function svgNodeToImage(svg: SVGSVGElement, width: number, height: number,
 }
 export default function Discovery({
   done,
-  openCard,
   cancel,
 }: {
-  openCard: (trip: ReturnType<typeof postcard>) => void;
   done: (patch: Partial<Profile>) => void;
   cancel: () => void;
 }) {
@@ -353,11 +349,8 @@ export default function Discovery({
   }
   if (!theme || !q) {
     const active = themes[slide];
-    const trip = postcard(active.id, catalog, r);
     const title = field(active.id, 'name', sayTo(active.name));
     const poses = ['map', 'pho', 'camera', 'wave', 'lantern'] as const;
-    const start = trip.patch.startMinute!;
-    const end = start + trip.patch.hours! * 60;
     const personalize = () => {
       choose(active);
       window.scrollTo(0, 0);
@@ -416,23 +409,9 @@ export default function Discovery({
               <h1>{title}</h1>
               <p>{field(active.id, 'intro', sayTo(active.intro))}</p>
             </div>
-            <div className="plate-meta">
-              <strong>
-                {trip.stops.length} {t('điểm dừng', 'stops', '站')}
-              </strong>
-              <span>
-                {clock(start)} – {clock(end)}
-              </span>
-            </div>
             <div className="quick-trip">
-              <button
-                className="primary"
-                disabled={!trip.stops.length}
-                onClick={() => openCard(trip)}
-              >
-                {r.route.length
-                  ? t('Dùng lịch mẫu', 'Use itinerary', '应用路线')
-                  : t('Mở hành trình', 'View itinerary', '查看行程')}
+              <button className="primary" onClick={() => complete(active.id, {})}>
+                {t('Mở hành trình', 'View itinerary', '查看行程')}
                 <ArrowRight size={18} />
               </button>
               <button className="secondary theme-slide-more" onClick={personalize}>
@@ -442,9 +421,9 @@ export default function Discovery({
             {r.route.length > 0 && (
               <small>
                 {t(
-                  'Dùng lịch mẫu sẽ thay thế lịch hiện tại.',
-                  'Using this itinerary replaces your current trip.',
-                  '应用路线会替换当前行程。',
+                  'Đổi chủ đề sẽ bắt đầu hành trình mới.',
+                  'Choosing a theme starts a new trip.',
+                  '选择主题将开始新行程。',
                 )}
               </small>
             )}

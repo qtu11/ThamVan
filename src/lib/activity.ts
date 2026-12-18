@@ -162,6 +162,23 @@ async function syncSet(
 }
 
 async function syncItinerary(db: SupabaseClient, userId: string, profile: Profile) {
+  const desired = profile.route.map((placeId) => ({
+    place_id: placeId,
+    begin_minute: profile.slots[placeId]?.[0] ?? null,
+    end_minute: profile.slots[placeId]?.[1] ?? null,
+  }));
+  const { error: rpcError } = await db.rpc('tv_sync_itinerary', {
+    p_user_id: userId,
+    p_theme: profile.theme,
+    p_start_minute: profile.startMinute,
+    p_hours: profile.hours,
+    p_transport: profile.transport,
+    p_stops: desired,
+  });
+  if (!rpcError) return true;
+  // Compatibility for deployments that have not yet installed the transaction.
+  // Do not fall back after a real database failure.
+  if (!['PGRST202', '42883'].includes(rpcError.code)) return false;
   const { data: active, error: readError } = await db
     .from('tv_itineraries')
     .select('id')
@@ -194,6 +211,13 @@ async function syncItinerary(db: SupabaseClient, userId: string, profile: Profil
     itineraryId = created.id;
   }
 
+  const { data: previous, error: previousError } = await db.from('tv_itinerary_stops')
+    .select('position,place_id,begin_minute,end_minute')
+    .eq('itinerary_id', itineraryId).order('position');
+  if (previousError) return false;
+  if (JSON.stringify((previous ?? []).map(({ place_id, begin_minute, end_minute }) =>
+    ({ place_id, begin_minute, end_minute }))) === JSON.stringify(desired)) return true;
+
   const { error: clearError } = await db
     .from('tv_itinerary_stops')
     .delete()
@@ -201,18 +225,18 @@ async function syncItinerary(db: SupabaseClient, userId: string, profile: Profil
   if (clearError) return false;
 
   if (profile.route.length) {
-    const rows = profile.route.map((placeId, position) => {
-      const slot = profile.slots[placeId];
-      return {
+    const rows = desired.map((stop, position) => ({
         itinerary_id: itineraryId,
         position,
-        place_id: placeId,
-        begin_minute: slot ? slot[0] : null,
-        end_minute: slot ? slot[1] : null,
-      };
-    });
+        ...stop,
+    }));
     const { error } = await db.from('tv_itinerary_stops').insert(rows);
-    if (error) return false;
+    if (error) {
+      // Best-effort rollback only for legacy installations; the RPC above is atomic.
+      if (previous?.length)
+        await db.from('tv_itinerary_stops').insert(previous.map((p) => ({ ...p, itinerary_id: itineraryId })));
+      return false;
+    }
   }
   return true;
 }

@@ -23,8 +23,7 @@ export async function storeProfile(
       updated_at: new Date().toISOString(),
     });
     if (error) return false;
-    await syncActivityTables(db, user.id, profile);
-    return true;
+    return await syncActivityTables(db, user.id, profile);
   } catch {
     return false;
   }
@@ -51,7 +50,7 @@ export async function ensureProfile(
         .eq('is_active', true)
         .maybeSingle();
       if (!itError && !itinerary && (profile.done.length || profile.saved.length || profile.quiz.length || profile.route.length)) {
-        await syncActivityTables(db, user.id, profile);
+        return await syncActivityTables(db, user.id, profile);
       }
       return true;
     }

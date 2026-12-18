@@ -514,6 +514,8 @@ export default function Profile() {
             {account
               ? sync === 'failed'
                 ? t('Không thể đồng bộ', 'Sync failed', '同步失败')
+                : sync === 'partial'
+                  ? t('Đã lưu hồ sơ, đồng bộ chưa hoàn tất', 'Profile saved, sync incomplete', '已保存档案，同步未完成')
                 : sync === 'saving'
                   ? t('Đang lưu…', 'Saving…', '保存中…')
                   : t('Hồ sơ trực tuyến', 'Online profile', '在线档案')

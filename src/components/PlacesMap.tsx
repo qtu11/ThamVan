@@ -31,6 +31,7 @@ import {
   screen,
   metersPerPixel,
   groupsFor,
+  journeyGroups,
   shift,
   fit,
   clamp,
@@ -48,6 +49,9 @@ type Props = {
   planner?: boolean;
   route?: boolean;
   allowNoImage?: boolean;
+  allPlaces?: boolean;
+  resetToken?: number;
+  scheduledIds?: string[];
   append?: (id: string) => void;
   paths?: Point[][];
   target?: { id: string; ride?: boolean };
@@ -58,6 +62,9 @@ export default function PlacesMap({
   planner = false,
   route = false,
   allowNoImage = false,
+  allPlaces = false,
+  resetToken = 0,
+  scheduledIds,
   target,
   replace,
   append,
@@ -82,8 +89,8 @@ export default function PlacesMap({
   const [autoRide, setAutoRide] = useState<{ id: string; seq: number } | null>(null);
   useEffect(() => more(40), [cluster]);
   const overview = useRef(true);
-  const following = useRef(true);
-  const [follow, setFollow] = useState(true);
+  const following = useRef(!allPlaces);
+  const [follow, setFollow] = useState(!allPlaces);
   const followDevice = (value: boolean) => {
     following.current = value;
     setFollow(value);
@@ -95,31 +102,38 @@ export default function PlacesMap({
       ),
     [rows, allowNoImage],
   );
-  const signature = route
-    ? rows.map((p) => p.id).join(',')
-    : rows
-        .map((p) => p.id)
-        .sort()
-        .join(',');
+  const stopOrder = useMemo(
+    () =>
+      new Map((scheduledIds ?? (route ? rows.map((p) => p.id) : [])).map((id, i) => [id, i + 1])),
+    [scheduledIds, route, rows],
+  );
+  const signature = useMemo(() => rows.map((p) => p.id).join(','), [rows]);
+  const stopSignature = route ? Array.from(stopOrder.keys()).join(',') : '';
   const candidates = useMemo(() => {
     if (!append) return [];
-    const scheduled = new Set(route ? rows.map((p) => p.id) : []);
     return catalog.filter(
       (p) =>
-        p.point && !!p.image && !scheduled.has(p.id) && (filter === 'all' || p.topic === filter),
+        p.point &&
+        (p.image || allowNoImage) &&
+        !stopOrder.has(p.id) &&
+        (filter === 'all' || p.topic === filter),
     );
-  }, [catalog, append, route, rows, filter]);
+  }, [catalog, append, stopOrder, filter, allowNoImage]);
   const picks = useMemo(
     () =>
       suggesting
         ? candidates
-            .map((p) => ({ p, score: distance(anchor, p.point!) + (p.image ? 0 : 0.24) }))
+            .map((p) => ({
+              p,
+              score: distance(anchor, p.point!) + (p.image ? 0 : 0.24),
+            }))
             .sort((a, b) => a.score - b.score)
             .map((x) => x.p)
         : [],
     [candidates, anchor, suggesting],
   );
-  const places = append && !route && filter !== 'all' ? candidates : rows;
+  const places =
+    append && !route && filter !== 'all' ? rows.filter((p) => p.topic === filter) : rows;
   const closest = useMemo(() => {
     if (!spot) return;
     let best = Infinity,
@@ -136,22 +150,19 @@ export default function PlacesMap({
   const index = places.findIndex((p) => p.id === selected);
   const place = places[index] ?? candidates.find((p) => p.id === selected);
   const reserve = size.width < 480 ? 175 : 180;
-  const markers = useMemo(
-    () =>
-      groupsFor(
-        points.flatMap(({ point, p, index }) => {
+  const markers = useMemo(() => {
+    const visible = points.flatMap(({ point, p, index }) => {
           if (append && !route && filter !== 'all' && p.topic !== filter) return [];
           const { x, y } = screen(point, view, size);
           if (x < 19 || x > size.width - 19 || y < 36 || y > size.height + 15) return [];
           return [{ p, index, x, y }];
-        }),
-        selected,
-        route,
-      ),
-    [view, size, points, selected, route, append, filter],
-  );
+        });
+    return allPlaces
+      ? journeyGroups(visible, selected, stopOrder)
+      : groupsFor(visible, selected, route);
+  }, [view, size, points, selected, route, append, filter, allPlaces, stopOrder]);
   const extras = useMemo(() => {
-    if (!route || !append || (planner && !full)) return [];
+    if (allPlaces || !route || !append || (planner && !full)) return [];
     const spots: { p: Place; x: number; y: number }[] = [];
     const busy = markers.map(([m]) => m);
     const options = candidates.flatMap((p) => {
@@ -184,7 +195,7 @@ export default function PlacesMap({
       if (spots.length >= Math.max(7, Math.round((size.width * size.height) / 24000))) break;
     }
     return spots;
-  }, [route, append, candidates, size, markers, view, place, selected, reserve, planner, full]);
+  }, [allPlaces, route, append, candidates, size, markers, view, place, selected, reserve, planner, full]);
   function browse(value: Filter) {
     overview.current = false;
     category(value);
@@ -231,7 +242,10 @@ export default function PlacesMap({
     return () => obs.disconnect();
   }, []);
 
-  const routeBounds = () => [...points.map((m) => m.point), ...(paths?.flat() ?? [])];
+  const routeBounds = () => [
+    ...points.filter((m) => !allPlaces || !route || stopOrder.has(m.p.id)).map((m) => m.point),
+    ...(paths?.flat() ?? []),
+  ];
   // Keep the right edge clear for the zoom controls and photo badges.
   function fitRoute(bounds: Point[], reserved = 0) {
     if (!planner || size.width < 320) return fit(bounds, size, reserved);
@@ -259,19 +273,20 @@ export default function PlacesMap({
   const initial = useEffectEvent(() => {
     if (!size.width) return;
     overview.current = true;
+    if (allPlaces) followDevice(false);
     group([]);
     suggest(false);
-    const first = route ? places[0] : (points[0]?.p ?? places[0]);
+    const first = route ? points.find((m) => stopOrder.has(m.p.id))?.p : (points[0]?.p ?? places[0]);
     const nearDevice = !!spot && following.current && !!closest;
     const showFirst =
       !planner && first && (!nearDevice || (first.point && distance(first.point, spot) < 1.8));
     select(showFirst ? first.id : '');
-    if (nearDevice && closest && !route) {
+    if (nearDevice && closest && !route && !allPlaces) {
       move(centerOn(spot, 15.5, showFirst ? reserve / 2 : 0), false);
       return;
     }
-    const limited = route || places.length <= 22;
-    const bounds = limited ? points.map((m) => m.point) : points.slice(0, 7).map((m) => m.point);
+    const limited = allPlaces || route || places.length <= 22;
+    const bounds = route ? routeBounds() : limited ? points.map((m) => m.point) : points.slice(0, 7).map((m) => m.point);
     const origin = first?.point ?? centre;
     const nearby = bounds.filter((p) => distance(p, origin) < 2);
     move(
@@ -285,7 +300,7 @@ export default function PlacesMap({
   const previousSize = useRef(size);
   useEffect(() => {
     if (measured) initial();
-  }, [signature, route, measured]);
+  }, [signature, stopSignature, route, allPlaces, measured, resetToken]);
   const fitRoad = useEffectEvent(() => {
     if (route && overview.current && !(spot && following.current) && !suggesting)
       move(fitRoute(routeBounds(), place ? reserve : 0));
@@ -324,11 +339,11 @@ export default function PlacesMap({
     if (spot && measured) track(spot);
   }, [spot, measured, locationRequest]);
   useEffect(() => {
-    if (!tracking) {
+    if (!tracking && !allPlaces) {
       following.current = true;
       setFollow(true);
     }
-  }, [tracking]);
+  }, [tracking, allPlaces]);
   function gpsClick() {
     suggest(false);
     followDevice(true);
@@ -343,7 +358,7 @@ export default function PlacesMap({
   const frame = useEffectEvent(() => {
     if (spot && following.current) move(centerOn(spot, view.zoom, place ? reserve / 2 : 0), false);
     else if (place?.point) move(centerOn(place.point, view.zoom, reserve / 2), false);
-    else if (route) move(fitRoute(routeBounds()), false);
+    else if (route || (allPlaces && overview.current)) move(fitRoute(routeBounds()), false);
   });
   useEffect(() => {
     if (previousSize.current.width && measured) frame();
@@ -413,6 +428,8 @@ export default function PlacesMap({
         className={s.map}
         data-place-map=""
         data-route={route}
+        data-place-count={places.length}
+        data-pin-count={points.length}
         data-expanded={full}
         aria-label={t('Bản đồ địa điểm', 'Place map', '地点地图')}
         tabIndex={0}
@@ -512,11 +529,16 @@ export default function PlacesMap({
             role="img"
             aria-label={gpsHint + ' ± ' + Math.ceil(spot.accuracy) + ' m'}
           >
-            <i style={{ width: Math.min((2 * spot.accuracy) / meters, 8000), aspectRatio: '1' }} />
+            <i
+              style={{
+                width: Math.min((2 * spot.accuracy) / meters, 8000),
+                aspectRatio: '1',
+              }}
+            />
           </div>
         )}
         {markers.map((bin) => {
-          const { p, index: i, x, y } = bin[0];
+          const { p, x, y } = bin[0];
           const active = p.id === selected;
           const visited = bin.some((m) => user.done.includes(m.p.id));
           return (
@@ -524,6 +546,9 @@ export default function PlacesMap({
               key={p.id}
               className={s.marker}
               data-marker={p.id}
+              data-marker-size={bin.length}
+              data-stop={stopOrder.has(p.id)}
+              data-context={allPlaces && stopOrder.size > 0 && !stopOrder.has(p.id)}
               data-selected={active}
               data-visited={visited}
               data-topic={p.topic}
@@ -547,9 +572,13 @@ export default function PlacesMap({
               }}
             >
               <span className={s.photo}>
-                <PlaceImage place={p} compact />
+                {allPlaces && stopOrder.size > 0 && !stopOrder.has(p.id)
+                  ? <TopicIcon name={p.topic} />
+                  : <PlaceImage place={p} compact />}
               </span>
-              {route && <span className={s.number}>{i + 1}</span>}
+              {stopOrder.has(p.id) && (
+                <span className={s.number}>{stopOrder.get(p.id)}</span>
+              )}
               {visited && bin.length === 1 && (
                 <span className={s.visitedMark} aria-hidden="true">
                   <Check size={11} strokeWidth={3} />
@@ -634,8 +663,8 @@ export default function PlacesMap({
             </button>
             <button
               onClick={() => reset()}
-              aria-label={t('Xem tất cả các điểm', 'Show all places', '显示全部地点')}
-              title={t('Toàn tuyến', 'Fit all', '显示全部')}
+              aria-label={route ? t('Xem toàn tuyến', 'Fit itinerary', '显示行程') : t('Xem tất cả các điểm', 'Show all places', '显示全部地点')}
+              title={route ? t('Toàn tuyến', 'Fit itinerary', '显示行程') : t('Tất cả', 'Fit all', '显示全部')}
             >
               <Scan size={18} />
             </button>
@@ -695,6 +724,7 @@ export default function PlacesMap({
                     {p.name}
                     <small>
                       <MapPin size={12} /> {p.area}
+                      {!p.point && ' · ' + t('Chưa có tọa độ', 'No coordinates', '暂无坐标')}
                       {spot && p.point && ' · ' + distanceLabel(distance(spot, p.point))}
                     </small>
                   </span>
@@ -717,8 +747,8 @@ export default function PlacesMap({
               place={place}
               index={index}
               total={index < 0 ? 1 : places.length}
-              append={append ? insert : undefined}
-              replace={index >= 0 ? replace : undefined}
+              append={append && !stopOrder.has(place.id) ? insert : undefined}
+              replace={stopOrder.has(place.id) ? replace : undefined}
               collapse={() => maximize(false)}
               close={close}
               step={next}

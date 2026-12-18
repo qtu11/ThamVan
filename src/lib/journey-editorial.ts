@@ -140,9 +140,9 @@ export function mascotSummary(r: Profile, rows: Place[], t: Translate): string {
   const firstStop = rows[0];
   if (!rows.length) {
     return t(
-      'Chọn chủ đề hoặc bấm Xếp lịch để mình ghép tuyến đường hợp giờ mở cửa cho bạn.',
-      'Pick a theme or tap Plan to assemble a route matched to your hours.',
-      '选择主题或点击规划，为你安排贴合时间的行程。',
+      'Bạn có thể tự chọn điểm trên bản đồ hoặc bấm Gợi ý AI để mình lên hành trình cho bạn.',
+      'Choose places on the map or tap AI picks to let me plan your journey.',
+      '在地图上自行选择地点，或点击 AI 推荐，让我为你安排行程。',
     );
   }
   if (foodStop && foodStop !== firstStop)

@@ -332,11 +332,32 @@
 .marker[data-topic='local'] {
   --tone: #226f84;
 }
-.map[data-route=true] .marker:not([data-visited=true]) .photo{border-color:#c33327;box-shadow:0 0 0 2px #fff7ed}
-.map[data-route=true] .marker:before {background:#c33327}
-.map[data-route=true] .number {border-radius:50%;background:#104f3e;left:auto;right:-8px}
-.map[data-route=true] .count {right:auto;left:-12px}
-.map[data-route=true] .visitedMark{right:0;top:22px}
+.map .marker[data-stop='true'] { z-index: 3; }
+.map .marker[data-stop='true']:not([data-visited='true']) .photo { border-color: #c33327; box-shadow: 0 0 0 2px #fff7ed; }
+.map .marker[data-stop='true']:before { background: #c33327; }
+.marker[data-stop='true'] .number { border-radius: 50%; background: #104f3e; left: auto; right: -8px; }
+.marker[data-stop='true'] .count { right: auto; left: -12px; }
+.marker[data-stop='true'] .visitedMark { right: 0; top: 22px; }
+.map .marker[data-context='true'] {
+  width: 27px;
+  height: 30px;
+  translate: -50% -100%;
+  filter: drop-shadow(0 1px 2px #153d4540);
+}
+.marker[data-context='true'] .photo {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  border: 2px solid white;
+  background: #f8f6e9;
+}
+.marker[data-context='true'] .photo svg { width: 15px; height: 15px; }
+.marker[data-context='true']:before { width: 9px; height: 9px; bottom: 1px; background: white; }
+.marker[data-context='true'] .count { top: -6px; right: -12px; min-width: 19px; height: 19px; font-size: 10px; }
+.map .marker[data-context='true'][data-selected='true'],
+.map .marker[data-context='true']:focus-visible { z-index: 4; }
 .marker:before {
   content: '';
   position: absolute;

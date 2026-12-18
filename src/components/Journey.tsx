@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Clock,
@@ -23,7 +23,6 @@ import {
   Map as MapIcon,
 } from 'lucide-react';
 import {
-  plan,
   avoidMeals,
   centre,
   matches,
@@ -153,6 +152,7 @@ export default function Journey() {
     go,
     account,
     login,
+    sync,
     show,
     notice,
     toggleDone,
@@ -170,10 +170,15 @@ export default function Journey() {
     [source, setSource] = useState('');
   const [pane, setPane] = useState<'map' | 'schedule' | 'tips'>('map');
   const [controls, setControls] = useState(false);
+  const [mapReset, setMapReset] = useState(0);
   const field = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
-  const rows = r.route.map((id) => catalog.find((p) => p.id === id)).filter((p): p is Place => !!p);
+  const directory = useMemo(() => new Map(catalog.map((p) => [p.id, p])), [catalog]);
+  const rows = useMemo(
+    () => r.route.map((id) => directory.get(id)).filter((p): p is Place => !!p),
+    [directory, r.route],
+  );
   const [target, setTarget] = useState<{ id: string; ride?: boolean }>();
   const origin =
     spot && catalog.some((p) => p.point && distance(p.point, spot) < 20) ? spot : centre;
@@ -188,7 +193,10 @@ export default function Journey() {
     field.current?.scrollIntoView({ block: 'center' });
     field.current?.focus({ preventScroll: true });
   }
-  const route = rows.map((p) => p.id);
+  const route = useMemo(() => rows.map((p) => p.id), [rows]);
+  const suggestedView = r.mapView === 'suggested' && rows.length > 0;
+  const routeSource = r.routeSource ?? (suggestedView ? 'ai' : 'manual');
+  const mappedCount = useMemo(() => catalog.filter((p) => !!p.point).length, [catalog]);
   const road = useStreetRoute(rows, r.transport);
   const carPreview = r.transport === 1 || r.transport === 3;
   const schedule = timetable(
@@ -223,7 +231,7 @@ export default function Journey() {
             (p) =>
               !route.includes(p.id) &&
               (topicFilter === 'all' || p.topic === topicFilter) &&
-              (query.trim() ? matches(p, query) : !!p.image),
+              (!query.trim() || matches(p, query)),
           )
           .map((p) => ({
             p,
@@ -243,11 +251,24 @@ export default function Journey() {
     setBrowseAdd(false);
     setTopicFilter('all');
   }
+  function cancelPlanning() {
+    pending.current?.abort();
+    pending.current = null;
+    wait(false);
+  }
+  // A result based on an earlier route or preference selection must never overwrite a newer edit.
+  useEffect(() => {
+    if (pending.current) {
+      pending.current.abort();
+      pending.current = null;
+      wait(false);
+    }
+  }, [r.route, r.theme, r.answers, r.topics, r.hours, r.startMinute, r.transport, r.budget, r.party, r.pace, r.style]);
   function change(ids: string[], patch: Partial<Profile> = {}, append = false) {
     if (
       ids.length > 20 ||
       new Set(ids).size !== ids.length ||
-      ids.some((id) => !catalog.some((p) => p.id === id))
+      ids.some((id) => !directory.has(id))
     ) {
       notice(
         t(
@@ -264,10 +285,12 @@ export default function Journey() {
       return false;
     }
     const slots = Object.fromEntries(Object.entries(r.slots).filter(([id]) => ids.includes(id)));
+    cancelPlanning();
     update({
       route: ids,
       slots,
-      done: r.done.filter((id) => ids.includes(id)),
+      mapView: ids.length ? r.mapView : 'all',
+      routeSource: !ids.length ? 'manual' : routeSource === 'ai' || routeSource === 'edited' ? 'edited' : 'manual',
       changes: changed && r.route.length ? r.changes + 1 : r.changes,
       ...patch,
     });
@@ -295,55 +318,68 @@ export default function Journey() {
     [ids[i], ids[j]] = [ids[j], ids[i]];
     change(ids);
   }
-  async function build(patch: Partial<Profile> = {}, ai = false) {
-    if (busy) return;
+  function openTheme(patch: Partial<Profile>) {
+    if (change([], { ...patch, slots: {}, mapView: 'all', routeSource: 'manual' })) {
+      setPane('map');
+      setTarget(undefined);
+      setSurvey(null);
+      setEdit(false);
+      setChat(false);
+      setControls(false);
+      window.scrollTo(0, 0);
+    }
+  }
+  async function build() {
+    if (pending.current) return;
     if (r.route.length && !changes) {
       go('passes');
       return;
     }
-    if (ai && !account) {
+    if (!account) {
       login();
       return;
     }
-    const who = { ...r, ...patch, slots: {} };
-    const hint = ai
-      ? t('AI đề xuất', 'AI picks', 'AI 推荐')
-      : t('Theo sở thích', 'Local picks', '本地推荐');
-    let priority: string[] = [],
-      status = hint;
-    if (ai) {
-      const controller = new AbortController();
-      pending.current = controller;
-      wait(true);
-      try {
-        const res = await post('companion', { profile: who }, controller.signal);
-        if (!res.ids?.length) throw Error();
-        priority = res.ids;
-      } catch {
-        status = t(
-          'AI chưa phản hồi, đã xếp theo sở thích.',
-          'AI unavailable. Used your preferences.',
-          'AI 不可用，已按偏好规划。',
+    const who = { ...r, slots: {} };
+    const controller = new AbortController();
+    pending.current = controller;
+    wait(true);
+    setSource('');
+    setChat(false);
+    setEdit(false);
+    let next: string[];
+    try {
+      const res = await post('companion', {
+        profile: who,
+        origin: { lat: Math.round(origin.lat * 1000) / 1000, lng: Math.round(origin.lng * 1000) / 1000 },
+      }, controller.signal);
+      if (!Array.isArray(res.ids) || !Array.isArray(res.route) ||
+        !res.route.length || res.route.length > 20 ||
+        new Set(res.route).size !== res.route.length ||
+        res.route.some((id: unknown) => typeof id !== 'string' || !directory.get(id)?.point) ||
+        !res.route.some((id: string) => res.ids.includes(id))) throw Error('Invalid itinerary');
+      next = res.route;
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        const noRoute = error instanceof Error && 'code' in error && error.code === 'noFeasibleRoute';
+        setSource(
+          noRoute ? t('Chưa tìm được hành trình phù hợp. Hãy tăng thời lượng hoặc thay đổi phương tiện.', 'No feasible itinerary. Allow more time or change transport.', '没有可行行程，请增加时间或更换交通方式。') : t(
+            'AI chưa phản hồi. Hãy thử lại hoặc tự chọn địa điểm trên bản đồ.',
+            'AI is unavailable. Try again or choose places on the map.',
+            'AI 暂不可用，请重试或在地图上自行选择地点。',
+          ),
         );
+        if (noRoute) { setControls(true); setEdit(true); }
       }
-      if (controller.signal.aborted) return;
-      wait(false);
-      pending.current = null;
+      return;
+    } finally {
+      if (pending.current === controller) {
+        pending.current = null;
+        wait(false);
+      }
     }
-    const next = plan(catalog, who, origin, priority);
-    if (!next.length) {
-      notice(
-        t(
-          'Chưa đủ thời gian. Hãy tăng thời lượng hoặc thay đổi phương tiện.',
-          'Allow more time or change transport.',
-          '请增加时间或更换交通方式。',
-        ),
-      );
-      if (!r.route.length) update(patch);
-      setControls(true);
-      setEdit(true);
-    } else if (change(next, { ...patch, slots: {} })) {
-      setSource(status);
+    if (controller.signal.aborted) return;
+    if (change(next, { slots: {}, mapView: 'suggested', routeSource: 'ai' })) {
+      setSource(t('Hành trình do AI gợi ý', 'AI-suggested itinerary', 'AI 推荐行程'));
       setEdit(false);
       setChat(false);
     }
@@ -388,43 +424,7 @@ export default function Journey() {
   const stories = buildStorySteps(rows, schedule, t);
   const searchOpen = !!(query.trim() || replace || browseAdd || topicFilter !== 'all');
   if (survey && (!r.route.length || survey === 'edit'))
-    return (
-      <>
-        <Discovery
-          openCard={({ patch, stops }) => {
-            if (
-              change(
-                stops.map((p) => p.id),
-                patch,
-              )
-            ) {
-              setPane('map');
-              setTarget(undefined);
-              setSurvey(null);
-              setEdit(false);
-              setChat(false);
-              setControls(false);
-              window.scrollTo(0, 0);
-            }
-          }}
-          done={(patch) => build(patch, !!account)}
-          cancel={() => setSurvey(null)}
-        />
-        {busy && (
-          <div className="planning" role="status">
-            {r.name} · {t('Đang xếp lịch với AI…', 'Planning with AI…', 'AI 正在规划…')}{' '}
-            <button
-              onClick={() => {
-                pending.current?.abort();
-                wait(false);
-              }}
-            >
-              {t('Hủy', 'Cancel', '取消')}
-            </button>
-          </div>
-        )}
-      </>
-    );
+    return <Discovery done={openTheme} cancel={() => setSurvey(null)} />;
   function hours(value: string) {
     if (!value) return;
     const duration = ((value === '00:00' ? 1440 : fromClock(value)) - r.startMinute) / 60;
@@ -680,7 +680,10 @@ export default function Journey() {
             onChange={(e) => {
               const n = fromClock(e.target.value);
               if (n <= 1380 && n % 15 === 0)
-                update({ startMinute: n, hours: Math.min(r.hours, (1440 - n) / 60) });
+                update({
+                  startMinute: n,
+                  hours: Math.min(r.hours, (1440 - n) / 60),
+                });
             }}
           />
         </label>
@@ -693,7 +696,13 @@ export default function Journey() {
             onChange={(e) => hours(e.target.value)}
           />
         </label>
-        <button className="plain" onClick={() => setSurvey('edit')}>
+        <button
+          className="plain"
+          onClick={() => {
+            cancelPlanning();
+            setSurvey('edit');
+          }}
+        >
           <CalendarClock size={16} />
           {t('Chủ đề', 'Themes', '主题')}
         </button>
@@ -705,19 +714,39 @@ export default function Journey() {
           <SlidersHorizontal size={16} />
           {t('Sở thích', 'Preferences', '偏好')}
         </button>
-        <button className="plain" aria-expanded={chat} onClick={() => setChat(!chat)}>
+        <button className="plain" disabled={!rows.length || busy} aria-expanded={chat} onClick={() => setChat(!chat)}>
           <MessageCircle size={16} />
           {chat ? t('Đóng chat', 'Close chat', '关闭聊天') : t('Hỏi ', 'Ask ', '问') + r.name}
         </button>
+      </div>
+      <div className="journey-map-actions">
         <button
           className="secondary"
-          disabled={busy || (!!account && !r.topics.length)}
-          title={!account ? t('Đăng nhập để xếp lịch', 'Sign in to plan', '登录后规划') : undefined}
-          onClick={() => (!account ? login() : build())}
+          aria-pressed={!suggestedView}
+          onClick={() => {
+            cancelPlanning();
+            setSource('');
+            closeSearch();
+            setTarget(undefined);
+            update({ mapView: 'all', routeSource });
+            setMapReset((n) => n + 1);
+            setPane('map');
+          }}
         >
-          {t('Xếp lịch', 'Plan', '规划')}
-          {!account && <Lock size={15} aria-hidden="true" />}
+          <MapIcon size={16} />
+          {t('Tất cả địa điểm', 'All places', '全部地点')} · {catalog.length}
         </button>
+        {rows.length > 0 && (
+          <button className="secondary" aria-pressed={suggestedView} onClick={() => {
+            setTarget(undefined);
+            update({ mapView: 'suggested', routeSource });
+            setMapReset((n) => n + 1);
+            setPane('map');
+          }}>
+            <Navigation size={16} />
+            {t('Xem tuyến đường', 'Fit itinerary', '查看路线')}
+          </button>
+        )}
         <button
           className="primary"
           disabled={busy}
@@ -726,12 +755,17 @@ export default function Journey() {
               ? t('Đăng nhập để dùng Gợi ý AI', 'Sign in for AI picks', '登录后使用 AI 推荐')
               : undefined
           }
-          onClick={() => (!account ? login() : build({}, true))}
+          onClick={() => void build()}
         >
           <Sparkles size={17} />
-          {busy ? '…' : t('Gợi ý AI', 'AI picks', 'AI 推荐')}
+          {busy ? t('Đang gợi ý…', 'Planning…', '规划中…') : t('Gợi ý AI', 'AI picks', 'AI 推荐')}
           {!account && <Lock size={15} aria-hidden="true" />}
         </button>
+        {busy && (
+          <button className="plain" onClick={cancelPlanning}>
+            {t('Hủy', 'Cancel', '取消')}
+          </button>
+        )}
       </div>
 
       {edit && (
@@ -742,7 +776,9 @@ export default function Journey() {
               update({
                 ...patch,
                 ...(patch.hours
-                  ? { hours: Math.min(patch.hours, (1440 - r.startMinute) / 60) }
+                  ? {
+                      hours: Math.min(patch.hours, (1440 - r.startMinute) / 60),
+                    }
                   : {}),
               })
             }
@@ -750,7 +786,7 @@ export default function Journey() {
         </div>
       )}
 
-      {chat && (
+      {chat && rows.length > 0 && (
         <div className="card panel journey-drawer-panel">
           <RouteChat rows={rows} apply={change} />
         </div>
@@ -765,9 +801,22 @@ export default function Journey() {
           )}
         </p>
       )}
-      {source && (
+      {(source || (rows.length > 0 && routeSource !== 'manual')) && (
         <p role="status" className="route-note">
-          {source}
+          {source || (routeSource === 'edited'
+            ? t('Hành trình AI đã chỉnh sửa', 'Edited AI itinerary', '已修改的 AI 行程')
+            : t('Hành trình do AI gợi ý', 'AI-suggested itinerary', 'AI 推荐行程'))}
+        </p>
+      )}
+      {account && (sync === 'partial' || sync === 'failed') && (
+        <p className="time-warning" role="status">
+          {sync === 'partial'
+            ? t('Hồ sơ đã lưu nhưng dữ liệu đồng bộ chưa hoàn tất.', 'Profile saved but database sync is incomplete.', '档案已保存，但数据库同步未完成。')
+            : t('Chưa lưu được hành trình lên máy chủ.', 'Could not save the trip to the server.', '未能将行程保存到服务器。')}
+          {' '}
+          <button className="plain" onClick={() => update({ route: [...r.route] })}>
+            {t('Thử lại', 'Retry', '重试')}
+          </button>
         </p>
       )}
       {!!rows.length && !changes && (
@@ -894,20 +943,25 @@ export default function Journey() {
               <PlacesMap
                 planner
                 allowNoImage
-                rows={
-                  rows.length
-                    ? rows
-                    : catalog
-                        .filter((p) => !!p.point && !!p.image)
-                        .sort((a, b) => distance(a.point!, origin) - distance(b.point!, origin))
-                }
-                route={!!rows.length}
+                rows={catalog}
+                route={suggestedView}
+                allPlaces
+                resetToken={mapReset}
+                scheduledIds={route}
                 target={target}
-                append={appendStop}
+                append={choosePlace}
                 paths={road.paths}
                 replace={rows.length ? swapStop : undefined}
               />
               <div className="atlas-legend">
+                <small role="status">
+                    {mappedCount}/{catalog.length}{' '}
+                    {t('địa điểm có tọa độ', 'places mapped', '地点有坐标')}
+                </small>
+                {!!rows.length && <small className="atlas-map-key">
+                  <span className="atlas-key-stop">1</span>{t('Điểm hành trình', 'Trip stops', '行程站点')}
+                  <span className="atlas-key-nearby"><MapPin size={11} /></span>{t('Điểm xung quanh', 'Nearby places', '周边地点')}
+                </small>}
                 <div className="origin">
                   <button className="plain" onClick={locate}>
                     <Navigation size={14} />
@@ -986,9 +1040,9 @@ export default function Journey() {
           {!rows.length ? (
             <p className="rail-empty">
               {t(
-                'Chọn một địa điểm trên bản đồ hoặc nhấn Xếp lịch để tạo lộ trình theo giờ.',
-                'Pick places on the map or tap Plan to generate a timed itinerary.',
-                '在地图选择地点或点击规划以生成时间表。',
+                'Chọn một địa điểm trên bản đồ hoặc nhấn Gợi ý AI để tạo hành trình.',
+                'Pick places on the map or tap AI picks to create an itinerary.',
+                '在地图选择地点或点击 AI 推荐以生成行程。',
               )}
             </p>
           ) : (

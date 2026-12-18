@@ -265,10 +265,11 @@ export default function TravelApp({
         setSync('saving');
         try {
           const result = await post('account', { action: 'save', profile: user });
-          savedProfile.current = snapshot;
+          savedProfile.current = result?.stored === false ? undefined : snapshot;
           if (current) {
-            setSync('ok');
-            if (result?.stored) setAccount((a) => (a && !a.stored ? { ...a, stored: true } : a));
+            setSync(result?.stored === false ? 'partial' : 'ok');
+            if (typeof result?.stored === 'boolean')
+              setAccount((a) => (a && a.stored !== result.stored ? { ...a, stored: result.stored } : a));
           }
         } catch {
           if (current) setSync('failed');
@@ -331,6 +332,10 @@ export default function TravelApp({
     return () => window.removeEventListener('keydown', esc);
   }, []);
   function add(id: string) {
+    if (!catalog.some((p) => p.id === id)) {
+      notice(t('Địa điểm không còn trong danh bạ.', 'This place is no longer in the directory.', '此地点已不在目录中。'));
+      return;
+    }
     if (user.route.includes(id)) {
       show('');
       go('journey');
@@ -342,6 +347,8 @@ export default function TravelApp({
     }
     update({
       route: [...user.route, id],
+      routeSource: user.routeSource === 'ai' || user.routeSource === 'edited' ||
+        (!user.routeSource && user.mapView === 'suggested') ? 'edited' : 'manual',
     });
     show('');
     if (page !== 'journey') go('journey');
@@ -356,21 +363,30 @@ export default function TravelApp({
     const nextSaved = toggle(user.saved, id);
     const saved = nextSaved.includes(id);
     update({ saved: nextSaved });
-    void fetch('/api/activity', {
-      method: 'POST',
-      keepalive: true,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'save_place', place_id: id, saved }),
-    }).catch(() => null);
+    // Activity mutations modify server metadata too. Serialize them with
+    // full-profile saves; an older activity request must not overwrite a new route.
+    saves.current = saves.current.then(async () => {
+      try {
+        await post('activity', { action: 'save_place', place_id: id, saved });
+      } catch {
+        // The queued full profile save still persists the latest desired state.
+      } finally {
+        savedProfile.current = undefined;
+      }
+    });
   }
   function toggleDone(id: string, source: 'map' | 'journey' | 'detail' | 'quest' = 'map') {
     const wasVisited = user.done.includes(id);
+    if (!wasVisited && user.done.length >= 160) {
+      notice(t('Danh sách đã đầy', 'List is full', '清单已满'));
+      return;
+    }
     const nextVisited = !wasVisited;
     const nextDone = nextVisited
       ? [...user.done, id].slice(0, 160)
       : user.done.filter((x) => x !== id);
     const nextUser = { ...user, done: nextDone };
-    setUser(nextUser);
+    update({ done: nextDone });
     if (!account) {
       try {
         localStorage.setItem(key, JSON.stringify(nextUser));
@@ -389,36 +405,29 @@ export default function TravelApp({
       return;
     }
     setSync('saving');
-    void fetch('/api/activity', {
-      method: 'POST',
-      keepalive: true,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'checkin', place_id: id, visited: nextVisited, source }),
-    })
-      .then((res) => {
-        if (!res.ok) throw Error(String(res.status));
-        savedProfile.current = JSON.stringify(nextUser);
-        setSync('ok');
+    saves.current = saves.current.then(async () => {
+      try {
+        await post('activity', { action: 'checkin', place_id: id, visited: nextVisited, source });
         notice(
           nextVisited
             ? t('Đã lưu đánh dấu đã ghé.', 'Check-in saved.', '打卡已保存。')
             : t('Đã bỏ đánh dấu đã ghé.', 'Removed check-in.', '已取消打卡。'),
         );
-      })
-      .catch(() => {
-        setSync('failed');
-        setUser((u) => ({
-          ...u,
-          done: wasVisited ? [...u.done, id] : u.done.filter((x) => x !== id),
-        }));
+      } catch {
+        // Keep the requested check-in; the full profile save below is authoritative
+        // and can restore it if the individual activity request failed.
         notice(
           t(
-            'Chưa lưu được đánh dấu lên máy chủ.',
-            'Could not save check-in.',
-            '未能保存打卡记录。',
+            'Đang thử đồng bộ đánh dấu qua hồ sơ.',
+            'Retrying check-in through your profile.',
+            '正在通过个人档案重试同步打卡。',
           ),
         );
-      });
+      } finally {
+        // The activity response only confirms that mutation, never the whole route snapshot.
+        savedProfile.current = undefined;
+      }
+    });
   }
   function recordOrder(order: PassOrderSummary) {
     setAccount((a) =>

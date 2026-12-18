@@ -4,6 +4,7 @@ import { POST as lens } from '@/app/api/lens/route';
 import { POST as suggest } from '@/app/api/companion/route';
 import { GET, POST as account } from '@/app/api/account/route';
 import { defaults } from '@/lib/journey';
+import { catalog } from '@/lib/catalog';
 const mocks = vi.hoisted(() => ({ update: vi.fn(), session: vi.fn(), provider: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase', async (orig) => ({
@@ -117,8 +118,29 @@ describe('Lens and planner API with simulated provider', () => {
         profile: { ...defaults('vi'), name: 'SecretName', answers: { a10: ['privateNote'] } },
       }),
     );
-    expect(await res.json()).toEqual({ ids: ['HCM-0041'] });
+    const result = await res.json();
+    expect(result.ids).toEqual(['HCM-0041']);
+    expect(result.route).toContain('HCM-0041');
     expect(mocks.provider.mock.calls[0][1].body).not.toMatch(/SecretName|privateNote/);
+  });
+  it('uses the selected theme and recognized preferences, and returns a mapped feasible route', async () => {
+    mocks.provider.mockResolvedValueOnce(stream({ ids: ['HCM-0041', 'HCM-0051', 'HCM-0061'] }));
+    const res = await suggest(request({
+      profile: {
+        ...defaults('vi'), theme: 'footprints', topics: ['culture', 'architecture'],
+        startMinute: 480, hours: 3, answers: { f02: ['f02-a'] },
+      },
+      origin: { lat: 10.773, lng: 106.698 },
+    }));
+    expect(res.status).toBe(200);
+    const result = await res.json();
+    expect(result.ids).not.toContain('HCM-0061');
+    expect(result.route.length).toBeGreaterThan(0);
+    expect(result.route.every((id: string) => catalog.some((p) =>
+      p.id === id && p.point && ['culture', 'architecture'].includes(p.topic)))).toBe(true);
+    const content = JSON.parse(JSON.parse(mocks.provider.mock.calls[0][1].body).messages[1].content);
+    expect(content.primaryTopics).toEqual(['culture', 'architecture']);
+    expect(content.preferences.length).toBeGreaterThan(0);
   });
   it('reports upstream errors without fake results', async () => {
     mocks.provider.mockResolvedValueOnce(new Response('', { status: 503 }));
@@ -130,6 +152,8 @@ describe('Account API with Supabase Auth fixture', () => {
     const profile = {
       ...defaults('vi'),
       theme: 'history',
+      mapView: 'suggested',
+      routeSource: 'ai',
       startMinute: 555,
       slots: { 'HCM-0041': [660, 720] },
       route: ['HCM-0041'],
@@ -149,6 +173,13 @@ describe('Account API with Supabase Auth fixture', () => {
         .status,
     ).toBe(400);
     expect(mocks.update).toHaveBeenCalledTimes(1);
+  });
+  it('rejects duplicate route stops before updating account metadata', async () => {
+    const res = await account(request({ action: 'save', profile: {
+      ...defaults('vi'), route: ['HCM-0041', 'HCM-0041'],
+    } }));
+    expect(res.status).toBe(400);
+    expect(mocks.update).not.toHaveBeenCalled();
   });
   it('surfaces a rejected Supabase write', async () => {
     mocks.update.mockResolvedValueOnce({ error: { status: 401 } });

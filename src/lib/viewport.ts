@@ -96,6 +96,13 @@ export function groupsFor(marks: Mark[], selected: string, route: boolean) {
   }
   return result;
 }
+/** Keep itinerary pins separate from other places, without dropping nearby points. */
+export function journeyGroups(marks: Mark[], selected: string, stopOrder: ReadonlyMap<string, number>) {
+  if (!stopOrder.size) return groupsFor(marks, selected, false);
+  const stops = marks.filter((m) => stopOrder.has(m.p.id));
+  const nearby = marks.filter((m) => !stopOrder.has(m.p.id));
+  return [...groupsFor(nearby, selected, true), ...groupsFor(stops, selected, true)];
+}
 export function localTiles(view: View, size: Size, maxZoom = 19) {
   const z = clamp(Math.floor(view.zoom), 3, maxZoom),
     tile = 256 * 2 ** (view.zoom - z),

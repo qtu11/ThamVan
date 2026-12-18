@@ -5,6 +5,7 @@ import {
   coordinates,
   fit,
   groupsFor,
+  journeyGroups,
   metersPerPixel,
   localTiles,
   screen,
@@ -70,5 +71,14 @@ describe('Tham Van map', () => {
       expect(tile.y).toBeLessThan(size.height);
       expect(tile.id).toMatch(/^15\/\d+\/\d+$/);
     }
+  });
+  it('keeps selected itinerary pins separate from all surrounding points', () => {
+    const marks = [40, 41, 42, 150].map((x, index) => ({
+      x, y: 40, index, p: { id: String(index), image: null } as Place,
+    }));
+    const groups = journeyGroups(marks, '', new Map([['1', 1]]));
+    expect(groups.flat().map((m) => m.p.id).sort()).toEqual(['0', '1', '2', '3']);
+    expect(groups.find((group) => group[0].p.id === '1')).toHaveLength(1);
+    expect(groups.some((group) => group.length === 2)).toBe(true);
   });
 });

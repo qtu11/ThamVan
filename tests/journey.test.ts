@@ -64,6 +64,12 @@ describe('onboarding, routing and guide', () => {
     expect(profileSchema.safeParse({ ...defaults('en'), name: ' ' }).success).toBe(false);
     expect(profileSchema.safeParse(defaults('zh')).success).toBe(true);
   });
+  it('restores legacy trips with the full map and preserves explicit AI map mode', () => {
+    const { mapView: _mapView, ...legacy } = defaults('vi');
+    const old = { ...legacy, route: ['HCM-0041'] };
+    expect(profileSchema.parse(old).mapView).toBe('all');
+    expect(profileSchema.parse({ ...old, mapView: 'suggested' }).mapView).toBe('suggested');
+  });
   it('keeps the trip within budget and free from duplicates', () => {
     for (const hours of [1, 2, 4, 8]) {
       const r = { ...defaults('vi'), hours };

@@ -1,0 +1,254 @@
+=== p3 #11 paras(raw 12, canon 6) srcRuns 18 trRuns 18
+SRC-JOIN: "Quán quân UEF iVentures Launchpad 2026.Huy chương Đồng Business Simulation,International Joint Competition 2026.Presenter duy nhất của UEF tại Diễn đàn Lãnh đạoTrẻ châu Á 2026, dự án GreenLoop.Thủ lĩnh tài năng, UEF President Competition 2026.Giải Nhì “Ý tưởng khởi nghiệp” tỉnh Bình Dương2025.Đại sứ Harvard Crimson Global Case & EssayCompetition 2023–2026."
+TR-JOIN : "Champion, UEF iVentures Launchpad 2026.Bronze MedalBusiness Simulation,International Joint Competition 2026.Sole UEF presenterat the Young Asian LeadersForum 2026, GreenLoop project.Talent Leader, UEF President Competition 2026.Second Prize, “Startup Ideas”Binh Duong Province2025.Harvard Crimson AmbassadorGlobal Case & EssayCompetition2023–2026."
+  r0 [Quán quân UEF iVentures Launchpad 2026] => [Champion, UEF iVentures Launchpad 2026]
+  r1 [.] => [.]
+  r2 [Huy chương Đồng] => [Bronze Medal]
+  r3 [ Business Simulation,] => [Business Simulation,]
+  r4 [International Joint Competition 2026.] => [International Joint Competition 2026.]
+  r5 [Presenter duy nhất của UEF] => [Sole UEF presenter]
+  r6 [ tại Diễn đàn Lãnh đạo] => [at the Young Asian Leaders]
+  r7 [Trẻ châu Á 2026, dự án GreenLoop.] => [Forum 2026, GreenLoop project.]
+  r8 [Thủ lĩnh tài năng] => [Talent Leader]
+  r9 [, UEF President Competition 2026.] => [, UEF President Competition 2026.]
+  r10 [Giải Nhì “Ý tưởng khởi nghiệp”] => [Second Prize, “Startup Ideas”]
+  r11 [ tỉnh Bình Dương] => [Binh Duong Province]
+  r12 [2025.] => [2025.]
+  r13 [Đại sứ Harvard Crimson] => [Harvard Crimson Ambassador]
+  r14 [ Global Case & Essay] => [Global Case & Essay]
+  r15 [Competition ] => [Competition]
+  r16 [2023–2026] => [2023–2026]
+  r17 [.] => [.]
+  *** SPACE ISSUES: boundary r2/r3: srcSpace=true trSpace=false ("Bronze Medal" | "Business Sim") ; boundary r5/r6: srcSpace=true trSpace=false ("EF presenter" | "at the Young") ; boundary r10/r11: srcSpace=true trSpace=false ("artup Ideas”" | "Binh Duong P") ; boundary r13/r14: srcSpace=true trSpace=false ("n Ambassador" | "Global Case ") ; boundary r15/r16: srcSpace=true trSpace=false ("Competition" | "2023–2026")
+=== p3 #16 paras(raw 8, canon 4) srcRuns 12 trRuns 12
+SRC-JOIN: "Bán kết APEC Innovation lần II (2025–2026) khuvực miền Nam, dự án Bio-Digital Ivy.Giải Ba CEO Innovators 2026 với F.R.E.S.H, ứng dụngquản lý tồn kho.Giải Ba CFO Aspiration Cup 2025 của CLB Chứngkhoán SCUEF.Top 2 Young Investors Competition 2026, lợi nhuận+4,62% trên sàn mô phỏng."
+TR-JOIN : "Semi-finalist, APEC Innovation II (2025–2026)Southernregion, Bio-Digital Ivy project.Third Prize, CEO Innovators 2026with F.R.E.S.H, an inventorymanagement app.Third Prize, CFO Aspiration Cup 2025of the SCUEF SecuritiesClub.Top 2 Young Investors Competition 2026, profit+4.62% on the simulated exchange."
+  r0 [Bán kết APEC Innovation lần II (2025–2026)] => [Semi-finalist, APEC Innovation II (2025–2026)]
+  r1 [ khu] => [Southern]
+  r2 [vực miền Nam, dự án Bio-Digital Ivy.] => [region, Bio-Digital Ivy project.]
+  r3 [Giải Ba CEO Innovators 2026] => [Third Prize, CEO Innovators 2026]
+  r4 [ với F.R.E.S.H, ứng dụng] => [with F.R.E.S.H, an inventory]
+  r5 [quản lý tồn kho.] => [management app.]
+  r6 [Giải Ba CFO Aspiration Cup 2025] => [Third Prize, CFO Aspiration Cup 2025]
+  r7 [ của CLB Chứng] => [of the SCUEF Securities]
+  r8 [khoán SCUEF.] => [Club.]
+  r9 [Top 2 Young Investors Competition 2026] => [Top 2 Young Investors Competition 2026]
+  r10 [, lợi nhuận] => [, profit]
+  r11 [+4,62% trên sàn mô phỏng.] => [+4.62% on the simulated exchange.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false (" (2025–2026)" | "Southern") ; boundary r3/r4: srcSpace=true trSpace=false ("ovators 2026" | "with F.R.E.S") ; boundary r6/r7: srcSpace=true trSpace=false ("ion Cup 2025" | "of the SCUEF")
+=== p7 #5 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "THÁM VĂN không bán một tour hay một công cụ tìm địa điểm. Ứng dụng bán khả năng khám phá thành phố theo cách riêng của mỗi người: bạn nói muốn trải nghiệm gì, ứng dụng biến điều đó thành hành trình đi được ngay, và hành trình ấy tiếp tục đổi theo bạn suốt chuyến đi."
+TR-JOIN : "THÁM VĂN does not sell a tour or a place-finding tool. The app sells the ability toexplore the city in each person's own way: you say what you want to experience, the app turns it into a journey you can take right away, and that journey keeps changing with you throughout the trip."
+  r0 [THÁM VĂN không bán một tour hay một công cụ tìm địa điểm. Ứng dụng bán khả năng ] => [THÁM VĂN does not sell a tour or a place-finding tool. The app sells the ability to]
+  r1 [khám phá thành phố theo cách riêng của mỗi người] => [explore the city in each person's own way]
+  r2 [: bạn nói muốn trải nghiệm gì, ứng dụng biến điều đó thành hành trình đi được ngay, và hành trình ấy tiếp tục đổi theo bạn suốt chuyến đi.] => [: you say what you want to experience, the app turns it into a journey you can take right away, and that journey keeps changing with you throughout the trip.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("e ability to" | "explore the ")
+=== p7 #19 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Smart Journey – lịch trình “sống”, tự cân bằng khi đổi ý"
+TR-JOIN : "Smart Journey– a “living” itinerary that rebalances when you change your mind"
+  r0 [Smart Journey] => [Smart Journey]
+  r1 [ – lịch trình “sống”, tự cân bằng khi đổi ý] => [– a “living” itinerary that rebalances when you change your mind]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("mart Journey" | "– a “living”")
+=== p7 #20 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "SaigonPass Lens – nhận diện vật thể và quét QR, kể chuyện 3 ngôn ngữ"
+TR-JOIN : "SaigonPass Lens– object recognition and QR scan, storytelling in 3 languages"
+  r0 [SaigonPass Lens] => [SaigonPass Lens]
+  r1 [ – nhận diện vật thể và quét QR, kể chuyện 3 ngôn ngữ] => [– object recognition and QR scan, storytelling in 3 languages]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("gonPass Lens" | "– object rec")
+=== p7 #21 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Saigon Discovery – đưa nơi ít người biết vào hành trình"
+TR-JOIN : "Saigon Discovery– brings lesser-known places into your journey"
+  r0 [Saigon Discovery] => [Saigon Discovery]
+  r1 [ – đưa nơi ít người biết vào hành trình] => [– brings lesser-known places into your journey]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("on Discovery" | "– brings les")
+=== p7 #22 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Saigon Quest – thử thách, tích Xu, sưu tầm Dấu Ấn"
+TR-JOIN : "Saigon Quest– challenges, earn Coins, collect Stamps"
+  r0 [Saigon Quest] => [Saigon Quest]
+  r1 [ – thử thách, tích Xu, sưu tầm Dấu Ấn] => [– challenges, earn Coins, collect Stamps]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Saigon Quest" | "– challenges")
+=== p8 #7 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Trở thành nền tảng khám phá văn hóa đa địa phương: bắt đầu từ TP.HCM, rồi mở rộng sang Hà Nội › Huế › Hội An và các thành phố giàu bản sắc khác của Việt Nam."
+TR-JOIN : "Become a multi-city cultural discovery platform: starting in HCMC, then expanding toHanoi › Hue › Hoi Anand other distinctive Vietnamese cities."
+  r0 [Trở thành nền tảng khám phá văn hóa đa địa phương: bắt đầu từ TP.HCM, rồi mở rộng sang ] => [Become a multi-city cultural discovery platform: starting in HCMC, then expanding to]
+  r1 [Hà Nội › Huế › Hội An] => [Hanoi › Hue › Hoi An]
+  r2 [ và các thành phố giàu bản sắc khác của Việt Nam.] => [and other distinctive Vietnamese cities.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("expanding to" | "Hanoi › Hue ") ; boundary r1/r2: srcSpace=true trSpace=false ("Hue › Hoi An" | "and other di")
+=== p8 #18 paras(raw 1, canon 1) srcRuns 4 trRuns 4
+SRC-JOIN: "THÁM VĂN ghép “thám” (thám hiểm, khám phá) và “văn” (văn hóa): đi để hiểu. SaigonPass là tên quốc tế, gợi “tấm vé thông hành” mở mọi cánh cửa Sài Gòn. Logo là chiếc ghim bản đồ xanh rêu, bên trong có mái đình đỏ gạch, mặt trời vàng đồng và bàn tay chạm vào cổng di tích."
+TR-JOIN : "THÁM VĂNblends “thám” (to explore, to discover) and “văn” (culture): travel to understand.SaigonPassis the international name, suggesting a “passport” that opens every door in Saigon. The logo is a moss-green map pin containing a brick-red communal house roof, a bronze-yellow sun and a hand touching a heritage gate."
+  r0 [THÁM VĂN] => [THÁM VĂN]
+  r1 [ ghép “thám” (thám hiểm, khám phá) và “văn” (văn hóa): đi để hiểu. ] => [blends “thám” (to explore, to discover) and “văn” (culture): travel to understand.]
+  r2 [SaigonPass] => [SaigonPass]
+  r3 [ là tên quốc tế, gợi “tấm vé thông hành” mở mọi cánh cửa Sài Gòn. Logo là chiếc ghim bản đồ xanh rêu, bên trong có mái đình đỏ gạch, mặt trời vàng đồng và bàn tay chạm vào cổng di tích.] => [is the international name, suggesting a “passport” that opens every door in Saigon. The logo is a moss-green map pin containing a brick-red communal house roof, a bronze-yellow sun and a hand touching a heritage gate.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("THÁM VĂN" | "blends “thám") ; boundary r1/r2: srcSpace=true trSpace=false (" understand." | "SaigonPass") ; boundary r2/r3: srcSpace=true trSpace=false ("SaigonPass" | "is the inter")
+=== p18 #15 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Du khách đang ở điểm thứ hai thì bác xe ôm gợi ý thử bột chiên Chợ Lớn. Họ gõ “bột chiên” trên bản đồ, app gợi ý quán gần nhất kèm khoảng cách và giá. Chọn một quán, hành trình lập tức tự cân bằng theo ngân sách, thời gian còn lại; không phải lên lại kế hoạch hay xóa các điểm phía sau."
+TR-JOIN : "A traveller at their second stop gets a tip from a xe om driver to tryCholon fried rice cakes. They type “fried rice cake” into the map and the app suggests the nearest spot with distance and price. Pick one, and the itinerary instantly rebalances to fit the remaining budget and time — no need to replan or delete later stops."
+  r0 [Du khách đang ở điểm thứ hai thì bác xe ôm gợi ý thử ] => [A traveller at their second stop gets a tip from a xe om driver to try]
+  r1 [bột chiên Chợ Lớn] => [Cholon fried rice cakes]
+  r2 [. Họ gõ “bột chiên” trên bản đồ, app gợi ý quán gần nhất kèm khoảng cách và giá. Chọn một quán, hành trình lập tức tự cân bằng theo ngân sách, thời gian còn lại; không phải lên lại kế hoạch hay xóa các điểm phía sau.] => [. They type “fried rice cake” into the map and the app suggests the nearest spot with distance and price. Pick one, and the itinerary instantly rebalances to fit the remaining budget and time — no need to replan or delete later stops.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("river to try" | "Cholon fried")
+=== p19 #4 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "SaigonPass Lens – Look closer. Discover deeper. Biến cái nhìn thoáng qua thành câu chuyện 30–60 giây ngay tại chỗ."
+TR-JOIN : "SaigonPass Lens– Look closer. Discover deeper. Turn a passing glance into a 30–60-second story right on the spot."
+  r0 [SaigonPass Lens] => [SaigonPass Lens]
+  r1 [ – Look closer. Discover deeper. Biến cái nhìn thoáng qua thành câu chuyện 30–60 giây ngay tại chỗ.] => [– Look closer. Discover deeper. Turn a passing glance into a 30–60-second story right on the spot.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("gonPass Lens" | "– Look close")
+=== p19 #20 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Nguyên tắc bắt buộc: AI không được tự tạo thông tin lịch sử khi thiếu dữ liệu. Mỗi nội dung cần nguồn tham khảo, người kiểm duyệt và trạng thái xác minh. Nội dung mặc định đọc trong 30–60 giây; phần chuyên sâu chỉ mở khi người dùng muốn. Hỗ trợ tiếng Anh, Việt, Trung."
+TR-JOIN : "Non-negotiable rule:AI must never make up historical information when data is missing. Every piece of content needs references, a reviewer and a verification status. Default content reads in 30–60 seconds; in-depth sections open only when users want them. Supports English, Vietnamese and Chinese."
+  r0 [Nguyên tắc bắt buộc:] => [Non-negotiable rule:]
+  r1 [ AI không được tự tạo thông tin lịch sử khi thiếu dữ liệu. Mỗi nội dung cần nguồn tham khảo, người kiểm duyệt và trạng thái xác minh. Nội dung mặc định đọc trong 30–60 giây; phần chuyên sâu chỉ mở khi người dùng muốn. Hỗ trợ tiếng Anh, Việt, Trung.] => [AI must never make up historical information when data is missing. Every piece of content needs references, a reviewer and a verification status. Default content reads in 30–60 seconds; in-depth sections open only when users want them. Supports English, Vietnamese and Chinese.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("tiable rule:" | "AI must neve")
+=== p20 #4 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Saigon Discovery chủ động xen những nơi ít người biết vào hành trình: một bảo tàng lớn, một ngôi đình cổ gần đó, một con hẻm có kiến trúc đặc trưng, một cơ sở nghề và một quán ăn gia truyền."
+TR-JOIN : "Saigon Discoveryproactively weaves lesser-known places into the itinerary: a major museum, a nearby ancient communal house, an alley with distinctive architecture, a craft workshop and a family-run eatery."
+  r0 [Saigon Discovery] => [Saigon Discovery]
+  r1 [ chủ động xen những nơi ít người biết vào hành trình: một bảo tàng lớn, một ngôi đình cổ gần đó, một con hẻm có kiến trúc đặc trưng, một cơ sở nghề và một quán ăn gia truyền.] => [proactively weaves lesser-known places into the itinerary: a major museum, a nearby ancient communal house, an alley with distinctive architecture, a craft workshop and a family-run eatery.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("on Discovery" | "proactively ")
+=== p22 #4 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Saigon Quest: hoàn thành thử thách nhận Xu đổi voucher, mở danh hiệu và dáng linh vật secret; mỗi nơi đã đến được đóng một Dấu Ấn vào bộ sưu tập."
+TR-JOIN : "Saigon Quest: complete quests to earn Coins for vouchers, unlock titles and secret mascot looks; every place you visit adds a Stamp to your collection."
+  r0 [Saigon Quest] => [Saigon Quest]
+  r1 [: hoàn thành thử thách nhận Xu đổi voucher, mở danh hiệu và dáng linh vật secret; mỗi nơi đã đến được đóng một Dấu Ấn vào bộ sưu tập.] => [: complete quests to earn Coins for vouchers, unlock titles and secret mascot looks; every place you visit adds a Stamp to your collection.]
+=== p23 #24 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Không phải chi tiết trang trí mà là giao diện chính để trò chuyện. 6 bộ minh họa với khoảng 175 hành động và biểu cảm: cảm xúc, du lịch, sinh hoạt, Tết, Noel."
+TR-JOIN : "Not a decorative detail but the main interface for conversation. 6 illustration sets with around175 actions and expressions: emotions, travel, daily life, Tết, Christmas."
+  r0 [Không phải chi tiết trang trí mà là giao diện chính để trò chuyện. 6 bộ minh họa với khoảng ] => [Not a decorative detail but the main interface for conversation. 6 illustration sets with around]
+  r1 [175 hành động và biểu cảm] => [175 actions and expressions]
+  r2 [: cảm xúc, du lịch, sinh hoạt, Tết, Noel.] => [: emotions, travel, daily life, Tết, Christmas.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false (" with around" | "175 actions ")
+=== p23 #29 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Vì sao nón lá, áo dài? Hai biểu tượng du khách nhận ra ngay là Việt Nam. Áo xanh rêu họa tiết vàng đồng lấy từ bảng màu logo; trên áo có họa tiết mái đình. Mây đổi concept theo mùa và có tủ đồ (Wardrobe) tặng khi làm thử thách."
+TR-JOIN : "Why a conical hat and áo dài?Two symbols travellers instantly recognise as Vietnam. The moss-green outfit with bronze-gold patterns comes from the logo palette; the áo dài features communal-house roof motifs. Mây changes concept by season and has a Wardrobe gifted through quests."
+  r0 [Vì sao nón lá, áo dài?] => [Why a conical hat and áo dài?]
+  r1 [ Hai biểu tượng du khách nhận ra ngay là Việt Nam. Áo xanh rêu họa tiết vàng đồng lấy từ bảng màu logo; trên áo có họa tiết mái đình. Mây đổi concept theo mùa và có tủ đồ (Wardrobe) tặng khi làm thử thách.] => [Two symbols travellers instantly recognise as Vietnam. The moss-green outfit with bronze-gold patterns comes from the logo palette; the áo dài features communal-house roof motifs. Mây changes concept by season and has a Wardrobe gifted through quests.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false (" and áo dài?" | "Two symbols ")
+=== p25 #17 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Ví dụ: Smart Journey xếp một ngôi đình ít người biết vào buổi chiều › tại đình, Lens kể câu chuyện bức hoành phi › Mây gợi ý một Discovery Quest tìm chi tiết ẩn › khách nhận Xu và Dấu Ấn hiếm › đổi voucher ở quán chè gần đó › muốn đi tiếp ngày thứ hai thì nâng cấp gói. Gói miễn phí không bị khóa chặt từ đầu; gợi ý nâng cấp chỉ xuất hiện đúng lúc khách cần."
+TR-JOIN : "Example:Smart Journey schedules a lesser-known communal house for the afternoon › at the house, Lens tells the story of the ceremonial plaque › Mây suggests a Discovery Quest to find a hidden detail › the traveller earns Coins and a rare Stamp › redeems a voucher at a nearby dessert shop › wants a second day and upgrades their plan. The free plan isn't locked from the start; upgrade prompts appear only when travellers need them."
+  r0 [Ví dụ:] => [Example:]
+  r1 [ Smart Journey xếp một ngôi đình ít người biết vào buổi chiều › tại đình, Lens kể câu chuyện bức hoành phi › Mây gợi ý một Discovery Quest tìm chi tiết ẩn › khách nhận Xu và Dấu Ấn hiếm › đổi voucher ở quán chè gần đó › muốn đi tiếp ngày thứ hai thì nâng cấp gói. Gói miễn phí không bị khóa chặt từ đầu; gợi ý nâng cấp chỉ xuất hiện đúng lúc khách cần.] => [Smart Journey schedules a lesser-known communal house for the afternoon › at the house, Lens tells the story of the ceremonial plaque › Mây suggests a Discovery Quest to find a hidden detail › the traveller earns Coins and a rare Stamp › redeems a voucher at a nearby dessert shop › wants a second day and upgrades their plan. The free plan isn't locked from the start; upgrade prompts appear only when travellers need them.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Example:" | "Smart Journe")
+=== p31 #7 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Quét mã QR ở trang Phụ lục hoặc vào tham-van.vercel.app trên điện thoại."
+TR-JOIN : "Scan the QR code in the Appendix or visittham-van.vercel.appon your phone."
+  r0 [Quét mã QR ở trang Phụ lục hoặc vào ] => [Scan the QR code in the Appendix or visit]
+  r1 [tham-van.vercel.app] => [tham-van.vercel.app]
+  r2 [ trên điện thoại.] => [on your phone.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("dix or visit" | "tham-van.ver") ; boundary r1/r2: srcSpace=true trSpace=false ("n.vercel.app" | "on your phon")
+=== p32 #4 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Tab Hành trình (Journey): chọn chủ đề, trả lời Mây, nhận lịch trình cả ngày có bản đồ, giờ đi và chi phí tham khảo."
+TR-JOIN : "TabJourney: choose a theme, answer Mây, and get a full-day itinerary with map, times and reference costs."
+  r0 [Tab ] => [Tab]
+  r1 [Hành trình (Journey)] => [Journey]
+  r2 [: chọn chủ đề, trả lời Mây, nhận lịch trình cả ngày có bản đồ, giờ đi và chi phí tham khảo.] => [: choose a theme, answer Mây, and get a full-day itinerary with map, times and reference costs.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Tab" | "Journey")
+=== p33 #4 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Tab Khám phá (Explore): xem 1.500 địa điểm theo danh sách hoặc bản đồ, lọc theo chủ đề và tìm điểm gần bạn."
+TR-JOIN : "TabExplore: browse 1,500 places as a list or on the map, filter by theme and find places near you."
+  r0 [Tab ] => [Tab]
+  r1 [Khám phá (Explore)] => [Explore]
+  r2 [: xem 1.500 địa điểm theo danh sách hoặc bản đồ, lọc theo chủ đề và tìm điểm gần bạn.] => [: browse 1,500 places as a list or on the map, filter by theme and find places near you.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Tab" | "Explore")
+=== p34 #4 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Tab Ống kính AI (Lens AI): chụp để hiểu một công trình, hiện vật hay biểu tượng ngay tại chỗ."
+TR-JOIN : "TabAI Lens: snap a photo to understand a building, artifact or symbol right on the spot."
+  r0 [Tab ] => [Tab]
+  r1 [Ống kính AI (Lens AI)] => [AI Lens]
+  r2 [: chụp để hiểu một công trình, hiện vật hay biểu tượng ngay tại chỗ.] => [: snap a photo to understand a building, artifact or symbol right on the spot.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Tab" | "AI Lens")
+=== p42 #58 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Các ô BMC nối với nhau thành vòng: du khách dùng app và góp dữ liệu qua Quest › dữ liệu cho biết người ta muốn khám phá gì › khách sạn, bảo tàng, thương hiệu tham gia › đối tác thêm ưu đãi và địa điểm, kéo khách mới tới."
+TR-JOIN : "The BMC blocks connect in a loop:travellers use the app and contribute data via Quests › data shows what people want to discover › hotels, museums and brands join › partners add perks and places, bringing new visitors."
+  r0 [Các ô BMC nối với nhau thành vòng:] => [The BMC blocks connect in a loop:]
+  r1 [ du khách dùng app và góp dữ liệu qua Quest › dữ liệu cho biết người ta muốn khám phá gì › khách sạn, bảo tàng, thương hiệu tham gia › đối tác thêm ưu đãi và địa điểm, kéo khách mới tới.] => [travellers use the app and contribute data via Quests › data shows what people want to discover › hotels, museums and brands join › partners add perks and places, bringing new visitors.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("t in a loop:" | "travellers u")
+=== p43 #46 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Lưu ý về giá: gói tháng $7.99 dễ bị so với vé audio 149.000–150.000đ mua một lần của đối thủ, trong khi đa số khách ở 2–4 ngày. Nhóm sẽ thử gói theo chuyến 3–7 ngày quanh 99.000–129.000đ trong pilot rồi mới chốt. Giá hiện tại là giá thử nghiệm."
+TR-JOIN : "Pricing note:the $7.99 monthly plan may be compared with rivals' one-off audio tickets at VND 149,000–150,000, while most visitors stay 2–4 days. The team will test a 3–7 day trip pass around VND 99,000–129,000 in the pilot before finalising. Current prices are for testing."
+  r0 [Lưu ý về giá:] => [Pricing note:]
+  r1 [ gói tháng $7.99 dễ bị so với vé audio 149.000–150.000đ mua một lần của đối thủ, trong khi đa số khách ở 2–4 ngày. Nhóm sẽ thử gói theo chuyến 3–7 ngày quanh 99.000–129.000đ trong pilot rồi mới chốt. Giá hiện tại là giá thử nghiệm.] => [the $7.99 monthly plan may be compared with rivals' one-off audio tickets at VND 149,000–150,000, while most visitors stay 2–4 days. The team will test a 3–7 day trip pass around VND 99,000–129,000 in the pilot before finalising. Current prices are for testing.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("ricing note:" | "the $7.99 mo")
+=== p45 #4 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Nguyên tắc B2C trước, B2B sau: chỉ chào nhà tài trợ lớn khi đã có số liệu thật."
+TR-JOIN : "Principle:B2C first, B2B later: only pitch major sponsors once we have real data."
+  r0 [Nguyên tắc ] => [Principle:]
+  r1 [B2C trước, B2B sau] => [B2C first, B2B later]
+  r2 [: chỉ chào nhà tài trợ lớn khi đã có số liệu thật.] => [: only pitch major sponsors once we have real data.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Principle:" | "B2C first, B")
+=== p47 #32 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Vòng tuần hoàn tăng trưởng: khách dùng app và đóng góp dữ liệu › dữ liệu giúp app hiểu nhu cầu khám phá › đối tác tham gia vì gặp đúng khách › đối tác mang thêm ưu đãi, trải nghiệm › thu hút khách mới và giữ khách cũ quay lại."
+TR-JOIN : "The growth loop:customers use the app and contribute data › data helps the app understand discovery needs › partners join because they meet the right visitors › partners bring more perks and experiences › this attracts new customers and keeps existing ones coming back."
+  r0 [Vòng tuần hoàn tăng trưởng:] => [The growth loop:]
+  r1 [ khách dùng app và đóng góp dữ liệu › dữ liệu giúp app hiểu nhu cầu khám phá › đối tác tham gia vì gặp đúng khách › đối tác mang thêm ưu đãi, trải nghiệm › thu hút khách mới và giữ khách cũ quay lại.] => [customers use the app and contribute data › data helps the app understand discovery needs › partners join because they meet the right visitors › partners bring more perks and experiences › this attracts new customers and keeps existing ones coming back.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("growth loop:" | "customers us")
+=== p49 #22 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "THÁM VĂN là người bạn Sài Gòn đi cùng bạn: lên lịch trình thay bạn, đổi theo bạn, và dẫn bạn tới những góc Sài Gòn người khác bỏ lỡ."
+TR-JOIN : "THÁM VĂN isyour Saigon friend by your side: it plans for you, adapts to you, and leads you to the corners of Saigon others miss."
+  r0 [THÁM VĂN là ] => [THÁM VĂN is]
+  r1 [người bạn Sài Gòn đi cùng bạn] => [your Saigon friend by your side]
+  r2 [: lên lịch trình thay bạn, đổi theo bạn, và dẫn bạn tới những góc Sài Gòn người khác bỏ lỡ.] => [: it plans for you, adapts to you, and leads you to the corners of Saigon others miss.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("THÁM VĂN is" | "your Saigon ")
+=== p50 #4 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Insight: “Kế hoạch du lịch hiếm khi đi đúng như đã lên. Tôi cần một lịch trình biết đổi theo tôi.” Khách trả tiền để khỏi mất hàng giờ so sánh, và để được đổi ý mà không vỡ cả ngày đi chơi."
+TR-JOIN : "Insight:“Travel plans rarely go as planned. I need an itinerary that changes with me.”Customers pay to avoid hours of comparing, and to change their mind without ruining the whole day out."
+  r0 [Insight: ] => [Insight:]
+  r1 [“Kế hoạch du lịch hiếm khi đi đúng như đã lên. Tôi cần một lịch trình biết đổi theo tôi.”] => [“Travel plans rarely go as planned. I need an itinerary that changes with me.”]
+  r2 [ Khách trả tiền để khỏi mất hàng giờ so sánh, và để được đổi ý mà không vỡ cả ngày đi chơi.] => [Customers pay to avoid hours of comparing, and to change their mind without ruining the whole day out.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Insight:" | "“Travel plan") ; boundary r1/r2: srcSpace=true trSpace=false ("es with me.”" | "Customers pa")
+=== p50 #35 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Slogan chung: Your City. Your Story. Your Journey. Bản tiếng Trung, Hàn dịch từ tiếng Anh, người bản ngữ duyệt trước khi đăng."
+TR-JOIN : "Overall slogan:Your City. Your Story. Your Journey.Chinese and Korean versions are translated from English and reviewed by native speakers before publishing."
+  r0 [Slogan chung: ] => [Overall slogan:]
+  r1 [Your City. Your Story. Your Journey.] => [Your City. Your Story. Your Journey.]
+  r2 [ Bản tiếng Trung, Hàn dịch từ tiếng Anh, người bản ngữ duyệt trước khi đăng.] => [Chinese and Korean versions are translated from English and reviewed by native speakers before publishing.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("rall slogan:" | "Your City. Y") ; boundary r1/r2: srcSpace=true trSpace=false ("our Journey." | "Chinese and ")
+=== p54 #44 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Phễu chuyển đổi: thấy Mây trên mạng xã hội › làm quiz hoặc thử lịch trình miễn phí › tải app, nhận Xu khởi động › tới Sài Gòn, cần ngày thứ hai hoặc rủ bạn › nâng cấp $7.99 hoặc $24.99."
+TR-JOIN : "Conversion funnel:see Mây on social media › take a quiz or try a free itinerary › download the app, get starter Coins › arrive in Saigon, need a second day or invite friends › upgrade for $7.99 or $24.99."
+  r0 [Phễu chuyển đổi:] => [Conversion funnel:]
+  r1 [ thấy Mây trên mạng xã hội › làm quiz hoặc thử lịch trình miễn phí › tải app, nhận Xu khởi động › tới Sài Gòn, cần ngày thứ hai hoặc rủ bạn › nâng cấp $7.99 hoặc $24.99.] => [see Mây on social media › take a quiz or try a free itinerary › download the app, get starter Coins › arrive in Saigon, need a second day or invite friends › upgrade for $7.99 or $24.99.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("sion funnel:" | "see Mây on s")
+=== p60 #20 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Ngưỡng hành động: CAC của kênh trả phí vượt 150.000đ/gói › cắt ở đợt đánh giá tháng 6. Nhiều người tạo lịch trình nhưng ít nâng cấp › bật thử gói ngắn ngày."
+TR-JOIN : "Action thresholds:paid channel CAC above VND 150,000/plan › cut at the June review. Many itinerary creators but few upgrades › turn on short-day trial plans."
+  r0 [Ngưỡng hành động:] => [Action thresholds:]
+  r1 [ CAC của kênh trả phí vượt 150.000đ/gói › cắt ở đợt đánh giá tháng 6. Nhiều người tạo lịch trình nhưng ít nâng cấp › bật thử gói ngắn ngày.] => [paid channel CAC above VND 150,000/plan › cut at the June review. Many itinerary creators but few upgrades › turn on short-day trial plans.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false (" thresholds:" | "paid channel")
+=== p65 #33 paras(raw 1, canon 1) srcRuns 4 trRuns 4
+SRC-JOIN: "Với bảo tàng, di tích: chuẩn hóa mã QR hiện vật và cung cấp nội dung gốc để Lens ánh xạ chính xác. Với TNGo, Xanh SM, khách sạn: thử nghiệm liên kết giới thiệu, mã sỉ và đo hiệu quả chung."
+TR-JOIN : "With museums and heritage sites:standardise artifact QR codes and provide source content so Lens maps accurately.With TNGo, Xanh SM and hotels:pilot referral links, wholesale codes and shared performance measurement."
+  r0 [Với bảo tàng, di tích:] => [With museums and heritage sites:]
+  r1 [ chuẩn hóa mã QR hiện vật và cung cấp nội dung gốc để Lens ánh xạ chính xác. ] => [standardise artifact QR codes and provide source content so Lens maps accurately.]
+  r2 [Với TNGo, Xanh SM, khách sạn:] => [With TNGo, Xanh SM and hotels:]
+  r3 [ thử nghiệm liên kết giới thiệu, mã sỉ và đo hiệu quả chung.] => [pilot referral links, wholesale codes and shared performance measurement.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("itage sites:" | "standardise ") ; boundary r1/r2: srcSpace=true trSpace=false (" accurately." | "With TNGo, X") ; boundary r2/r3: srcSpace=true trSpace=false (" and hotels:" | "pilot referr")
+=== p68 #46 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Nhóm sáng lập đã tự bỏ 15 triệu đồng cho MVP và UI/UX. Sản phẩm đã có, nên kế hoạch không còn khoản hoàn thiện MVP riêng."
+TR-JOIN : "The founding team self-fundedVND 15 millionfor the MVP and UI/UX. The product already exists, so the plan no longer includes a separate MVP completion item."
+  r0 [Nhóm sáng lập đã tự bỏ ] => [The founding team self-funded]
+  r1 [15 triệu đồng] => [VND 15 million]
+  r2 [ cho MVP và UI/UX. Sản phẩm đã có, nên kế hoạch không còn khoản hoàn thiện MVP riêng.] => [for the MVP and UI/UX. The product already exists, so the plan no longer includes a separate MVP completion item.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false (" self-funded" | "VND 15 milli") ; boundary r1/r2: srcSpace=true trSpace=false ("D 15 million" | "for the MVP ")
+=== p76 #4 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "75 TRIỆU ĐỒNG ĐỂ BIẾN MỖI CHUYẾN ĐI SÀI GÒN THÀNH MỘT CÂU CHUYỆN ĐƯỢC HIỂU."
+TR-JOIN : "VND 75 MILLION TO TURN EVERY TRIP TO SAIGON INTO ASTORY THAT IS UNDERSTOOD."
+  r0 [75 TRIỆU ĐỒNG ĐỂ BIẾN MỖI CHUYẾN ĐI SÀI GÒN THÀNH MỘT ] => [VND 75 MILLION TO TURN EVERY TRIP TO SAIGON INTO A]
+  r1 [CÂU CHUYỆN ĐƯỢC HIỂU] => [STORY THAT IS UNDERSTOOD]
+  r2 [.] => [.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("AIGON INTO A" | "STORY THAT I")
+=== p77 #30 paras(raw 1, canon 1) srcRuns 2 trRuns 2
+SRC-JOIN: "Ghi chú số liệu: mọi số tài chính là dự phóng theo kịch bản cơ sở, chưa kiểm chứng bằng pilot thương mại. Khảo sát 17 người là người Việt, mẫu nhỏ; khảo sát người dùng thử khoảng 50 người đo cảm nhận và ý định, chưa đo hành vi trả tiền. Giá đối thủ khảo sát ngày 15/12/2026."
+TR-JOIN : "Data note:all financial figures are base-case projections, not yet validated by a commercial pilot. The 17-person survey covers Vietnamese respondents only and is a small sample; the ~50-person tester survey measures perception and intent, not actual paying behaviour. Competitor prices surveyed on 15/12/2026."
+  r0 [Ghi chú số liệu:] => [Data note:]
+  r1 [ mọi số tài chính là dự phóng theo kịch bản cơ sở, chưa kiểm chứng bằng pilot thương mại. Khảo sát 17 người là người Việt, mẫu nhỏ; khảo sát người dùng thử khoảng 50 người đo cảm nhận và ý định, chưa đo hành vi trả tiền. Giá đối thủ khảo sát ngày 15/12/2026.] => [all financial figures are base-case projections, not yet validated by a commercial pilot. The 17-person survey covers Vietnamese respondents only and is a small sample; the ~50-person tester survey measures perception and intent, not actual paying behaviour. Competitor prices surveyed on 15/12/2026.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Data note:" | "all financia")
+=== p81 #15 paras(raw 1, canon 1) srcRuns 3 trRuns 3
+SRC-JOIN: "Đi để thấy. Chạm để hiểu."
+TR-JOIN : "Go to see.Touchto understand."
+  r0 [Đi để thấy. ] => [Go to see.]
+  r1 [Chạm] => [Touch]
+  r2 [ để hiểu.] => [to understand.]
+  *** SPACE ISSUES: boundary r0/r1: srcSpace=true trSpace=false ("Go to see." | "Touch") ; boundary r1/r2: srcSpace=true trSpace=false ("Touch" | "to understan")

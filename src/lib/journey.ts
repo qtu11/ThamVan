@@ -2,7 +2,7 @@ import { visitWindow } from './hours';
 import { z } from '@/lib/validation';
 import { appearance, originalLook } from './wardrobe';
 import type { Locale } from './types';
-import { brand,type Translate } from './locale-copy';
+import { brand, type Translate } from './locale-copy';
 export const languages = [
   ['vi', 'Tiếng Việt', 'VN'],
   ['en', 'English', 'GB'],
@@ -75,7 +75,9 @@ export const profileSchema = z.object({
   party: idx,
   pace: idx,
   saved: ids,
-  route: ids.max(20),
+  route: ids.max(20).refine((route) => new Set(route).size === route.length),
+  mapView: z.enum(['all', 'suggested']).default('all'),
+  routeSource: z.enum(['manual', 'ai', 'edited']).optional(),
   done: ids,
   complete: z.boolean(),
   quiz: z.array(z.string().max(32)).max(30),
@@ -105,6 +107,8 @@ export const defaults = (lang: Locale): Profile => ({
   pace: 1,
   saved: [],
   route: [],
+  mapView: 'all',
+  routeSource: 'manual',
   done: [],
   complete: false,
   quiz: [],
@@ -253,9 +257,15 @@ export const stay = (p: Place, r: Profile) => {
   if (p.topic === 'culture' && typeof visit === 'number') return visit;
   return (
     Math.round(
-      { food: 40, cafe: 30, culture: 55, architecture: 25, local: 25, faith: 25, nature: 35 }[
-        p.topic
-      ] * ([1.35, 1, 0.72][r.pace] || 1),
+      {
+        food: 40,
+        cafe: 30,
+        culture: 55,
+        architecture: 25,
+        local: 25,
+        faith: 25,
+        nature: 35,
+      }[p.topic] * ([1.35, 1, 0.72][r.pace] || 1),
     ) + (r.party === 2 ? 5 : 0)
   );
 };
@@ -334,7 +344,22 @@ const dislikes: Record<string, RegExp> = {
   't06-f': /gà /i,
   't06-g': /cay/i,
 };
-export function plan(catalog: Place[], r: Profile, start: Point = centre, priority: string[] = []) {
+export function recommendationPool(catalog: Place[], r: Profile, start: Point = centre) {
+  const primary = r.theme ? themeTopics[r.theme] : r.topics;
+  const interests = new Set([...primary, ...r.topics]);
+  const end = r.startMinute + r.hours * 60;
+  const spansMeal = (r.startMinute < 750 && end > 690) || (r.startMinute < 1110 && end > 1050);
+  return catalog.filter((p) =>
+    p.point &&
+    distance(p.point, start) < 20 &&
+    (!avoidMeals(r) || !['food', 'cafe'].includes(p.topic)) &&
+    (!interests.size || interests.has(p.topic) || (p.topic === 'food' && spansMeal)),
+  );
+}
+export function planRecommendation(catalog: Place[], r: Profile, start: Point = centre, priority: string[] = []) {
+  return plan(recommendationPool(catalog, r, start), r, start, priority, true);
+}
+export function plan(catalog: Place[], r: Profile, start: Point = centre, priority: string[] = [], mappedOnly = false) {
   const choices = Object.values(r.answers).flat();
   const requested = choices.flatMap((id) => (signs[id] instanceof RegExp ? [signs[id]] : []));
   const exclusions = choices.flatMap((id) =>
@@ -344,17 +369,17 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
   const favorite = (p: Place) => p.topic === 'food' && dish instanceof RegExp && dish.test(p.name);
   const named = fold(r.answers.a10?.[0] || r.answers.f10?.[0] || r.answers.m10?.[0] || '');
   const wanted = (p: Place) => named.length >= 4 && fold(p.name).includes(named);
-  const usable = (p: Place) => !!p.image || favorite(p) || wanted(p) || priority.includes(p.id);
+  const usable = (p: Place) => mappedOnly || !!p.image || favorite(p) || wanted(p) || priority.includes(p.id);
   const near = catalog.filter(
     (p) => p.point && usable(p) && distance(p.point, start) < (r.transport === 0 ? 4 : 15),
   );
   const pool =
     near.length >= 3
       ? near
-      : catalog.filter((p) => p.point && p.image && distance(p.point, start) < 20);
+      : catalog.filter((p) => p.point && usable(p) && distance(p.point, start) < 20);
   const route: Place[] = [],
     seen = new Map<Topic, number>();
-  const local = catalog.filter(
+  const local = mappedOnly ? [] : catalog.filter(
     (p) => !p.point && p.verified && p.image && ['food', 'cafe'].includes(p.topic),
   );
   const interest = (p: Place) =>
@@ -398,12 +423,13 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
       if (conflict || finish > 1440 || finish - r.startMinute > r.hours * 60) continue;
       const selection = priority.indexOf(p.id);
       const food = p.topic === 'food';
-      const candidateMeal =
-        begin >= 655 && begin < 780 ? 1 : begin >= 1015 && begin < 1140 ? 2 : 0;
+      const candidateMeal = begin >= 655 && begin < 780 ? 1 : begin >= 1015 && begin < 1140 ? 2 : 0;
       const primeMeal =
         (candidateMeal === 1 && begin >= 660 && begin <= 735) ||
         (candidateMeal === 2 && begin >= 1020 && begin <= 1095);
       const mealFit = food && candidateMeal > 0 && !meals.has(candidateMeal) && !avoidMeals(r);
+      if (mappedOnly && food && !r.topics.includes('food') && !mealFit &&
+          !(r.theme && themeTopics[r.theme].includes('food'))) continue;
       const night = r.theme === 'night';
       const highlight =
         night && ['HCM-0057', 'HCM-0052', 'HCM-0066', 'HCM-NEW-0201'].includes(p.id);
@@ -423,6 +449,7 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
         ['HCM-0041', 'HCM-0051', 'HCM-0025', 'HCM-0066', 'HCM-0035'].includes(p.id);
       const score =
         interest(p) +
+        (mappedOnly && r.theme && themeTopics[r.theme].includes(p.topic) ? 12 : 0) +
         (heritage ? 8 : 0) +
         (specific ? 27 : 0) +
         (p.image ? 4 : 0) +
@@ -430,7 +457,7 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
         (p.topic === 'cafe' && choices.includes('t04-f') ? 16 : 0) +
         (p.verified ? 2 : 0) +
         (r.saved.includes(p.id) ? 5 : 0) +
-        (selection >= 0 ? Math.max(7, 18 - selection) : 0) +
+        (selection >= 0 ? Math.max(7, (mappedOnly ? 35 : 18) - selection) : 0) +
         (mealFit ? (primeMeal ? 48 : 38) : 0) +
         (historic ? 6 : 0) +
         (highlight ? 14 : 0) +
