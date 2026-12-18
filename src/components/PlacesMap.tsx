@@ -133,7 +133,7 @@ export default function PlacesMap({
     [candidates, anchor, suggesting],
   );
   const places =
-    append && !route && filter !== 'all' ? rows.filter((p) => p.topic === filter) : rows;
+    append && !route && !allPlaces && filter !== 'all' ? rows.filter((p) => p.topic === filter) : rows;
   const closest = useMemo(() => {
     if (!spot) return;
     let best = Infinity,
@@ -152,7 +152,7 @@ export default function PlacesMap({
   const reserve = size.width < 480 ? 175 : 180;
   const markers = useMemo(() => {
     const visible = points.flatMap(({ point, p, index }) => {
-          if (append && !route && filter !== 'all' && p.topic !== filter) return [];
+          if (append && !route && !allPlaces && filter !== 'all' && p.topic !== filter) return [];
           const { x, y } = screen(point, view, size);
           if (x < 19 || x > size.width - 19 || y < 36 || y > size.height + 15) return [];
           return [{ p, index, x, y }];
@@ -358,7 +358,7 @@ export default function PlacesMap({
   const frame = useEffectEvent(() => {
     if (spot && following.current) move(centerOn(spot, view.zoom, place ? reserve / 2 : 0), false);
     else if (place?.point) move(centerOn(place.point, view.zoom, reserve / 2), false);
-    else if (route || (allPlaces && overview.current)) move(fitRoute(routeBounds()), false);
+    else if (overview.current && (route || allPlaces)) move(fitRoute(routeBounds()), false);
   });
   useEffect(() => {
     if (previousSize.current.width && measured) frame();
@@ -539,14 +539,18 @@ export default function PlacesMap({
         )}
         {markers.map((bin) => {
           const { p, x, y } = bin[0];
-          const active = p.id === selected;
-          const visited = bin.some((m) => user.done.includes(m.p.id));
+          const active = bin.some((m) => m.p.id === selected);
+          const visited = user.done.includes(p.id);
+          const nearbyCount = bin.filter((m) => !stopOrder.has(m.p.id)).length;
+          const tripCount = bin.length - nearbyCount;
           return (
             <button
               key={p.id}
               className={s.marker}
               data-marker={p.id}
               data-marker-size={bin.length}
+              data-nearby-count={nearbyCount}
+              data-trip-count={tripCount}
               data-stop={stopOrder.has(p.id)}
               data-context={allPlaces && stopOrder.size > 0 && !stopOrder.has(p.id)}
               data-selected={active}
@@ -555,7 +559,9 @@ export default function PlacesMap({
               style={{ left: x, top: y }}
               aria-label={
                 bin.length > 1
-                  ? bin.length + t(' địa điểm gần nhau', ' nearby places', ' 个相邻地点')
+                  ? tripCount
+                    ? `${tripCount} ${t('điểm hành trình', 'trip stops', '行程站点')} · ${nearbyCount} ${t('điểm xung quanh', 'nearby places', '周边地点')}`
+                    : bin.length + t(' địa điểm gần nhau', ' nearby places', ' 个相邻地点')
                   : p.name
               }
               aria-pressed={active}
@@ -586,7 +592,7 @@ export default function PlacesMap({
               )}
               {bin.length > 1 && <span className={s.count}>+{bin.length - 1}</span>}
               {active && x > 62 && x < size.width - 62 && y > 110 && (
-                <span className={s.label}>{p.name}</span>
+                <span className={s.label}>{place?.name ?? p.name}</span>
               )}
             </button>
           );
@@ -721,7 +727,7 @@ export default function PlacesMap({
                     <PlaceImage place={p} compact />
                   </span>
                   <span>
-                    {p.name}
+                    {stopOrder.has(p.id) && <b>{stopOrder.get(p.id)} · </b>}{p.name}
                     <small>
                       <MapPin size={12} /> {p.area}
                       {!p.point && ' · ' + t('Chưa có tọa độ', 'No coordinates', '暂无坐标')}

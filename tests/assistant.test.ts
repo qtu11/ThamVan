@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { POST as lens } from '@/app/api/lens/route';
 import { POST as suggest } from '@/app/api/companion/route';
 import { GET, POST as account } from '@/app/api/account/route';
-import { defaults } from '@/lib/journey';
+import { centre, defaults, themeTopics, timetable, type ItineraryTheme } from '@/lib/journey';
 import { catalog } from '@/lib/catalog';
 const mocks = vi.hoisted(() => ({ update: vi.fn(), session: vi.fn(), provider: vi.fn() }));
 vi.mock('server-only', () => ({}));
@@ -141,6 +141,26 @@ describe('Lens and planner API with simulated provider', () => {
     const content = JSON.parse(JSON.parse(mocks.provider.mock.calls[0][1].body).messages[1].content);
     expect(content.primaryTopics).toEqual(['culture', 'architecture']);
     expect(content.preferences.length).toBeGreaterThan(0);
+  });
+  it('plans each supported discovery theme from eligible real catalog coordinates', async () => {
+    for (const theme of ['footprints', 'taste', 'architecture', 'soul', 'thousand'] as ItineraryTheme[]) {
+      const profile = { ...defaults('en'), theme, topics: [...themeTopics[theme]], hours: 3, startMinute: 540 };
+      mocks.provider.mockImplementationOnce(async (_url, options) => {
+        const content = JSON.parse(JSON.parse(options.body).messages[1].content);
+        expect(content.primaryTopics).toEqual(themeTopics[theme]);
+        return stream({ ids: content.preferred });
+      });
+      const response = await suggest(request({ profile, origin: centre }));
+      expect(response.status, theme).toBe(200);
+      const { route } = await response.json();
+      const rows = route.map((id: string) => catalog.find((p) => p.id === id)!);
+      expect(rows.length, theme).toBeGreaterThan(0);
+      expect(themeTopics[theme]).toContain(rows[0].topic);
+      expect(rows.every((p: typeof catalog[number]) => !!p.point)).toBe(true);
+      const schedule = timetable(rows, profile, centre);
+      expect(schedule.every((stop) => !stop.conflict)).toBe(true);
+      expect(schedule.at(-1)!.finish).toBeLessThanOrEqual(profile.startMinute + profile.hours * 60);
+    }
   });
   it('reports upstream errors without fake results', async () => {
     mocks.provider.mockResolvedValueOnce(new Response('', { status: 503 }));

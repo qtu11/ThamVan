@@ -63,27 +63,38 @@ async function load() {
 }
 let snapshot: ReturnType<typeof load> | undefined;
 let expires = 0;
+let retryAfter = 0;
 let last = original;
 let hydrated = false;
 export function invalidateEdition() {
   snapshot = undefined;
   expires = 0;
+  retryAfter = 0;
   hydrated = false;
 }
 export async function currentEdition(strict = false) {
+  // Failed editorial storage must not add its full network timeout to every
+  // map/detail/route request. Strict admin reads still retry immediately.
+  if (!strict && !snapshot && Date.now() < retryAfter) return last;
   const stale = !snapshot || Date.now() >= expires;
   if (stale) {
     expires = Date.now() + 30000;
     const nextLoad = load()
       .then((result) => {
-        last = result;
-        hydrated = true;
-        expires = Date.now() + 30000;
+        if (snapshot === nextLoad) {
+          last = result;
+          hydrated = true;
+          retryAfter = 0;
+          expires = Date.now() + 30000;
+        }
         return result;
       })
       .catch((error) => {
-        if (snapshot === nextLoad) snapshot = undefined;
-        expires = 0;
+        if (snapshot === nextLoad) {
+          snapshot = undefined;
+          expires = 0;
+          retryAfter = Date.now() + 10000;
+        }
         throw error;
       });
     snapshot = nextLoad;

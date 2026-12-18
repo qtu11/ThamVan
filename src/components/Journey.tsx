@@ -180,8 +180,10 @@ export default function Journey() {
     [directory, r.route],
   );
   const [target, setTarget] = useState<{ id: string; ride?: boolean }>();
-  const origin =
-    spot && catalog.some((p) => p.point && distance(p.point, spot) < 20) ? spot : centre;
+  const origin = useMemo(
+    () => spot && catalog.some((p) => p.point && distance(p.point, spot) < 20) ? spot : centre,
+    [spot, catalog],
+  );
   function focusPoint(next: { id: string; ride?: boolean }) {
     setPane('map');
     setTarget(next);
@@ -202,7 +204,7 @@ export default function Journey() {
   const schedule = timetable(
       rows,
       r,
-      spot && origin === spot ? spot : undefined,
+      origin,
       carPreview ? undefined : road.legs,
     ),
     last = schedule.at(-1),
@@ -263,7 +265,7 @@ export default function Journey() {
       pending.current = null;
       wait(false);
     }
-  }, [r.route, r.theme, r.answers, r.topics, r.hours, r.startMinute, r.transport, r.budget, r.party, r.pace, r.style]);
+  }, [r.route, r.theme, r.answers, r.topics, r.hours, r.startMinute, r.transport, r.budget, r.party, r.pace, r.style, r.saved, account?.id, catalog]);
   function change(ids: string[], patch: Partial<Profile> = {}, append = false) {
     if (
       ids.length > 20 ||
@@ -299,6 +301,10 @@ export default function Journey() {
     return true;
   }
   function appendStop(id: string) {
+    if (route.includes(id)) {
+      focusPoint({ id });
+      return;
+    }
     if (change([...route, id], {}, true)) focusPoint({ id });
   }
   function choosePlace(id: string) {
@@ -418,7 +424,7 @@ export default function Journey() {
   }, 0);
   const hasRealLegs = rows.length > 1 && !carPreview && !road.partial;
   const budgetVnd = estimateBudgetVnd(r, rows);
-  const adviceQuote = mascotSummary(r, rows, t);
+  const adviceQuote = mascotSummary(r, rows, t, schedule[0]?.begin);
   const highlights = spotlightLegs(rows, schedule, r, carPreview ? {} : road.legs, t);
   const tips = buildGoodToKnow(rows, schedule, r, t);
   const stories = buildStorySteps(rows, schedule, t);
@@ -955,8 +961,9 @@ export default function Journey() {
               />
               <div className="atlas-legend">
                 <small role="status">
-                    {mappedCount}/{catalog.length}{' '}
-                    {t('địa điểm có tọa độ', 'places mapped', '地点有坐标')}
+                  {mappedCount}/{catalog.length}{' '}
+                  {t('địa điểm có tọa độ', 'places mapped', '地点有坐标')}
+                  {mappedCount < catalog.length && ` · ${catalog.length - mappedCount} ${t('chưa có tọa độ (xem trong danh sách)', 'in directory only (no coordinates)', '仅目录显示（暂无坐标）')}`}
                 </small>
                 {!!rows.length && <small className="atlas-map-key">
                   <span className="atlas-key-stop">1</span>{t('Điểm hành trình', 'Trip stops', '行程站点')}
@@ -973,11 +980,12 @@ export default function Journey() {
                     <small className="road-summary" role="status">
                       {road.loading ? (
                         t('Đang tìm đường…', 'Finding route…', '正在规划路线…')
-                      ) : road.failed ? (
+                      ) : road.failed || road.partial ? (
                         <>
-                          <button className="plain" onClick={road.retry}>
+                          {t('Tuyến đường chưa đầy đủ', 'Incomplete route', '路线不完整')}
+                          {road.failed && <button className="plain" onClick={road.retry}>
                             {t('Thử lại', 'Retry', '重试')}
-                          </button>
+                          </button>}
                           {directions && (
                             <a href={directions} target="_blank" rel="noreferrer">
                               Google Maps ↗

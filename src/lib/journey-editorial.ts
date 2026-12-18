@@ -134,8 +134,8 @@ export function estimateBudgetVnd(r: Profile, rows: Place[]): number {
   return Math.max(80, Math.round(total / 10) * 10);
 }
 
-export function mascotSummary(r: Profile, rows: Place[], t: Translate): string {
-  const time = clock(r.startMinute);
+export function mascotSummary(r: Profile, rows: Place[], t: Translate, firstArrival = r.startMinute): string {
+  const time = clock(firstArrival);
   const foodStop = rows.find((p) => p.topic === 'food');
   const firstStop = rows[0];
   if (!rows.length) {

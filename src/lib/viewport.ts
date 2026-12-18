@@ -60,7 +60,7 @@ export function fit(points: Point[], size: Size, reserved = 0): View {
   const mid = coordinates({ x: (west + east) / 2, y: (north + south) / 2 }, 0);
   return centerOn(mid, zoom, reserved / 2);
 }
-export function groupsFor(marks: Mark[], selected: string, route: boolean) {
+export function groupsFor(marks: Mark[], selected: string, route: boolean, stopOrder?: ReadonlyMap<string, number>) {
   // Merge close pins, including duplicate coordinates. Every pin remains reachable via the group list.
   const bins = new Map<string, Mark[][]>(),
     result: Mark[][] = [];
@@ -69,7 +69,9 @@ export function groupsFor(marks: Mark[], selected: string, route: boolean) {
     .slice()
     .sort(
       (a, b) =>
+        Number(!!stopOrder?.has(b.p.id)) - Number(!!stopOrder?.has(a.p.id)) ||
         Number(b.p.id === selected) - Number(a.p.id === selected) ||
+        (stopOrder?.get(a.p.id) ?? 0) - (stopOrder?.get(b.p.id) ?? 0) ||
         Number(!!b.p.image) - Number(!!a.p.image) ||
         a.index - b.index,
     );
@@ -96,12 +98,10 @@ export function groupsFor(marks: Mark[], selected: string, route: boolean) {
   }
   return result;
 }
-/** Keep itinerary pins separate from other places, without dropping nearby points. */
+/** Prioritize trip pins; colliding nearby places stay reachable in the same cluster. */
 export function journeyGroups(marks: Mark[], selected: string, stopOrder: ReadonlyMap<string, number>) {
   if (!stopOrder.size) return groupsFor(marks, selected, false);
-  const stops = marks.filter((m) => stopOrder.has(m.p.id));
-  const nearby = marks.filter((m) => !stopOrder.has(m.p.id));
-  return [...groupsFor(nearby, selected, true), ...groupsFor(stops, selected, true)];
+  return groupsFor(marks, selected, true, stopOrder);
 }
 export function localTiles(view: View, size: Size, maxZoom = 19) {
   const z = clamp(Math.floor(view.zoom), 3, maxZoom),

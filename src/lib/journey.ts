@@ -373,8 +373,16 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
   const near = catalog.filter(
     (p) => p.point && usable(p) && distance(p.point, start) < (r.transport === 0 ? 4 : 15),
   );
+  const primary = mappedOnly && r.theme ? themeTopics[r.theme] : undefined;
+  const feasibleFirst = (p: Place) => {
+    if (!primary?.includes(p.topic) || !p.point ||
+        (p.topic === 'food' && exclusions.some((re) => re.test(p.name)))) return false;
+    const duration = stay(p, r);
+    const { begin, conflict } = visitWindow(p.id, r.startMinute + travel(distance(start, p.point), r.transport), duration);
+    return !conflict && begin + duration <= Math.min(1440, r.startMinute + r.hours * 60);
+  };
   const pool =
-    near.length >= 3
+    near.length >= 3 && (!primary || near.some(feasibleFirst))
       ? near
       : catalog.filter((p) => p.point && usable(p) && distance(p.point, start) < 20);
   const route: Place[] = [],
@@ -405,6 +413,8 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
       high = -Infinity,
       end = 0;
     for (const p of options) {
+      // Secondary interests enrich the route; the first stop must fit the theme.
+      if (!route.length && primary && !primary.includes(p.topic)) continue;
       if (
         route.some(
           (stop) =>
@@ -449,7 +459,7 @@ export function plan(catalog: Place[], r: Profile, start: Point = centre, priori
         ['HCM-0041', 'HCM-0051', 'HCM-0025', 'HCM-0066', 'HCM-0035'].includes(p.id);
       const score =
         interest(p) +
-        (mappedOnly && r.theme && themeTopics[r.theme].includes(p.topic) ? 12 : 0) +
+        (primary?.includes(p.topic) ? 26 : 0) +
         (heritage ? 8 : 0) +
         (specific ? 27 : 0) +
         (p.image ? 4 : 0) +

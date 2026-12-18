@@ -13,9 +13,14 @@ async function main() {
     page.setDefaultTimeout(30000);
     const directory = await (await page.request.get(base + '/api/places')).json();
     const mapped = directory.filter((p) => p.point).length;
+    const suggested = ['HCM-0055', 'HCM-1481', 'HCM-OPEN-26452071db070d1b', 'HCM-OPEN-2608fa247bbb36ff'];
+    assert.ok(suggested.every((id) => directory.some((p) => p.id === id && p.point && ['food', 'cafe'].includes(p.topic))));
     let calls = 0;
     let fail = true;
+    let delay = false;
     let profile;
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     // Mock credentials and the AI provider; never send a real AI request or save to an account.
     await page.route('**/api/account', async (route) => {
       if (route.request().method() === 'POST') {
@@ -26,11 +31,14 @@ async function main() {
     });
     await page.route('**/api/companion', async (route) => {
       calls++;
+      const request = route.request().postDataJSON();
+      assert.equal(request.profile.theme, 'taste');
+      assert.ok(request.profile.topics.includes('food'));
       if (fail) return route.fulfill({ status: 502, json: {} });
-      const ids = ['HCM-0041', 'HCM-0035', 'HCM-0051', 'HCM-0049'];
+      if (delay) await new Promise((resolve) => setTimeout(resolve, 1200));
       return route.fulfill({
-        json: { ids, route: ids },
-      });
+        json: { ids: suggested, route: suggested },
+      }).catch(() => {}); // a canceled generation may close the request
     });
     await page.route('**/api/route?**', async (route) => {
       const stops = new URL(route.request().url()).searchParams.get('stops').split(',');
@@ -120,13 +128,19 @@ async function main() {
     assert.equal(Number(await map.getAttribute('data-pin-count')), mapped);
     await page.locator('[data-marker][data-stop=true]').first().waitFor();
     await page.locator('[data-marker][data-context=true]').first().waitFor();
+    // Dense clusters must remain clickable even when a trip pin is the anchor.
+    const mixed = map.locator('[data-marker][data-stop=true]:not([data-nearby-count="0"])').first();
+    await mixed.waitFor();
+    await mixed.click();
+    await map.getByRole('button', { name: 'Close', exact: true }).first().waitFor();
+    await map.getByRole('button', { name: 'Close', exact: true }).first().click();
     await page.locator('[data-road]').waitFor();
     assert.ok(await page.locator('.editorial-stop-card').count());
     assert.equal(calls, 2);
     await page.getByRole('button', { name: 'Check in', exact: true }).first().click();
     await page.waitForTimeout(1300);
     assert.equal(profile.route.length, 4, 'check-in must not overwrite the just-generated route');
-    assert.ok(profile.done.includes('HCM-0041'), 'check-in must be saved alongside the route');
+    assert.ok(profile.done.includes(suggested[0]), 'check-in must be saved alongside the route');
     // Reload must restore the explicit suggestion without generating another one.
     await page.waitForTimeout(700);
     assert.equal(profile.mapView, 'suggested');
@@ -148,6 +162,13 @@ async function main() {
     await page.reload();
     await allPlaces();
     assert.equal(calls, 2);
+    delay = true;
+    await ai.click();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.waitForTimeout(1500);
+    await allPlaces();
+    assert.deepEqual(profile.route, suggested, 'canceled AI response must not overwrite the route');
+    assert.deepEqual(errors, []);
     const guest = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await guest.route('**/api/account', (route) => route.fulfill({ json: { email: null } }));
     await guest.goto(base + '/vi/journey');

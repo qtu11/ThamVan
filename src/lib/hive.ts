@@ -220,7 +220,7 @@ export async function assistant(req: Request, mode: 'lens' | 'plan') {
           (current.includes(p.id) ? 1000 : 0) +
           (question && matches(p, question) ? 500 : 0) +
           (ranked.includes(p.id) ? 200 : 0) +
-          (primary.includes(p.topic) ? 22 : 0) +
+          (primary.includes(p.topic) ? 65 : 0) +
           (topics.includes(p.topic) ? 30 - topics.indexOf(p.topic) * 3 : 0) +
           (hoursById[p.id] ? 5 : 0) +
           (p.image ? 4 : 0) +

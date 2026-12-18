@@ -7,6 +7,8 @@ import {
   defaults,
   commonGround,
   plan,
+  planRecommendation,
+  themeTopics,
   timetable,
   fold,
   profileSchema,
@@ -51,6 +53,14 @@ describe('catalog integrity', () => {
   });
 });
 describe('onboarding, routing and guide', () => {
+  it('starts themed recommendations with a relevant stop even if AI prioritizes secondary interests', () => {
+    const r = { ...defaults('vi'), theme: 'footprints' as const, topics: ['food', 'culture'] as const, hours: 3 };
+    const profile = { ...r, topics: [...r.topics] };
+    const ids = planRecommendation(sample, profile, undefined, ['HCM-0000', 'HCM-0004']);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(themeTopics.footprints).toContain(sample.find((p) => p.id === ids[0])!.topic);
+    expect(planRecommendation(sample.filter((p) => p.topic === 'food'), profile)).toEqual([]);
+  });
   it('uses exact localized branding', () => {
     expect(brand('en')).toBe('SaiGonPass');
     expect(brand('vi')).toBe('Thám Văn');
